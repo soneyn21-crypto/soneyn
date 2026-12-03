@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>승아·세아 놀이터</title>
+<title>솔이랑 놀자</title>
 <style>@font-face{font-family:Jua;src:url(m/f.woff2) format('woff2');font-display:swap}</style>
 <style>
 /* VOICE: 3~4살 아이용 놀이터, 크고 말랑하고 다정하게
@@ -773,7 +773,7 @@ addEventListener('load',()=>{const st=document.getElementById('stage');if(!st)re
   const chk=()=>{const el=st.querySelector(':scope>.say');if(!el){cur=null;txt='';return}const t=el.textContent;if(el!==cur||t!==txt){cur=el;txt=t;arm(el);if(!el._m){el._m=1;el.addEventListener('pointerdown',()=>arm(el))}}};
   new MutationObserver(chk).observe(st,{childList:true,subtree:true,characterData:true});});
 </script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd6e8"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="놀이터"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="아이들을 위한 무료 놀이 모음: 요리, 퍼즐, 이야기 극장, 색칠, 숫자·색깔 놀이. 설치 없이 바로 해요.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd6e8"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="솔이랑 놀자"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="솔이랑 놀자 - 아이들을 위한 무료 놀이 모음: 요리, 퍼즐, 이야기 극장, 색칠, 숫자·색깔 놀이. 설치 없이 바로 해요.">
 <style>#pwab{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;z-index:9999;background:#fff;border-radius:999px;box-shadow:0 6px 0 #e8c6d8,0 10px 30px rgba(0,0,0,.18);padding:8px 10px 8px 16px;display:none;align-items:center;gap:10px;font-size:16px;color:#4a2b3a;max-width:94vw;white-space:nowrap}#pwab.on{display:flex}#pwab img{width:34px;height:34px;border-radius:9px}#pwab button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:#ff7fb0;color:#fff}#pwab .x{background:#f3e3ea;color:#8a6a78;padding:8px 11px}</style></head>
 <body>
 <section id="hub" class="scr on">
@@ -789,7 +789,7 @@ addEventListener('load',()=>{const st=document.getElementById('stage');if(!st)re
 <canvas id="cf"></canvas>
 <div id="win" class="modal"><div class="rays"></div><div class="wbox"><div class="wstars"><i>⭐</i><i>⭐</i><i>⭐</i></div><div class="wchar"><div class="wf" id="wf1"></div><div class="baby wbb" data-p="happy" id="wbaby"></div><div class="wf" id="wf2"></div></div><b id="wmsg"></b><div id="wnames"></div><div class="wrew"><span class="wcount" id="wcount">⭐ <em id="wnum" style="font-style:normal">0</em></span><span class="wstk" id="wstk"></span></div><div class="row2" style="margin-top:8px;gap:18px"><button class="k3 cb3 c-white" id="again" aria-label="한 번 더">↻</button><button class="k3 pill c-green wnext" id="other">다음 ▶</button><button class="k3 cb3 c-white" id="whome" aria-label="처음으로">🏠</button></div></div></div>
 
-<div id="start"><div class="cbaby" id="sbaby" style="width:200px;height:200px"></div><h1>승아·세아 놀이터</h1><p class="whoq">누가 놀러 왔나요?</p><div id="who"></div><button id="go" hidden></button><button class="res" id="res" hidden>지난 놀이 이어하기</button></div>
+<div id="start"><div class="cbaby" id="sbaby" style="width:200px;height:200px"></div><h1>솔이랑 놀자</h1><p class="whoq">누가 놀러 왔나요?</p><div id="who"></div><button id="go" hidden></button><button class="res" id="res" hidden>지난 놀이 이어하기</button></div>
 <button id="gear" hidden></button>
 <div class="modal" id="cfm"><div class="mbox wr"><div class="rib c-white" style="color:var(--ink);text-shadow:none;--d:#e8c6d8">계속할까요?</div><div class="row2"><div class="cbaby" id="cbaby"></div><div class="col"><button class="k3 pill c-green" id="keep">▶ 계속하기</button><button class="k3 pill c-pink" id="out">🏠 처음으로</button></div></div></div></div>
 <div class="modal" id="pop"><div class="mbox" id="popb"></div></div>

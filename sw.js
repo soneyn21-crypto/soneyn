@@ -1,4 +1,4 @@
-// 놀이터 서비스 워커 (빌드 567bb5b9e8)
+// 놀이터 서비스 워커 (빌드 3fc4e0fe3c)
 const C='nolite-v1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png']).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k))))])));

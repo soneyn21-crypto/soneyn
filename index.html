@@ -846,8 +846,12 @@ addEventListener('load',()=>{const st=document.getElementById('stage');if(!st)re
 .dwear .dpv{animation:dwear .6s both}@keyframes dwear{0%{transform:perspective(300px) rotateX(-80deg) translateY(30%);opacity:.2}60%{transform:perspective(300px) rotateX(8deg)}100%{transform:none;opacity:1}}
 .dwear .dpv::before,.dwear .dpv::after{scale:0;transition:scale .18s cubic-bezier(.3,2,.6,1)}.dwear.tp1 .dpv::before,.dwear.tp2 .dpv::after{scale:1}
 </style>
+<style>
+.lvbar{position:absolute;left:50%;top:104px;translate:-50% 0;display:flex;gap:8px;z-index:20}.lvbar .tb{font-size:18px;padding:0 14px;height:48px;border-radius:24px}
+@media (orientation:portrait){.bin{width:min(26vw,24vh,220px);top:36%}.bin i{font-size:min(15vw,11vh,90px)}.sit{font-size:min(15vw,9vh,88px)!important}}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd6e8"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="솔이랑 놀자"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="솔이랑 놀자 - 아이들을 위한 무료 놀이 모음: 요리, 퍼즐, 이야기 극장, 색칠, 숫자·색깔 놀이. 설치 없이 바로 해요.">
-<style>#pwab{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;z-index:9999;background:#fff;border-radius:999px;box-shadow:0 6px 0 #e8c6d8,0 10px 30px rgba(0,0,0,.18);padding:8px 10px 8px 16px;display:none;align-items:center;gap:10px;font-size:16px;color:#4a2b3a;max-width:94vw;white-space:nowrap}#pwab.on{display:flex}#pwab img{width:34px;height:34px;border-radius:9px}#pwab button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:#ff7fb0;color:#fff}#pwab .x{background:#f3e3ea;color:#8a6a78;padding:8px 11px}</style><script>(()=>{const V="aaf3788ccc";fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(t&&t!==V&&!location.search.includes(t))location.replace(location.pathname+"?v="+t)}).catch(()=>{})})()</script></head>
+<style>#pwab{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;z-index:9999;background:#fff;border-radius:999px;box-shadow:0 6px 0 #e8c6d8,0 10px 30px rgba(0,0,0,.18);padding:8px 10px 8px 16px;display:none;align-items:center;gap:10px;font-size:16px;color:#4a2b3a;max-width:94vw;white-space:nowrap}#pwab.on{display:flex}#pwab img{width:34px;height:34px;border-radius:9px}#pwab button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:#ff7fb0;color:#fff}#pwab .x{background:#f3e3ea;color:#8a6a78;padding:8px 11px}</style><script>(()=>{const V="6f505e3a1c";fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(t&&t!==V&&!location.search.includes(t))location.replace(location.pathname+"?v="+t)}).catch(()=>{})})()</script></head>
 <body>
 <section id="hub" class="scr on">
   <div class="hh"><div class="av" id="av"></div><div class="stp">⭐<b id="stars">0</b></div><button class="upill" id="ubtn" aria-label="친구 바꾸기"></button><div class="sp"></div><div class="logo">승아·세아 놀이터</div><div class="sp"></div>
@@ -1251,16 +1255,16 @@ function maze(c){
 }
 function memory(c){
   room('#fff3e0');const t=tip('같은 그림 두 장을 찾아요');let pairs=[3,4,6][lv('memory',2)];
-  const lvb=E('div','',null,$('tr'),{display:'flex',gap:'6px'});[3,4,6].forEach(p=>{const b=E('button','tb',p*2+'장',lvb,{fontSize:'18px',padding:'0 10px'});b.onclick=()=>{S.tap();pairs=p;go()}});
+  const lvb=W()<560?E('div','lvbar',null,stage):E('div','',null,$('tr'),{display:'flex',gap:'6px'});[3,4,6].forEach(p=>{const b=E('button','tb',p*2+'장',lvb,{fontSize:'18px',padding:'0 10px'});b.onclick=()=>{S.tap();pairs=p;go()}});
   const pool=['🍎','🚗','🐶','🐱','🐰','🌈','⭐','🍌','🎈','🐥','🦒','🍓'];
-  const go=()=>{stage.querySelectorAll('.card').forEach(e=>e.remove());const em=shuf(pool).slice(0,pairs);const deck=shuf([...em,...em]);const n=deck.length;const cols=n<=6?3:n<=8?4:4,rows=Math.ceil(n/cols);const gw=Math.min(W()*.94,(H()-216)*cols/rows*.95),cw=gw/cols,chh=Math.min(cw*1.15,(H()-216)/rows);let open=[],got=0,lock=false;
-    deck.forEach((e,i)=>{const cd=E('div','card',`<div class="in"><div class="fa"></div><div class="ba" style="font-size:${cw*.5}px">${e}</div></div>`,stage,{width:(cw-12)+'px',height:(chh-12)+'px',left:`calc(50% - ${gw/2}px + ${(i%cols)*cw+6}px)`,top:(196+Math.floor(i/cols)*chh)+'px'});
+  const T0m=W()<560?220:196;const go=()=>{stage.querySelectorAll('.card').forEach(e=>e.remove());const em=shuf(pool).slice(0,pairs);const deck=shuf([...em,...em]);const n=deck.length;const cols=n<=6?3:n<=8?4:4,rows=Math.ceil(n/cols);const gw=Math.min(W()*.94,(H()-T0m-20)*cols/rows*.95),cw=gw/cols,chh=Math.min(cw*1.15,(H()-T0m-20)/rows);let open=[],got=0,lock=false;
+    deck.forEach((e,i)=>{const cd=E('div','card',`<div class="in"><div class="fa"></div><div class="ba" style="font-size:${cw*.5}px">${e}</div></div>`,stage,{width:(cw-12)+'px',height:(chh-12)+'px',left:`calc(50% - ${gw/2}px + ${(i%cols)*cw+6}px)`,top:(T0m+Math.floor(i/cols)*chh)+'px'});
       cd.onclick=()=>{if(lock||cd.classList.contains('f'))return;S.tap();cd.classList.add('f');open.push([cd,e]);if(open.length==2){lock=true;const [a,b]=open;if(a[1]==b[1]){c.after(()=>{S.ding();fx(cen(b[0]).x,cen(b[0]).y,'💖');open=[];lock=false;if(++got==pairs)win('같은 그림 다 찾았어요!',c)},400)}else c.after(()=>{S.boing();a[0].classList.remove('f');b[0].classList.remove('f');open=[];lock=false},900)}}})};
   go();
 }
 function numbers(c){
   room('#eef6ff');const t=tip('1부터 차례대로 눌러요');let N=lv('numbers',2)>1?10:5;
-  const lvb=E('div','',null,$('tr'),{display:'flex',gap:'6px'});[5,10].forEach(p=>{const b=E('button','tb','1~'+p,lvb,{fontSize:'18px',padding:'0 10px'});b.onclick=()=>{S.tap();N=p;go()}});
+  const lvb=W()<560?E('div','lvbar',null,stage):E('div','',null,$('tr'),{display:'flex',gap:'6px'});[5,10].forEach(p=>{const b=E('button','tb','1~'+p,lvb,{fontSize:'18px',padding:'0 10px'});b.onclick=()=>{S.tap();N=p;go()}});
   const go=()=>{stage.querySelectorAll('.nb').forEach(e=>e.remove());const sz=Math.min(W(),H())*(N>5?.15:.2);const pts=[];let k=1;
     for(let i=1;i<=N;i++){let p,tries=0;do{p={x:R(sz/2+10,W()-sz/2-10),y:R(170+sz/2,H()-sz/2-20)};tries++}while(pts.some(q=>dst(p,q)<sz*1.1)&&tries<200);pts.push(p);
       const b=E('button','nb',i,stage,{left:p.x+'px',top:p.y+'px',width:sz+'px',height:sz+'px',background:COLS[(i-1)%7]});b.onpointerdown=()=>{if(+b.textContent===k){S.ding();say(NUMS[k-1]);fx(p.x,p.y,'⭐');b.remove();k++;if(k>N)win(`${N}까지 다 셌어요!`,c)}else{S.boing();b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')}}}};
@@ -1386,7 +1390,7 @@ need:{done:'생활 박사!',make:()=>{const o=pick(NEED,3),a=RI(3);return{q:`${o
 half:{done:'반쪽 박사!',make:()=>{const o=pick(EMO,3),a=RI(3);return{q:'나머지 반쪽은 어디 있을까?',top:`<span class="half hl">${o[a]}</span>`,ans:a,opts:o.map(x=>`<span class="half hr">${x}</span>`)}}},
 feel:{done:'마음 박사!',make:()=>{const o=pick(FEEL,3),a=RI(3);return{q:`${o[a][1]} 얼굴은 어디 있을까?`,yes:o[a][1]+' 얼굴',ans:a,opts:o.map(x=>x[0])}}}};
 function sorter(c,o){room(o.bg||'linear-gradient(#eef9ff,#fff3e6)');setTip(o.tip);const items=pick(o.items,o.n||8);let left=items.length,sel=null;
-  const bins=o.bins.map((b,j)=>{const e=E('button','bin',`<i>${b[1]}</i><span>${b[2]}</span>`,stage,{left:(100/(o.bins.length+1))*(j+1)+'%',background:b[3]});e.dataset.key=b[0];e.onclick=()=>{if(sel)put(sel,e)};return e});
+  const bins=o.bins.map((b,j)=>{const e=E('button','bin',`<i>${b[1]}</i><span>${b[2]}</span>`,stage,{left:(8+84/o.bins.length*(j+.5))+'%',background:b[3]});e.dataset.key=b[0];e.onclick=()=>{if(sel)put(sel,e)};return e});
   const put=(el,bin)=>{if(el.dataset.k!==bin.dataset.key){bin.classList.remove('wig');void bin.offsetWidth;bin.classList.add('wig');if(sel===el)S.boing();return false}el.dataset.lock=1;el.classList.remove('todo','sel');sel=null;const p=cen(bin);el.style.transition='left .3s,top .3s,opacity .3s .15s,scale .3s';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.scale=.4;el.style.opacity=0;S.ding();fx(p.x,p.y-50,'⭐',50);if(--left==0)win(o.done,c);return true};
   items.forEach((it,j)=>{const e=E('div','spr sit todo',it[0],stage,{left:(14+(j%4)*24)+'%',top:(j<4?66:85)+'%',fontSize:'min(12vmin,72px)',zIndex:4});e.dataset.k=it[1];
     edrag(e,{drop:p=>{const b=bins.find(x=>inR(p,x,10));if(b)return put(e,b);stage.querySelectorAll('.sit.sel').forEach(x=>x.classList.remove('sel'));sel=e;e.classList.add('sel');return true}})})}

@@ -469,7 +469,7 @@ button.bub2{cursor:pointer}
 .pic{background:#fffaf0;box-shadow:0 5px 0 #d9b27a}.pic img{border-radius:16px}
 .pgpeek{width:120px;height:120px;margin:0 auto -34px;position:relative;z-index:0}
 .lv{margin-bottom:6px}
-.bp{position:absolute;left:50%;top:46%;translate:-50% -50%}.bp.hop{animation:jump .45s 3}
+.bp{position:absolute;left:50%;top:46%;translate:-50% -50%}.bp.hop{animation:jump .45s 3}.blkp.bhop{animation:bhop .42s 2}@keyframes bhop{50%{translate:0 -20px}}
 .bslot{position:absolute;background:rgba(255,255,255,.55);outline:3px dashed #9bb7d4;outline-offset:-3px}
 .blkp{position:absolute;transform:translate(-50%,-50%);z-index:40;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);touch-action:none}
 .cwrap{position:absolute;left:50%;top:calc(50% + 24px);translate:-50% -50%;border-radius:18px;overflow:hidden;box-shadow:0 0 0 8px #fff,0 10px 0 6px #e8c6d8;background:#fff}.cwrap canvas{display:block;width:100%;touch-action:none}
@@ -1200,7 +1200,7 @@ function blocks(c){room('linear-gradient(#e2f6ff 0 78%,#9fdc8a 78%)');const set=
     const slots=parts.map(([sh,x,y,w,h],i)=>{const sl=E('div','bslot',null,bp,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});sl.style.cssText+=';'+SHP[sh];sl.id='bs'+i;sl.key=sh+w+'_'+h;sl.style.zIndex=1+i;sl.zi=i;return sl});
     shuf(parts.map((q,i)=>[q,i])).forEach(([[sh,x,y,w,h,col],i],j)=>{const e=E('div','blkp todo',null,stage,{width:bs*w/100+'px',height:bs*h/100+'px',background:col,left:W()*(.14+(j%4)*.24)+'px',top:H()*(j<4?.8:.92)+'px'});e.style.cssText+=';'+SHP[sh];e.dataset.to='bs'+i;e.dataset.cx=1;e.dataset.tf='translate(-50%,-50%)';
       edrag(e,{drop:p=>{const sl=slots.filter(x=>!x.fill&&x.key===sh+w+'_'+h).sort((a,b)=>dst(p,cen(a))-dst(p,cen(b)))[0];if(!sl||dst(p,cen(sl))>bs*.22)return false;sl.fill=1;const q=cen(sl);e.style.left=q.x+'px';e.style.top=q.y+'px';e.dataset.lock=1;e.classList.remove('todo');e.style.zIndex=10+sl.zi;S.drum();const q2=cen(sl);fx(q2.x,q2.y,'✨',40);
-        if(--left==0){S.ding();const fly=!!mv;stage.querySelectorAll('.blkp').forEach(x=>{x.style.transition='translate 1.2s ease-in,left .3s,top .3s';c.after(()=>x.style.translate=mv==='u'?'0 -120vh':mv==='r'?'120vw 0':mv==='l'?'-120vw 0':'0 0',900)});if(!fly)bp.classList.add('hop');fx(W()/2,H()*.4,'✨',90);confetti(18);say(name+' 완성!');done++;c.after(()=>{bp.classList.remove('hop');build()},2400)}return true}})})};build()}
+        if(--left==0){S.ding();const fly=!!mv;stage.querySelectorAll('.blkp').forEach(x=>{x.style.transition='translate 1.2s ease-in,left .3s,top .3s';c.after(()=>x.style.translate=mv==='u'?'0 -120vh':mv==='r'?'120vw 0':mv==='l'?'-120vw 0':'0 0',900)});bp.querySelectorAll('.bslot').forEach(x=>{x.style.transition='opacity .25s';x.style.opacity=0});stage.querySelectorAll('.blkp').forEach(x=>x.classList.add('bhop'));fx(W()/2,H()*.4,'✨',90);confetti(18);say(name+' 완성!');done++;c.after(()=>{bp.classList.remove('hop');build()},2400)}return true}})})};build()}
 function fishing(c){
   room('linear-gradient(#bfe9ff 0 30%,#9fdc8a 30%)');const pond=E('div','pond');const t=tip('물고기를 톡! 낚아요'),goal=6+2*lv('fish',2);const bk=E('div','spr','🪣',stage,{left:'90%',top:'18%',fontSize:'min(14vmin,84px)'});let n=0;
   const types=['🐟','🐠','🐡','🦀','🐙','🦑'];const fs=[];

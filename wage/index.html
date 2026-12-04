@@ -212,7 +212,7 @@ a{color:var(--accent)}
     </div>
     <div class="formula" id="postBox" hidden style="margin-bottom:14px">
       <p style="margin:0 0 10px;font-weight:600">24시간 포스트 수로 필요 인원 계산</p>
-      <div class="ctl"><label>직종<select id="pRole"></select></label><label>24시간 포스트 수<input id="pCnt" type="number" min="1" step="1" value="1"></label><label>근무형태<select id="pPat"><option value="2">격일·당/비 (포스트당 2명)</option><option value="3">3교대 주주야야비비 (포스트당 3명)</option><option value="4.2">4조 3교대 (포스트당 4.2명, 주 40h 기준)</option></select></label><button class="btn pri" id="pAdd" type="button" style="height:44px">원가표에 추가</button></div>
+      <div class="ctl"><label>직종<select id="pRole"></select></label><label>24시간 포스트 수<input id="pCnt" type="number" min="1" step="1" value="1"></label><label>근무형태<select id="pPat"><option value="2">격일·당/비 (포스트당 2명)</option><option value="3">주당비·주야비·주주야야비비 (포스트당 3명)</option><option value="4">주주야비 (포스트당 4명, 주간 2명)</option><option value="4.2">4조 3교대 (포스트당 4.2명, 주 40h 기준)</option></select></label><button class="btn pri" id="pAdd" type="button" style="height:44px">원가표에 추가</button></div>
       <p class="small" style="margin:8px 0 0" id="pOut"></p>
     </div>
     <div class="scroll"><table class="cost stack" id="costT"></table></div>
@@ -264,6 +264,7 @@ const ROLES=[
  {k:'chief',n:'관리소장',s:'건물 관리소장·시설팀장',g:'관리'},
  {k:'elec',n:'전기 시설기사',s:'전기기사·산업기사 선임, 기전기사',g:'전기'},
  {k:'mech',n:'기계·일반 시설기사',s:'기계설비유지관리자, 영선, 당직기사',g:'기계'},
+ {k:'shift',n:'교대 시설기사',s:'주당비·주야비·주주야야비비·격일 교대',g:'기계'},
  {k:'refr',n:'냉동기사',s:'고압가스 냉동제조·공조냉동 (냉동창고·물류)',g:'기계'},
  {k:'boiler',n:'보일러·에너지관리기사',s:'에너지관리기능사, 보일러 운전',g:'기계'},
  {k:'fire',n:'소방안전관리자·방재',s:'소방안전관리자 선임, 방재실 근무',g:'소방·안전'},
@@ -311,6 +312,12 @@ const SRC={
  pk8:['혜민안과병원 주차관리 (알바몬)','https://www.albamon.com/jobs/detail/117453151'],
  pk9:['엔터식스 안양점 주차관리 (알바몬)','https://www.albamon.com/jobs/detail/117855360'],
  pk10:['서울스퀘어 주차 발렛 (알바몬)','https://www.albamon.com/jobs/detail/117454342'],
+ am5:['루첸타워 시설기사, 주당비 3교대 (알바몬)','https://www.albamon.com/jobs/detail/118186335'],
+ am6:['성수동 시설기사, 격일제 (알바몬)','https://www.albamon.com/jobs/detail/502041176'],
+ am7:['JW메리어트호텔서울 시설기사, 주주야야비비 (알바몬)','https://www.albamon.com/jobs/detail/117464834'],
+ am8:['서울파이낸스센터 기계기사, 주주야비 (알바몬)','https://www.albamon.com/jobs/detail/118600569'],
+ am9:['평택 시설관리자(전기·영선) (알바몬)','https://www.albamon.com/jobs/detail/118140890'],
+ iv12:['팔달노인복지관 시설기사 (고용24)','https://www.invione.com/jobs/recruitment/all/detail/K180012611160007'],
  pk11:['구로 지밸리비즈플라자 주차 유도 (알바몬)','https://www.albamon.com/jobs/detail/118197518']};
 // [직종, 시도, 시군구, 하한(만원/월), 상한, 출처, 공고 요약, 공고일]
 const S=[
@@ -355,7 +362,13 @@ const S=[
  ['mech','대전','대덕구',250,250,'b2165','빌딩자동제어 현장관리','2026-09'],
  ['mech','부산','부산진구',280,280,'b2166','서면 빌딩 시설 및 관리과장','2026-09'],
  ['mech','충북','진천군',284,284,'iv1','진천선수촌 기계설비관리 시설기사','2026-11'],
- ['mech','광주','광산구',245,245,'b327','하남 예미지파크힐스 시설관리(3교대)','2026-06'],
+ ['shift','광주','광산구',245,245,'b327','하남 예미지파크힐스 시설관리 (3교대)','2026-06'],
+ ['shift','서울','강남구',274,274,'am5','루첸타워 시설기사 (주당비, 연차수당 포함)','2026-07'],
+ ['shift','서울','성동구',320,320,'am6','성수동 시설기사 (격일 24시간)','2026-07'],
+ ['shift','서울','서초구',272,272,'am7','JW메리어트호텔 시설기사 (주주야야비비)','2026-06'],
+ ['shift','서울','중구',254,254,'am8','서울파이낸스센터 기계기사 (주주야비, 연차수당 포함)','2026-08'],
+ ['mech','경기','평택시',322.9,322.9,'am9','평택 시설관리자 전기·영선 (주 6일)','2026-07'],
+ ['mech','경기','수원시',219.7,219.7,'iv12','팔달노인복지관 시설기사 (주 5일)','2026-11'],
  ['chief','대구','달성군',305,305,'iv2','대경타워 관리소장 (기계설비유지관리 초급)','2026-07'],
  ['chief','서울','마포구',350,350,'am1','서교동 건물 관리소장','2026-08'],
  ['chief','부산','부산진구',390,390,'iv3','솔라리아니시테츠호텔 시설 소장 (전기기사 선임 필수)','2026-07'],
@@ -423,8 +436,8 @@ const SIDO=[['서울',['서울'],'수도권'],['인천',['인천'],'수도권'],
 const REG=Object.fromEntries(SIDO.map(s=>[s[0],s[2]]));
 const CITY={경기:'수원 성남 고양 용인 부천 안산 안양 남양주 화성 평택 의정부 시흥 파주 김포 광명 광주시 군포 하남 오산 이천 안성 의왕 양주 구리 포천 여주 동두천 과천 가평 양평 연천',강원:'춘천 원주 강릉 동해 태백 속초 삼척 홍천 횡성 영월 평창 정선 철원 화천 양구 인제 고성 양양',충북:'청주 충주 제천 보은 옥천 영동 증평 진천 괴산 음성 단양',충남:'천안 공주 보령 아산 서산 논산 계룡 당진 금산 부여 서천 청양 홍성 예산 태안',전북:'전주 군산 익산 정읍 남원 김제 완주 진안 무주 장수 임실 순창 고창 부안',전남:'목포 여수 순천 나주 광양 담양 곡성 구례 고흥 보성 화순 장흥 강진 해남 영암 무안 함평 영광 장성 완도 진도 신안',경북:'포항 경주 김천 안동 구미 영주 영천 상주 문경 경산 의성 청송 영양 영덕 청도 고령 성주 칠곡 예천 봉화 울진 울릉',경남:'창원 진주 통영 사천 김해 밀양 거제 양산 의령 함안 창녕 남해 하동 산청 함양 거창 합천',제주:'서귀포'};
 const SITES=[['강일비즈파크뷰','서울 강동구 고덕비즈밸리로2가길 6'],['리치냉장 오산센터','경기 평택시 서탄면 서탄로 395-17'],['안성 KD 물류센터','경기 안성시'],['춘천하이테크타워','강원 춘천시']];
-const PAT={day:'주5일 일근 (8시간)',part:'단시간 (주5일)',gyeok:'24시간 격일 (감시·단속 승인)',dangbi:'24시간 당/비 (일반 근로)',jy:'3교대 주주야야비비'};
-const st={loc:null,yr:'2027',rg:'sido',ex:true,res:{},open:null,pat:{chief:{t:'day'},elec:{t:'day'},mech:{t:'day'},refr:{t:'day'},boiler:{t:'day'},fire:{t:'day'},haz:{t:'day'},guard:{t:'gyeok',rest:10,night:4},park:{t:'day'},clean:{t:'day'}},sel:new Set(ROLES.map(r=>r.k)),rows:[['chief',1],['elec',1],['guard',2],['clean',2]],ov:{},rates:{...RATES[2027]},ind:{an:4.78,ret:8.33,exp:0,ga:5,pr:10,vat:10}};
+const PAT={day:'주5일 일근 (8시간)',part:'단시간 (주5일)',gyeok:'24시간 격일 (감시·단속 승인)',dangbi:'24시간 당/비 (일반 근로)',jy:'주주야야비비 (6일 주기)',jdb:'주당비 (주간·당직·비번)',jyb:'주야비 (주간·야간·비번)',jjyb:'주주야비 (4일 주기)'};
+const st={loc:null,yr:'2027',rg:'sido',ex:true,res:{},open:null,pat:{chief:{t:'day'},elec:{t:'day'},mech:{t:'day'},shift:{t:'jdb',dh:8,rest:8,night:5},refr:{t:'day'},boiler:{t:'day'},fire:{t:'day'},haz:{t:'day'},guard:{t:'gyeok',rest:10,night:4},park:{t:'day'},clean:{t:'day'}},sel:new Set(ROLES.map(r=>r.k)),rows:[['chief',1],['elec',1],['guard',2],['clean',2]],ov:{},rates:{...RATES[2027]},ind:{an:4.78,ret:8.33,exp:0,ga:5,pr:10,vat:10}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
@@ -469,6 +482,13 @@ function legal(role){
   const H=MW[st.yr], p=st.pat[role], parts=[];
   if(p.t==='day'){ parts.push(['기본급','월 209시간 (주 40시간 + 주휴) × '+H.toLocaleString()+'원',209*H]); }
   else if(p.t==='part'){ const d=p.h??4, w=d*5, mh=w*4.345*(w>=15?1.2:1); parts.push(['기본급',`주 ${w}시간 × 4.345주${w>=15?' × 주휴 1.2':''} = 월 ${mh.toFixed(1)}시간`,mh*H]); }
+  else if(p.t==='jdb'||p.t==='jyb'||p.t==='jjyb'){
+    const cyc=p.t==='jjyb'?4:3, c=365/12/cyc, dh=p.dh??8, nn=p.night??(p.t==='jdb'?5:7);
+    const second=p.t==='jdb'?(24-(p.rest??8)):(p.nh??12), dayCnt=p.t==='jjyb'?2:1, work=c*(dayCnt*dh+second);
+    const lbl=p.t==='jdb'?`당직 (24−휴게 ${p.rest??8})h`:`야간 ${second}h`;
+    parts.push(['기본급','월 209시간 (주 40시간 + 주휴)',209*H]);
+    parts.push(['연장근로 (가산 포함)',`${cyc}일 주기 월 ${c.toFixed(2)}회 × (주간 ${dh}h${dayCnt>1?'×2':''} + ${lbl}) = ${work.toFixed(1)}시간, (−173.8) × 1.5`,Math.max(0,work-173.8)*1.5*H]);
+    parts.push(['야간 가산 50%',`${p.t==='jdb'?'당직':'야간'} 중 22~06시 실근로 ${nn}시간 × ${c.toFixed(2)}회 × 0.5`,c*nn*.5*H]); }
   else if(p.t==='jy'){ const c=365/12/6, dh=p.dh??8, nh2=p.nh??12, nn=p.night??7, work=c*2*(dh+nh2);
     parts.push(['기본급','월 209시간 (주 40시간 + 주휴)',209*H]);
     parts.push(['연장근로 (가산 포함)',`6일 주기 월 ${c.toFixed(2)}회 × (주간 ${dh}h×2 + 야간 ${nh2}h×2) = ${work.toFixed(1)}시간, (−173.8) × 1.5`,Math.max(0,work-173.8)*1.5*H]);
@@ -522,10 +542,11 @@ function renderDetail(role){
   const p=st.pat[role];
   $('dCtl').innerHTML=`<label>근무형태<select id="pt">${Object.entries(PAT).map(([k,v])=>`<option value="${k}"${p.t===k?' selected':''}>${v}</option>`).join('')}</select></label>
    ${p.t==='part'?`<label>1일 근로시간<input id="ph" type="number" min="1" max="8" step="0.5" value="${p.h??4}"></label>`:''}
+   ${p.t==='jdb'||p.t==='jyb'||p.t==='jjyb'?`<label>주간 실근로<input id="pdh" type="number" min="1" max="12" step="0.5" value="${p.dh??8}"></label>${p.t==='jdb'?`<label>당직 휴게시간<input id="prest" type="number" min="0" max="16" step="0.5" value="${p.rest??8}"></label>`:`<label>야간 실근로<input id="pnh" type="number" min="1" max="16" step="0.5" value="${p.nh??12}"></label>`}<label>22~06시 실근로<input id="pn" type="number" min="0" max="8" step="0.5" value="${p.night??(p.t==='jdb'?5:7)}"></label>`:''}
    ${p.t==='jy'?`<label>주간조 실근로<input id="pdh" type="number" min="1" max="12" step="0.5" value="${p.dh??8}"></label><label>야간조 실근로<input id="pnh" type="number" min="1" max="16" step="0.5" value="${p.nh??12}"></label><label>야간조 22~06시 실근로<input id="pn" type="number" min="0" max="8" step="0.5" value="${p.night??7}"></label>`:''}
    ${p.t==='gyeok'||p.t==='dangbi'?`<label>1회 휴게시간<input id="prest" type="number" min="0" max="16" step="0.5" value="${p.rest??8}"></label><label>야간 실근로(22~06시)<input id="pn" type="number" min="0" max="8" step="0.5" value="${p.night??4}"></label>`:''}`;
   $('dLegal').innerHTML=x.legal.parts.map(q=>`<div><span>${q[0]}<br><span class="small">${q[1]}</span></span><span class="num">${won(q[2])}</span></div>`).join('')+`<div class="t"><span>법정 최소 월급여</span><span class="num">${won(L)}</span></div>`+(x.n?`<p class="small" style="margin:8px 0 0">${x.med<L?'표본 중앙값이 이 근무형태의 법정 최소보다 낮아요. 표본 공고의 근무시간이 더 짧거나 휴게시간이 더 길 수 있으니 근무형태를 확인하세요.':'표본 중앙값이 법정 최소 이상이에요.'}</p>`:'');
-  const upd=()=>{const np={t:$('pt').value}; if($('ph')) np.h=+$('ph').value; if($('prest')) np.rest=+$('prest').value; if($('pn')) np.night=+$('pn').value; if($('pdh')) np.dh=+$('pdh').value; if($('pnh')) np.nh=+$('pnh').value; if(np.t!==p.t){ if(np.t==='gyeok') Object.assign(np,{rest:10,night:4}); if(np.t==='dangbi') Object.assign(np,{rest:6,night:4}); if(np.t==='part') np.h=4; if(np.t==='jy') Object.assign(np,{dh:8,nh:12,night:7}); } st.pat[role]=np; st.res[role]=calc(role); renderCards(); renderDetail(role); renderCost(); };
+  const upd=()=>{const np={t:$('pt').value}; if($('ph')) np.h=+$('ph').value; if($('prest')) np.rest=+$('prest').value; if($('pn')) np.night=+$('pn').value; if($('pdh')) np.dh=+$('pdh').value; if($('pnh')) np.nh=+$('pnh').value; if(np.t!==p.t){ if(np.t==='gyeok') Object.assign(np,{rest:10,night:4}); if(np.t==='dangbi') Object.assign(np,{rest:6,night:4}); if(np.t==='part') np.h=4; if(np.t==='jy') Object.assign(np,{dh:8,nh:12,night:7}); if(np.t==='jdb') Object.assign(np,{dh:8,rest:8,night:5}); if(np.t==='jyb'||np.t==='jjyb') Object.assign(np,{dh:8,nh:12,night:7}); } st.pat[role]=np; st.res[role]=calc(role); renderCards(); renderDetail(role); renderCost(); };
   $('dCtl').querySelectorAll('select,input').forEach(e=>e.onchange=upd);
 }
 function unit(role){const x=st.res[role]; if(!x) return 0; const b=$('basis').value; if(b==='legal'||!x.n) return x.legal.total; if(b==='med') return r1000(x.med); return Math.max(r1000(x.med),x.legal.total);}

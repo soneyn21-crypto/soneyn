@@ -30,15 +30,16 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
   <button class="mb" id="h_quest"><img src="${src('u_ustar3')}" alt="">퀘스트${qdot?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_mini"><img src="${src('f5')}" alt="">미니게임${M.mini.n<3?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_deco"><img src="${src('d_sd_coral1')}" alt="">꾸미기</button>
+  <button class="mb" id="h_how2"><img src="${src('ic_14')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
  <button class="go" id="h_go">출발!<small>${run?'새로 시작하면 이어하기 기록은 사라져요':'과일 서리꾼을 막으러 가요'}</small></button>
- <div style="display:flex;gap:8px;margin-top:6px"><button class="b gray" id="h_how" style="min-height:36px;font-size:14px">방법</button><button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">소리 ${M.mute?'켜기':'끄기'}</button></div>`;
+ <div style="display:flex;gap:8px;margin-top:6px"><button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">소리 ${M.mute?'켜기':'끄기'}</button></div>`;
  const st=document.getElementById('stage');const r=st.getBoundingClientRect();
- st.style.backgroundImage='url('+src(new Date().getHours()>=19||new Date().getHours()<6?'bg_02':'bg_01')+')';st.style.backgroundSize='cover';st.style.backgroundPosition='center';
- const show2=[...M.deck[4],...M.deck[3],M.deck[2][0]].filter(Boolean).slice(0,5);show2.forEach((k,i)=>{const c=ucv(k,Math.min(46,r.height*.32));c.style.left=(8+i*19)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
+ if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
+ const show2=[...M.deck[4],...M.deck[3],M.deck[2][0]].filter(Boolean).slice(0,5);show2.forEach((k,i)=>{const c=ucv(k,Math.min(46,r.height*.32));c.style.left=(3+i*18)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play();if(G)G.cnt=1.5},h_how:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
+ bind({h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play();if(G)G.cnt=1.5},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
 }
 function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs()}
 function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);

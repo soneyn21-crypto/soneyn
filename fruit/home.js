@@ -33,7 +33,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  const st=document.getElementById('stage');const r=st.getBoundingClientRect();
  const show2=[...M.deck[3],...M.deck[2],M.deck[0][0]].slice(0,5);show2.forEach((k,i)=>{const c=ucv(k,Math.min(46,r.height*.32));c.style.left=(8+i*19)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_deck:deckPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play()},h_how:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
+ bind({h_deck:deckPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play();if(G)G.cnt=1.5},h_how:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
 }
 function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs()}
 function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);
@@ -77,12 +77,14 @@ function codexPanel(tab){const draw=()=>{let body='';
  if(tab==='u')body=`<div class="grid">${UD.filter(u=>!(u.g===6&&!M.found.includes(u.id))).map(u=>`<div class="card ${M.un.includes(u.id)?'':'lock'}" id="c_${u.id}"><span id="v_${u.id}"></span><span style="color:${GC[u.g]}">${GN[u.g]}</span><br>${u.n}</div>`).join('')}${UD.filter(u=>u.g===6&&!M.found.includes(u.id)).map(()=>`<div class="card lock"><div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px">?</div>???</div>`).join('')}</div>`;
  if(tab==='r')body=RECIPES.map(r=>`<div class="row" style="flex-direction:column;align-items:stretch"><div class="recipe">${r.hid&&!M.found.includes(r.k)?'<span>???</span><b>+</b><span>???</span><b>+</b><span>???</span>':r.need.map(n=>`<span><i id="r_${r.k}_${n}"></i>${U[n].n}</span>`).join('<b>+</b>')}<b>=</b><span><i id="r_${r.k}"></i>${r.hid&&!M.found.includes(r.k)?'히든':U[r.k].n}</span></div><p class="sm" style="margin:2px 0">${r.hid&&!M.found.includes(r.k)?'재료는 비밀! 판 위에 모이면 조합창에 나타나요':U[r.k].d+' · 코인 '+r.c}</p></div>`).join('');
  if(tab==='m')body=`<div class="grid">${Object.keys(MT).map(k=>`<div class="card ${M.seenMon[k]?'':'lock'}"><span id="m_${k}"></span>${MT[k].n}<br><small style="color:#9a7480">${M.seenMon[k]?MT[k].d:'라운드 '+MT[k].u+'부터'}</small></div>`).join('')}</div>`;
+ if(tab==='b')body=MAPS.map((mp,mi)=>`<p style="margin:8px 0 2px;font-weight:700">${mp.n}</p><div class="grid">${BOSS_MAP[mi].map((k,j)=>{const b=BOSS[k],seen=(M.seenBoss||{})[k],lord=j===BOSS_MAP[mi].length-1;return`<div class="card ${seen?'':'lock'}"><span id="m_${k}"></span>${lord?'👑 ':''}${b.n}<br><small style="color:#9a7480">${seen?{dash:'돌진',dive:'땅속 잠수',shell:'무적 방어',stun:'유닛 기절',web:'유닛 묶기'}[b.sk]:lord?'라운드 '+(mi*100+100):'라운드 '+(mi*100+10)+'~'}</small></div>`}).join('')}</div>`).join('');
  if(tab==='s')body=Object.keys(TAGS).map(t=>`<div class="row"><img class="ic" src="${src(TAGS[t].ic)}" alt=""><div class="t">${TAGS[t].n}<small>${TAGS[t].th.map((n,i)=>n+'종: '+TAGS[t].d[i]).join(' / ')}</small></div></div>`).join('');
- show(`<h2>도감</h2><div class="tabs">${[['u','유닛'],['r','조합법'],['m','몬스터'],['s','시너지']].map(([k,n])=>`<button id="t${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}<button class="b mint" id="x">닫기</button>`);
+ show(`<h2>도감</h2><div class="tabs">${[['u','유닛'],['r','조합법'],['m','몬스터'],['b','보스'],['s','시너지']].map(([k,n])=>`<button id="t${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}<button class="b mint" id="x">닫기</button>`);
  if(tab==='u')UD.forEach(u=>{slot('v_'+u.id,ucv(u.id,40));const c=document.getElementById('c_'+u.id);if(c)c.onclick=()=>alertUnit(u.id)});
  if(tab==='r')RECIPES.forEach(r=>{if(!(r.hid&&!M.found.includes(r.k))){r.need.forEach(n=>slot('r_'+r.k+'_'+n,ucv(n,23)));slot('r_'+r.k,ucv(r.k,23))}});
  if(tab==='m')Object.keys(MT).forEach(k=>slot('m_'+k,mcv(k,40)));
- bind({x:()=>{hide();home()},tu:()=>{tab='u';draw()},tr:()=>{tab='r';draw()},tm:()=>{tab='m';draw()},ts:()=>{tab='s';draw()}})};draw()}
+ if(tab==='b')Object.keys(BOSS).forEach(k=>slot('m_'+k,mcv(k,40)));
+ bind({x:()=>{hide();home()},tu:()=>{tab='u';draw()},tr:()=>{tab='r';draw()},tm:()=>{tab='m';draw()},tb:()=>{tab='b';draw()},ts:()=>{tab='s';draw()}})};draw()}
 function alertUnit(k){const u=U[k];show(`<span id="big"></span><h2 style="color:${GC[u.g]}">${u.n}</h2><p>${GN[u.g]} · ${TAGS[u.t].n} 계열</p><p class="sm">${u.d}</p><p class="sm">공격력 ${u.dmg} · 초당 ${u.rate}회 · 사거리 ${u.rng}${u.aa?' · 비행 정상 피해':''}</p><button class="b mint" id="x">닫기</button>`);slot('big',ucv(k,70));bind({x:()=>codexPanel('u')})}
 
 /* ---------- 퀘스트 ---------- */
@@ -127,9 +129,9 @@ function recipePanel(){paused=true;const draw=()=>{const vis=RECIPES.filter(r=>!
  vis.forEach((r,ri)=>{r.need.forEach(n=>slot('r'+ri+'_'+n,ucv(n,23)));if(!(r.hid&&!M.found.includes(r.k)))slot('r'+ri,ucv(r.k,23))});
  const m={ok:()=>{hide();paused=false}};vis.forEach((r,ri)=>m['c'+ri]=()=>{craft(r);hide();paused=false});bind(m)};draw()}
 function synPanel(){paused=true;calcBuffs();show(`<h2>계열 시너지</h2><p class="sm">판 위의 서로 다른 유닛 수로 발동해요</p>${Object.keys(TAGS).map(t=>{const s=G.B.syn[t],T2=TAGS[t];return`<div class="row" style="${s.l?'outline:3px solid '+T2.c:''}"><img class="ic" src="${src(T2.ic)}" alt=""><div class="t">${T2.n} ${s.n}종 ${s.l?'· 단계 '+s.l:''}<small>${T2.th.map((n,i)=>`<span style="${s.l>i?'color:'+T2.c:''}">${n}종 ${T2.d[i]}</span>`).join(' / ')}</small></div></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);bind({ok:()=>{hide();paused=false}})}
-function pausePanel(){paused=true;saveRun();
- show(`<h2>잠깐 쉬기</h2><p>라운드 ${G.r} · 처치 ${fmt(G.kills)}</p><button class="b mint" id="go">계속하기</button><br><button class="b gray" id="how">방법</button><button class="b gray" id="snd">소리 ${M.mute?'켜기':'끄기'}</button><br><button class="b" id="home">홈으로 (저장됨)</button><button class="b gray" id="quit">포기하고 정산</button>`);
- bind({go:()=>{hide();paused=false},how:()=>{howPanel()},snd:()=>{M.mute=!M.mute;saveMeta();pausePanel()},home:()=>{saveRun();saveMeta();home()},quit:()=>endRun(false)})}
+function pausePanel(){paused=true;saveRun();saveMeta();
+ show(`<h2>잠깐 멈췄어요</h2><p>라운드 ${G.r} · 처치 ${fmt(G.kills)}<br><span class="sm">화면을 벗어나도 여기서 그대로 기다려요</span></p><button class="b mint" id="go" style="font-size:22px;padding:14px 40px">▶ 계속하기</button><br><button class="b gray" id="how">방법</button><button class="b gray" id="snd">소리 ${M.mute?'켜기':'끄기'}</button><br><button class="b" id="gohome">홈으로 (저장됨)</button><button class="b gray" id="quit">포기하고 정산</button>`);
+ bind({go:resume,how:()=>{howPanel()},snd:()=>{M.mute=!M.mute;saveMeta();pausePanel()},gohome:()=>{saveRun();saveMeta();home()},quit:()=>endRun(false)})}
 function endRun(win){if(state!=='play')return;state='over';paused=true;store.del('fd2_run');
  const cl=Math.max(0,G.r-(G.boss?1:0)-G.startR+1),pearl=Math.round((cl*3+Math.pow(cl,1.25)*.5)*(1+decoV('pearl')));
  const newMaps=Math.floor((G.r-(G.boss?1:0))/100);if(newMaps>M.maps)M.maps=Math.min(10,newMaps);
@@ -139,9 +141,11 @@ function endRun(win){if(state!=='play')return;state='over';paused=true;store.del
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('u_ic2_drop')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
  <p class="sm">상점에서 유닛을 강화하고 덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(M.deck[3][0]||'u31',50));bind({h:home})}
 
+function contPrompt(run){show(`<h2>하던 판이 있어요</h2><p>라운드 <b>${run.r}</b> · ${MAPS[mapOf(run.r)].n}</p><button class="b mint" id="y" style="font-size:22px;padding:14px 40px">▶ 이어하기</button><br><button class="b gray" id="n">나중에</button>`);bind({y:()=>{loadRun(store.get('fd2_run'));play();paused=false;G.cnt=1.5},n:home})}
+function resume(){hide();paused=false;if(G)G.cnt=1.5}
 /* ---------- 시작 ---------- */
 addEventListener('resize',()=>{fit();if(state==='home')home()});
 fit();
-loadAll(p=>{const e=document.getElementById('lp');if(e)e.textContent=Math.round(p*100)}).then(()=>{document.getElementById('load').remove();questDay();home();requestAnimationFrame(loop)});
+loadAll(p=>{const e=document.getElementById('lp');if(e)e.textContent=Math.round(p*100)}).then(()=>{document.getElementById('load').remove();questDay();home();requestAnimationFrame(loop);const rr0=store.get('fd2_run');if(rr0&&rr0.r)contPrompt(rr0)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 window.__G=()=>G;window.__D={step(n,dt){for(let i=0;i<n&&state==='play';i++)update(dt||1/30)},summon,mergeAt,craft,canCraft,RECIPES,U,dropFruit,upgCost,st:()=>state,newRun,play,M:()=>M};

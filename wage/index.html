@@ -208,6 +208,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
  .s1{min-height:auto}
  #inst{display:none}
 }
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .45s,transform .45s}
+#splash img{width:min(46vw,240px);height:auto;border-radius:22%;box-shadow:0 18px 40px rgba(20,40,75,.25);animation:spl .6s ease-out}
+#splash b{font-size:clamp(30px,8.5vw,44px);line-height:1.15;text-align:center;letter-spacing:-.02em;color:var(--ink);animation:spl .6s .08s ease-out both}
+#splash span{font-size:15px;font-weight:600;color:var(--gold);letter-spacing:.04em;animation:spl .6s .16s ease-out both}
+#splash.out{opacity:0;transform:scale(1.04)}
+@keyframes spl{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}.nw{white-space:normal}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -240,6 +246,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 @media(max-width:600px){.instg{grid-template-columns:minmax(0,1fr)}.qrw{display:none}}
 .loc .btn{height:36px;font-size:14px;background:var(--surf);color:var(--ink);border-color:var(--line)}
 </style>
+<div id="splash" hidden><img src="icon-512.png" alt="" width="512" height="512"><b>시설 인건비<br>시세 조사기</b><span>아이이레서비스</span></div>
+<script>(function(){var s=document.getElementById('splash');var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!sa||window.claude){s.remove();return;}s.hidden=false;var t0=Date.now();function go(){var w=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove()},450)},w)}if(document.readyState==='complete')go();else addEventListener('load',go);})();</script>
 <header class="topbar"><div class="wrap barin">
   <button class="ib" id="back" type="button" aria-label="뒤로" hidden>←</button>
   <b class="brand"><span class="bl">시설 인건비 </span>시세 조사기</b>

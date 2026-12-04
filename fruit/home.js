@@ -5,6 +5,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(state=
 addEventListener('appinstalled',()=>{instEv=null;if(state==='home')home()});
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function installApp(){if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;home()});return}
+ if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
+ if(/Android/i.test(navigator.userAgent)&&/NAVER|Instagram|FBAN|FBAV|Line|wv\)/i.test(navigator.userAgent)){location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';return}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(navigator.userAgent);
  show(`<h2>앱으로 설치하기</h2>${inapp?'<p>지금은 메신저 안의 브라우저예요.<br>오른쪽 아래(또는 위) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>를 누른 다음 설치해 주세요.</p>':''}
  ${ios?'<p><b>Safari</b>에서 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요.</p>':'<p><b>Chrome·삼성 인터넷</b>에서 메뉴(⋮) → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요.</p>'}

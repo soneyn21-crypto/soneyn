@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="시세 조사기">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,11 +19,12 @@
    PICTURE: 검색창 바로 아래 직종별 금액 카드(가장 큰 숫자)
    COLOUR/TYPE: 회사 네이비 + 금빛 한 점, IBM Plex Sans KR
    LAYOUT: 검색 → 카드 → 근거 펼침 → 원가·기준·기록 탭 */
-:root{color-scheme:light;--bg:#ffffff;--ink:#15171c;--mute:#6b7280;--line:#e5e7eb;--card:#f6f7f9;--navy:#15171c;--gold:#e5262d;--accent:#d11f26;--warn:#c2410c;--ok:#15803d;--red2:#fff1f1}
+:root{color-scheme:only light;--bg:#ffffff;--ink:#15171c;--mute:#6b7280;--line:#e5e7eb;--card:#f6f7f9;--navy:#15171c;--gold:#e5262d;--accent:#d11f26;--warn:#c2410c;--ok:#15803d;--red2:#fff1f1}
 :root[data-theme]{color-scheme:light}
+html{overflow-x:hidden;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:hidden;word-break:keep-all;overflow-wrap:break-word}
 p,li,td,.small,.meta,.notice{text-wrap:pretty}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
@@ -101,6 +103,54 @@ pre,.scroll{overflow-x:auto}
 .cond select{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .cond label{display:flex;gap:8px;align-items:center;font-size:15px}
 .cond input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+
+.tbar{display:grid;gap:10px;margin:0 0 14px}
+.basis{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;max-width:520px;font-size:14px;font-weight:600}
+.basis select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 12px;font-size:15px}
+.tbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tbtns .btn{height:46px;font-size:14.5px;background:#fff;border:1.5px solid var(--line);white-space:nowrap}
+.tbtns .btn:hover{border-color:var(--gold);color:var(--gold)}
+#msg:empty{display:none}
+.sum{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.sum .sc{flex:none;white-space:nowrap}
+@media(max-width:600px){
+ .tbtns{grid-template-columns:1fr 1fr}
+ #s3 .tot{grid-template-columns:1fr;gap:0;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+ #s3 .tot div{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 14px;background:#fff}
+ #s3 .tot div:last-child{border-bottom:0}
+ #s3 .tot b{display:inline;font-size:18px}
+ #s3 .cost td:last-child .btn{height:34px;font-size:13px;padding:0 14px}
+ .cost tr{background:#fff;border:1.5px solid var(--line)!important;border-radius:14px;padding:12px 14px!important;margin-bottom:10px}
+ .cost thead+tbody tr{border-bottom:1.5px solid var(--line)}
+ .cost td{padding-inline-start:6.5em!important;min-height:34px;display:flex!important;align-items:center;justify-content:space-between}
+ .cost td::before{width:6em!important;margin-inline-start:-6.5em!important}
+ .cost select,.cost input.w{width:100%!important}
+ .cost input.q{width:80px}
+ .cost td:last-child{padding-inline-start:0!important;justify-content:flex-end}
+ .ctl label{flex:1 1 140px}.ctl input,.ctl select{width:100%!important}
+ .rates{grid-template-columns:1fr 1fr}
+}
+
+.dtw{display:none}
+.cost td{vertical-align:middle}
+.slist{display:block;list-style:none;margin:10px 0 0;padding:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.slist li{padding:10px 12px;border-bottom:1px solid var(--line);background:#fff}
+.slist li:last-child{border-bottom:0}
+.slist .l1{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
+.slist .l1 b{flex:none}
+.slist .l2{font-size:12.5px;color:var(--mute);margin-top:2px}
+.slist em{font-style:normal}.slist em.ok{color:var(--ok);font-weight:600}
+.slist li.x .l1{color:var(--mute);text-decoration:line-through}
+.slist li.more{display:none}.slist.open li.more{display:block}.slist.open .mbtn{display:none}
+.slist .mbtn .btn{width:100%;height:42px;background:#fff;border:0;color:var(--accent);font-size:14px}
+@media(max-width:600px){
+ .dtw{display:none}.slist{display:block}
+ .pbody{padding:14px 12px}
+ .formula{font-size:14px;padding:10px 12px}
+ .formula div{flex-wrap:wrap;column-gap:10px}
+ .formula div>span:last-child{margin-left:auto}
+ .panel>header{padding:14px 12px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}.nw{white-space:normal}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -226,8 +276,8 @@ td.r,th.r{text-align:right}
 tr.x td{color:var(--mute);text-decoration:line-through}
 tr.x td:last-child{text-decoration:none}
 .bar{height:10px;background:var(--line);border-radius:5px;position:relative;margin:10px 0 4px}
-.bar i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 35%,transparent);border-radius:5px}
-.bar b{position:absolute;top:-4px;width:3px;height:18px;background:var(--gold);border-radius:2px}
+.bar i{position:absolute;top:0;bottom:0;background:#c7cbd3;border-radius:5px}
+.bar b{position:absolute;top:-4px;width:3px;height:18px;background:var(--ink);border-radius:2px}
 .bar u{position:absolute;top:-4px;width:2px;height:18px;background:var(--warn)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
@@ -247,7 +297,8 @@ a{color:var(--accent)}
         <div>
           <h3 style="font-size:17px">시장 시세 (채용공고 표본)</h3>
           <div id="dStats"></div>
-          <div class="scroll"><table class="stack" id="dTable"></table></div>
+          <div class="scroll dtw"><table class="stack" id="dTable"></table></div>
+          <ul class="slist" id="dList"></ul>
         </div>
         <div>
           <h3 style="font-size:17px">법정 최소 기준 산출</h3>
@@ -286,13 +337,15 @@ a{color:var(--accent)}
   </nav>
 
   <section class="tp" id="tp-cost">
-    <div class="rowctl">
-      <label class="small">단가 기준 <select id="basis" class="cost" style="height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><option value="max">시세·법정최소 중 큰 값</option><option value="med">시세 중앙값</option><option value="legal">법정 최소</option></select></label>
-      <button class="btn" id="addRow">+ 인원 추가</button>
-      <button class="btn" id="postBtn" type="button">포스트로 인원 계산</button>
-      <button class="btn" id="copyTxt">결과 텍스트 복사</button>
-      <button class="btn" id="csv" hidden>엑셀용 CSV 받기</button>
-      <button class="btn" id="save" hidden>이 조회 저장</button>
+    <div class="tbar">
+      <label class="basis"><span>단가 기준</span><select id="basis"><option value="max">시세·법정최소 중 큰 값</option><option value="med">시세 중앙값</option><option value="legal">법정 최소</option></select></label>
+      <div class="tbtns">
+        <button class="btn" id="addRow" type="button">+ 인원 추가</button>
+        <button class="btn" id="postBtn" type="button">포스트로 인원 계산</button>
+        <button class="btn" id="copyTxt" type="button">결과 텍스트 복사</button>
+        <button class="btn" id="csv" type="button" hidden>엑셀용 CSV 받기</button>
+        <button class="btn" id="save" type="button" hidden>이 조회 저장</button>
+      </div>
       <span class="small" id="msg" role="status"></span>
     </div>
     <div class="formula" id="postBox" hidden style="margin-bottom:14px">
@@ -629,7 +682,7 @@ function renderCards(){
     return `<article class="card${st.open===r.k?' on':''}"><h3>${r.n}</h3><div class="role-sub">${r.s}</div>
     ${x.n?`<div class="big num">${man(x.med)}<small>만원</small></div><div class="meta num">${man(x.lo)} ~ ${man(x.hi)}만원<span class="smp"> · 표본 ${x.n}건</span></div>`:`<div class="big">—</div><div class="meta">이 범위에 표본이 없어요</div>`}
     <div style="display:flex;flex-wrap:wrap;gap:4px">${x.widened?`<span class="tag">범위 확대: ${LVN[x.used]}</span>`:''}${below?'<span class="tag w">법정 최소보다 낮음</span>':x.n?'<span class="tag g">법정 최소 충족</span>':''}</div>
-    <div class="meta num">법정 최소 ${won(x.legal.total)}</div>
+    <div class="meta num">법정 최소 ${man(x.legal.total)}만원</div>
     <button class="btn" data-open="${r.k}" type="button">${st.open===r.k?'근거 닫기':'산출근거 보기'}</button></article>`}).join('');
   const w=vis.filter(r=>st.res[r.k].widened).length;
   $('notice').textContent=`금액은 월 세전 급여, ${yrTxt}${w?` · 표본이 3건 미만인 직종은 범위를 자동으로 넓혔어요`:''}.`;
@@ -642,10 +695,15 @@ function renderDetail(role){
   if(x.n){ const lo=Math.min(x.min,L)*.95, hi=Math.max(x.max,L)*1.05, pc=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
     $('dStats').innerHTML=`<div class="formula"><div><span>중앙값</span><b class="num">${won(x.med)}</b></div><div><span>평균</span><span class="num">${won(x.avg)}</span></div><div><span>${x.n>=4?'하위 25% ~ 상위 75%':'최저 ~ 최고'}</span><span class="num">${won(x.lo)} ~ ${won(x.hi)}</span></div><div><span>표본 최저 ~ 최고</span><span class="num">${won(x.min)} ~ ${won(x.max)}</span></div></div>
     <div class="bar" role="img" aria-label="시세 분포와 법정 최소"><i style="left:${pc(x.lo)};width:calc(${pc(x.hi)} - ${pc(x.lo)})"></i><b style="left:${pc(x.med)}"></b><u style="left:${pc(L)}"></u></div>
-    <div class="legend"><span style="--c:color-mix(in srgb,var(--accent) 35%,transparent)">중간 50% 구간</span><span style="--c:var(--gold)">중앙값</span><span style="--c:var(--warn)">법정 최소</span></div>`;
+    <div class="legend"><span style="--c:#c7cbd3">중간 50% 구간</span><span style="--c:var(--ink)">중앙값</span><span style="--c:var(--warn)">법정 최소</span></div>`;
   } else $('dStats').innerHTML='<p class="small">이 범위에서 쓸 수 있는 표본이 없어요. 평균 범위를 넓혀 보세요.</p>';
   const rows=x.all.slice().sort((a,b)=>b.v-a.v).map(o=>{const use=x.pickSet.has(o), why=use?'반영':(st.ex&&o.short?'제외 (단시간 추정)':'범위 밖'); const sr=SRC[o.s[5]];
     return `<tr class="${use?'':'x'}"><td class="nw">${esc(o.s[1])} ${esc(o.s[2]||'')}</td><td>${esc(o.s[6])}</td><td class="r num">${won(o.v)}</td><td class="nw">${esc(o.s[7])}</td><td class="nw">${why} · <a href="${esc(sr[1])}" target="_blank" rel="noopener">출처</a></td></tr>`}).join('');
+  const sorted=x.all.slice().sort((a,b)=>b.v-a.v);
+  const li=sorted.map((o,i)=>{const use=x.pickSet.has(o), why=use?'반영':(st.ex&&o.short?'제외·단시간':'범위 밖'); const sr=SRC[o.s[5]];
+    return `<li class="${use?'':'x'}${i>=6?' more':''}"><div class="l1"><span>${esc(o.s[6])}</span><b class="num">${man(o.v)}만</b></div><div class="l2">${esc(o.s[1])} ${esc(o.s[2]||'')} · ${esc(o.s[7])} · <em class="${use?'ok':''}">${why}</em> · <a href="${esc(sr[1])}" target="_blank" rel="noopener">출처</a></div></li>`}).join('');
+  $('dList').innerHTML=li+(sorted.length>6?`<li class="mbtn"><button class="btn" type="button" id="moreBtn">표본 ${sorted.length-6}건 더 보기</button></li>`:'');
+  if($('moreBtn')) $('moreBtn').onclick=()=>{ $('dList').classList.add('open'); };
   $('dTable').innerHTML=`<thead><tr><th>지역</th><th>공고</th><th class="r">월 환산${st.yr==='2027'?' (2027)':''}</th><th>시점</th><th>반영</th></tr></thead><tbody>${rows}</tbody>`;
   const p=st.pat[role];
   $('dCtl').innerHTML=`<label>근무형태<select id="pt">${Object.entries(PAT).map(([k,v])=>`<option value="${k}"${p.t===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -761,7 +819,7 @@ function toJobs(){
   if(c.length>1){ const exact=p?.sido&&p.sgg&&c.find(e=>e.sido===p.sido&&e.sgg===p.sgg); if(exact) return choose(exact); return showCands(c,'같은 이름이 여러 곳 있어요. 골라 주세요'); }
   online(q);
 }
-$('toRes').onclick=()=>{ if(!st.sel.size) return; run(); go('result'); };
+$('toRes').onclick=()=>{ if(!st.sel.size) return; const ks=ROLES.filter(r=>st.sel.has(r.k)).map(r=>r.k); if(st.lastSel!==ks.join()){ st.rows=ks.map(k=>[k,1]); st.ov={}; st.lastSel=ks.join(); } run(); go('result'); };
 const CAP=[['서울',37.5665,126.978],['부산',35.1796,129.0756],['대구',35.8714,128.6014],['인천',37.4563,126.7052],['광주',35.1595,126.8526],['대전',36.3504,127.3845],['울산',35.5384,129.3114],['세종',36.48,127.289],['경기',37.2636,127.0286],['강원',37.8813,127.7298],['충북',36.6424,127.489],['충남',36.6588,126.6728],['전북',35.8242,127.148],['전남',34.8161,126.4629],['경북',36.576,128.5056],['경남',35.2383,128.6924],['제주',33.4996,126.5312]];
 $('myloc').onclick=()=>{
   const say=t=>{$('loc').innerHTML=`<span style="color:var(--gold)">${esc(t)}</span>`;};

@@ -332,6 +332,7 @@ const _p=STEP.plate;STEP.plate=function(c,st,sc,done,kind){if(!(kind==='plate'&&
 .kn3{position:absolute;width:min(5vmin,26px);translate:-50% 0;z-index:8;pointer-events:none;height:210%;top:-120%;transition:top .06s linear}
 .kn3 b{position:absolute;left:36%;right:36%;top:0;bottom:30%;background:linear-gradient(90deg,#aab4c0,#f4f7fa 45%,#c3ccd6);border-radius:6px 6px 2px 2px;box-shadow:0 0 0 1.5px #8c97a5}
 .kn3 i{position:absolute;left:8%;right:8%;top:70%;bottom:0;background:linear-gradient(90deg,#8a5a36,#b9824f 50%,#8a5a36);border-radius:6px 6px 10px 10px;box-shadow:0 0 0 2px #6b4226}
+.kn3.kimg{width:min(7vmin,40px)}.kn3.kimg img{position:absolute;left:50%;bottom:0;height:100%;translate:-50% 0;filter:drop-shadow(0 4px 4px #0003)}.kn3.kimg.chp{width:min(12vmin,64px)}
 .kn3.hz{rotate:90deg;transform-origin:50% 60%}
 .kn3.ch{animation:kn3c .16s}@keyframes kn3c{50%{scale:1.25 1}}
 .dcb{position:absolute;width:5.2%;aspect-ratio:1;border-radius:22%;translate:-50% -50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 3px 0 rgba(0,0,0,.12);animation:pop2 .25s;z-index:3}
@@ -342,7 +343,7 @@ STEP.cut=function(c,st,sc,done,k,n=5){const nm=ING[k][0],dice=st.rcp&&(st.rcp.na
   const h=E('div','ingw c3 cf3','',bd,{width:wf+'%',left:'50%',top:'47%'});h.innerHTML=ingSVG(k);const sv=h.firstChild;sv.style.visibility='hidden';
   let fr=[];for(let x=0;x<n;x++){const e=E('div','cfr',ingSVG(k),h);e.r=[x/n,(x+1)/n,0,1];e.x=x;e.ox=0;e.oy=0;e.rot=0;fr.push(e)}
   const clip=e=>{const [a,b,t,u]=e.r;e.style.clipPath=`inset(${t*100}% ${(1-b)*100}% ${(1-u)*100}% ${a*100}%)`};fr.forEach(clip);
-  const g=E('div','guide',null,h),kn=E('div','kn3','<b></b><i></i>',h);let i=0,ph=0,fin=false,s0=null,t0=0,mvd=0,busy=false,chops=0;
+  const g=E('div','guide',null,h),kn=E('div','kn3'+(SP.kn_up?' kimg':''),SP.kn_up?`<img src="${SP.kn_up}">`:'<b></b><i></i>',h);let i=0,ph=0,fin=false,s0=null,t0=0,mvd=0,busy=false,chops=0;
   const put=e=>{const [a,b,t,u]=e.r;e.style.transformOrigin=`${(a+b)*50}% ${(t+u)*50}%`;e.style.transform=`translate(${e.ox}%,${e.oy}%) rotate(${e.rot}deg)`};
   const pos=()=>{fr.forEach(e=>{e.ox=gp*Math.max(0,e.x-(n-i)+1)-gp*i/2;put(e)});const gx=(n-1-i)/n*100-gp*i/2;g.style.left=gx+'%';if(ph==0)kn.style.left=gx+'%'};pos();
   const spl=(x,y)=>{const r=rc(h);chips(r.left+r.width*x,r.top+r.height*y,ING[k][2]||'#fff3d0',ING[k][1])};
@@ -544,7 +545,7 @@ STEP.roll=function(c,st,sc,done){const d=st.dish;if(!d||!d.classList.contains('k
 
 // ---------- 받은 그림 추가 반영: 유리 볼, 도마 ----------
 {const s=document.createElement('style');s.textContent=(SP.a_gbowl?`.ves.bowl{background:none!important;box-shadow:none!important}.ves.bowl::before{content:"";position:absolute;left:-12%;top:-4%;width:124%;height:108%;background:url(${SP.a_gbowl}) center/100% 100% no-repeat;z-index:-2;filter:drop-shadow(0 8px 0 rgba(0,0,0,.14))}.ves.bowl::after{content:"";position:absolute;left:10%;top:14%;width:80%;height:56%;border-radius:50%;background:var(--liq,transparent);opacity:.85;z-index:-1}`:'')
-+(SP.a_board?`.board{background:url(${SP.a_board}) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 8px 0 rgba(120,70,20,.35))}`:'');document.head.appendChild(s)}
++((SP.a_board2||SP.a_board)?`.board{background:url(${SP.a_board2||SP.a_board}) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 8px 0 rgba(120,70,20,.35))}`:'');document.head.appendChild(s)}
 {const s=document.createElement('style');s.textContent=`
 .pathand{position:absolute;left:58%;top:60%;width:34%;font-size:min(20vmin,110px);line-height:1;z-index:9;pointer-events:none;opacity:0;rotate:-28deg;translate:40% -60%}
 .pathand .emj{width:1em;height:1em}

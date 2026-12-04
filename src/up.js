@@ -907,3 +907,55 @@ function aquarium(c){stage.innerHTML='';c.busy=0;SAVE.aqseen=1;save();const w=E(
       g.querySelector('button').onclick=()=>{S.tap();open(d.how==='fish'?'fish':'guard')};g.querySelector('.no').onclick=()=>{S.tap();g.remove()}}});
   const t=mine.length?'친구를 톡 눌러 봐요. 먹이 통을 흔들어 밥도 줘요':'아직은 기본 친구들만 있어요. 바다 지킴이에서 친구를 구해 와요';setTip(t);c.after(()=>say(t),300)}
 window.__dbg={get S(){return SAVE},open:id=>open(id)};
+/* ===== 설거지 v2 (싱크대 4컷: 더러움→거품→헹굼→깨끗) ===== */
+(()=>{const st=document.createElement('style');st.textContent=`
+.dsh{position:absolute;left:50%;translate:-50% 0;aspect-ratio:1}
+.dsh img,.dsh canvas{position:absolute;inset:0;width:100%;height:100%}
+.dsh canvas{touch-action:none}
+.dtool{position:absolute;z-index:30;width:min(24vmin,140px);touch-action:none;cursor:grab;filter:drop-shadow(0 6px 5px #0004);translate:-50% -50%;transition:scale .15s}
+.dtool.on{scale:1.12}
+.dtap{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 6px #fff9,0 0 30px 12px #fffb;animation:stglow 1.1s ease-in-out infinite;z-index:25;cursor:pointer}
+.dwat{position:absolute;width:7%;border-radius:0 0 40% 40%;background:linear-gradient(90deg,#9fdcff,#e8f8ff 45%,#7cc8f5);opacity:.9;translate:-50% 0;z-index:26;pointer-events:none;transition:left .08s}
+.dbub{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#cfeeff 60%,#9ad6ff);z-index:27;pointer-events:none;animation:dbub 1s ease-out forwards}
+@keyframes dbub{to{transform:translate(var(--x),-40px) scale(1.6);opacity:0}}
+.dbar{position:absolute;left:50%;translate:-50% 0;height:14px;width:min(60vw,300px);background:#fff8;border-radius:9px;overflow:hidden;z-index:20;box-shadow:0 2px 0 #0002}
+.dbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ad7ff,#4fb6f5);border-radius:9px;transition:width .2s}
+`;document.head.appendChild(st)})();
+function dish2(c){if(!SP.sink0)return wash(c,'dish');{const k=(H()>W()&&SP.pbkit)?SP.pbkit:SP.bgkit;E('div','',null,stage,{position:'absolute',inset:0,background:`url(${k}) center/cover`,filter:'blur(3px) brightness(1.05)',scale:'1.04'})}
+  const set=sbar(['🧽','🚰','🧺']);set(0);
+  const box=E('div','dsh');const lay=()=>{const T=safeTop(stage)+10,B=H()-30,s=Math.min(W()*.94,B-T-30);box.style.width=s+'px';box.style.top=(T+(B-T-s)/2)+'px';bar.style.top=(T+(B-T-s)/2+s+6)+'px'};
+  const under=E('img','',null,box),cv=E('canvas','',null,box);const bar=E('div','dbar','<i></i>');lay();c.stops&&addEventListener('resize',lay);c.stops&&c.stops.push(()=>removeEventListener('resize',lay));
+  const N=320;cv.width=cv.height=N;const g=cv.getContext('2d');let stage_=0,busy=0,top0=null;
+  const load=(k,cb)=>{const im=new Image();im.onload=()=>cb(im);im.src=SP[k]};
+  let mask=null;// 바뀌는 부분(싱크대 안쪽)만 셈
+  const prog=()=>{const d=g.getImageData(0,0,N,N).data;let t=0,n=0;for(let y=4;y<N;y+=8)for(let x=4;x<N;x+=8){const i=(y*N+x)*4;if(mask[(y>>3)*40+(x>>3)]){t++;if(d[i+3]>40)n++}}return t?1-n/t:1};
+  const setup=(a,b)=>{load(a,ia=>load(b,ib=>{g.globalCompositeOperation='source-over';g.clearRect(0,0,N,N);g.drawImage(ia,0,0,N,N);under.src=SP[b];
+    // 두 그림이 다른 칸만 진행에 셈
+    const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d');tg.drawImage(ib,0,0,N,N);const db=tg.getImageData(0,0,N,N).data,da=g.getImageData(0,0,N,N).data;mask=new Uint8Array(1600);
+    for(let y=4;y<N;y+=8)for(let x=4;x<N;x+=8){const i=(y*N+x)*4;mask[(y>>3)*40+(x>>3)]=(Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2])>40)?1:0}
+    busy=0}))};
+  const rubAt=(x,y,r)=>{const rr=cv.getBoundingClientRect(),px=(x-rr.left)/rr.width*N,py=(y-rr.top)/rr.height*N;g.globalCompositeOperation='destination-out';g.beginPath();g.arc(px,py,r,0,7);g.fill();const p=prog();bar.firstChild.style.width=Math.min(100,p/.9*100)+'%';return p};
+  const bubs=(x,y,col)=>{for(let i=0;i<2;i++){const b=E('div','dbub','',stage,{left:(x+R(-20,20))+'px',top:(y+R(-20,20))+'px'});b.style.setProperty('--x',R(-30,30)+'px');if(col)b.style.background=col;c.after(()=>b.remove(),1000)}};
+  // 도구 끌어 문지르기
+  const tool=(src,em,onRub,done)=>{const t=E('img','dtool',null,stage);t.src=src||'';if(!src){t.remove()}const el=src?t:E('div','dtool',em,stage,{fontSize:'min(18vmin,100px)',textAlign:'center'});
+    const home=()=>{const r=box.getBoundingClientRect();el.style.left=(r.right-r.width*.12)+'px';el.style.top=(r.bottom-r.height*.08)+'px'};home();let snd=0;
+    el.onpointerdown=e=>{if(busy)return;e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('on');
+      el.onpointermove=m=>{el.style.left=m.clientX+'px';el.style.top=(m.clientY-20)+'px';const p=onRub(m.clientX,m.clientY);if(++snd%6==0)(S.scrub||S.pop||S.tap)();if(p>=.9&&!busy){busy=1;el.onpointermove=null;el.classList.remove('on');el.remove();done()}};
+      el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;el.classList.remove('on')}};
+    return el};
+  const hand=()=>{};
+  // 1) 수세미 거품
+  const s1=()=>{setTip('수세미를 잡고 그릇을 쓱쓱 문질러요');say('수세미로 쓱쓱 문질러 거품을 내요');setup('sink0','sink1');
+    tool(SP.jspg||SP.b2_soap,'🧽',(x,y)=>{bubs(x,y);return rubAt(x,y,24)},()=>{g.clearRect(0,0,N,N);S.ding();say('거품이 보글보글!');set(1);c.after(s2,900)})};
+  // 2) 물 틀고 헹구기
+  const s2=()=>{busy=1;setup('sink1','sink2');bar.firstChild.style.width='0';setTip('수도꼭지를 눌러 물을 틀어요');say('수도꼭지를 눌러 물을 틀어요');
+    const tp=E('div','dtap','',box,{left:'57%',top:'14%'});tp.onclick=()=>{if(tp.dataset.on)return;tp.dataset.on=1;S.tap();(S.water||S.splash||S.pop)();tp.remove();busy=0;
+      const w=E('div','dwat','',box,{left:'54%',top:'22%',height:'40%'});setTip('손가락으로 거품을 헹궈요');say('물로 거품을 싹싹 헹궈요');let k=0;
+      const mv=e=>{if(busy)return;const r=box.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width*100,fy=(e.clientY-r.top)/r.height*100;w.style.left=Math.max(20,Math.min(80,fx))+'%';w.style.height=Math.max(10,fy-22)+'%';
+        const p=rubAt(e.clientX,e.clientY,28);if(++k%4==0)bubs(e.clientX,e.clientY,'radial-gradient(circle,#e8f8ff,#7cc8f5)');
+        if(p>=.9){busy=1;cv.onpointermove=cv.onpointerdown=null;g.clearRect(0,0,N,N);w.remove();S.ding();say('반짝반짝 헹궜어요!');set(2);c.after(s3,900)}};
+      cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);mv(e)};cv.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')mv(e)}}};
+  // 3) 수건으로 닦기
+  const s3=()=>{setup('sink2','sink3');bar.firstChild.style.width='0';setTip('수건으로 물기를 닦아요');say('수건으로 뽀득뽀득 닦아요');
+    tool(SP.b1_towel,'🧺',(x,y)=>rubAt(x,y,26),()=>{g.clearRect(0,0,N,N);S.cheer&&S.cheer();const r=box.getBoundingClientRect();for(let i=0;i<6;i++)c.after(()=>fx(r.left+R(.2,.8)*r.width,r.top+R(.3,.8)*r.height,'✨',44),i*150);c.after(()=>win('그릇이 반짝반짝해졌어요!'),1600)})};
+  s1()}

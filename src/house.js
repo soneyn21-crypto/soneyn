@@ -43,7 +43,9 @@ function houseDraw(){const old=document.getElementById('house');old&&old.remove(
   const st=hstat(),q=hquests(),rm=HROOMS[HROOM],port=innerHeight>innerWidth;const slots=HSLOT[port?'p':'l'];
   const h=document.createElement('div');h.id='house';h.className='house '+(port?'hoP':'hoL');$('hub').appendChild(h);
   const card=(s,i)=>{const sl=slots[i%slots.length],want=q.ids.includes(s.go[1])&&!q.done.includes(s.go[1]);return `<button class="hcard${want?' want':''}" data-i="${i}" style="left:${sl[0]}%;top:${sl[1]}%;animation-delay:${i*.35}s" aria-label="${s.t}"><span class="hci">${s.img&&SP[s.img]?`<img src="${SP[s.img]}" alt="">`:gimg(s.go[1]||s.go[0],s.em||'⭐')}</span><b>${s.t}</b>${want?'<u>💌</u>':''}</button>`};
-  h.innerHTML=`<div class="hbg2" style="background-image:url(${SP[rm.bg]||''})"></div><div class="hshade"></div>
+  const PB={kitchen:'pbkit',bath:'pbbath'},FL={living:'#fcd39d',bed:'#fcd09b',play:'#fbc99d',yard:'#99ba47'};
+  const bgS=port&&PB[rm.id]&&SP[PB[rm.id]]?`background-image:url(${SP[PB[rm.id]]})`:port&&FL[rm.id]?`background:linear-gradient(to bottom,transparent 44%,${FL[rm.id]} 56%),url(${SP[rm.bg]||''}) center top/auto 56% no-repeat,${FL[rm.id]}`:`background-image:url(${SP[rm.bg]||''})`;
+  h.innerHTML=`<div class="hbg2" style="${bgS}"></div><div class="hshade"></div>
   <div class="htop"><button class="hpill hav" aria-label="친구 바꾸기"><span>${USER?USER.e:'🙂'}</span>${USER?USER.n:''}</button><div class="hpill hsc">${SP.rw_coin?`<img src="${SP.rw_coin}" alt="">`:'⭐'}<b>${SAVE.stars}</b></div><button class="hpill hset" aria-label="설정">⚙️</button></div>
   <div class="hrow"><div class="hst">${HSTAT.map(([k])=>`<div class="hs1${st[k]<35?' low':''}" data-k="${k}"><i>${hsi(k)}</i><b style="--v:${Math.round(st[k])}%"></b></div>`).join('')}</div></div>
   <div class="hrname">${rm.n}</div>
@@ -70,7 +72,12 @@ function houseDraw(){const old=document.getElementById('house');old&&old.remove(
   let sx=null,sy=0;h.addEventListener('pointerdown',e=>{if(e.target.closest('button,.hsol,.hbyeol,.hbub'))return;sx=e.clientX;sy=e.clientY},{passive:true});
   h.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mv(dx<0?1:-1)},{passive:true});
   const by=h.querySelector('.hbyeol');window.__hby=setInterval(()=>{if(!by.isConnected){clearInterval(window.__hby);return}const x=Math.random()<.5?R(10,28):R(72,90);by.style.left=x+'%';by.firstElementChild&&(by.firstElementChild.style.transform=x>50?'scaleX(-1)':'')},5200);
-  by.onclick=()=>{S.pop();by.classList.remove('hop');void by.offsetWidth;by.classList.add('hop');say(['나도 나도!','언니 놀자~','우와~'][RI(3)],'bunny')};
+  const bgs=rm.hs.filter(x=>x.go[0]==='game'&&GAMES.find(g=>g.id===x.go[1]));let sug=null;
+  const sbub=document.createElement('div');sbub.className='hbysug';by.appendChild(sbub);
+  const pickSug=()=>{if(!bgs.length)return;sug=bgs[RI(bgs.length)];sbub.innerHTML=(sug.img&&SP[sug.img]?`<img src="${SP[sug.img]}" alt="">`:(GICON[sug.go[1]]&&SP[GICON[sug.go[1]]]?`<img src="${SP[GICON[sug.go[1]]]}" alt="">`:`<span>${sug.em||'⭐'}</span>`));sbub.classList.add('on')};
+  setTimeout(pickSug,2500);window.__hbs=setInterval(()=>{if(!by.isConnected){clearInterval(window.__hbs);return}pickSug()},9000);
+  by.onclick=e=>{e.stopPropagation();S.pop();by.classList.remove('hop');void by.offsetWidth;by.classList.add('hop');
+    if(sug){const t=sug.t;say('별이랑 '+t+' 하자!','bunny');const sp=by.querySelector('img');if(sp&&FR.byeol&&FR.byeol.yay)sp.src=FR.byeol.yay;setTimeout(()=>hgo(sug.go),900)}else say(['나도 나도!','언니 놀자~'][RI(2)],'bunny')};
   // 처음·가만히 있으면: 솔이가 알려 주고 손가락이 카드를 콕
   HIDLE=Date.now();if(!SAVE.hintro){SAVE.hintro=1;save();setTimeout(()=>say('솔이네 집이에요! 그림을 누르면 놀이가 시작돼요'),500)}
   const hand=h.querySelector('.hhand');window.__hhint=setInterval(()=>{if(!hand.isConnected){clearInterval(window.__hhint);return}if(Date.now()-HIDLE<6000)return;HIDLE=Date.now();const cs=[...h.querySelectorAll('.hcard')];const t=cs.find(c=>c.classList.contains('want'))||cs[RI(cs.length)];if(!t)return;const r=t.getBoundingClientRect();hand.style.left=r.left+r.width*.55+'px';hand.style.top=r.top+r.height*.5+'px';hand.classList.remove('go');void hand.offsetWidth;hand.classList.add('go');t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');pose('point');setTimeout(()=>pose('idle'),1500);say(t.querySelector('b').textContent+' 해 볼까요?')},1500);
@@ -108,6 +115,13 @@ let HW0=innerWidth,HO0=innerWidth>innerHeight;addEventListener('resize',()=>{con
 .hsol{position:absolute;left:50%;bottom:calc(min(19vh,150px) + 10px);translate:-50% 0;width:min(46vw,30vh,300px);z-index:5}
 .hsol svg{width:100%;display:block;overflow:visible}.hsol.hop{animation:hhop2 .4s}@keyframes hhop2{40%{translate:-50% -16px}}
 .hbyeol{position:absolute;left:22%;bottom:calc(min(19vh,150px) + 12px);width:min(17vw,11vh,110px);z-index:5;translate:-50% 0;transition:left 2.4s ease-in-out}.hbyeol img{width:100%;display:block;transition:transform .3s}.hbyeol.hop{animation:hhop2 .4s}
+.hbysug{position:absolute;left:50%;bottom:100%;translate:-50% -6px;width:min(15vw,10vh,84px);aspect-ratio:1;background:#fff;border-radius:50%;box-shadow:0 4px 10px #0003;display:grid;place-items:center;scale:0;transition:scale .35s cubic-bezier(.3,1.6,.6,1);pointer-events:none}
+.hbysug.on{scale:1;animation:hbys 1.6s ease-in-out infinite}
+.hbysug::after{content:'';position:absolute;left:50%;bottom:-7px;translate:-50% 0;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.hbysug img{width:74%;height:74%;object-fit:contain}.hbysug span{font-size:min(8vw,5vh,44px)}
+@keyframes hbys{50%{translate:-50% -12px}}
+.hsol svg{filter:drop-shadow(0 6px 6px rgba(90,50,30,.28)) drop-shadow(0 0 1.5px rgba(90,50,30,.35))}
+.hbyeol img{filter:drop-shadow(0 4px 4px rgba(90,50,30,.28))}
 .hbub{position:absolute;left:calc(50% + min(15vw,10vh,95px));bottom:calc(min(19vh,150px) + min(40vw,26vh,260px));z-index:7;width:78px;height:68px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #ebc9da;display:none;align-items:center;justify-content:center;animation:hbubb 1.4s ease-in-out infinite}
 .hbub::after{content:"";position:absolute;left:12px;bottom:-12px;border:10px solid transparent;border-top-color:#fff}.hbub.on{display:flex}.hbub i{display:block;width:46px;height:46px}.hbub img{width:100%;height:100%;object-fit:contain}@keyframes hbubb{50%{translate:0 -6px}}
 .hnav{position:absolute;top:46%;translate:0 -50%;z-index:6;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 0 #ebc9da;font-size:26px;color:#6b3f5c}.hnav.hnL{left:6px}.hnav.hnR{right:6px}

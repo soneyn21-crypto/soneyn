@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시설 인건비 시세 조사기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14284b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시세 조사기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 실무 견적 도구, 차분하고 정확하게
+   IDEA: 용역 원가계산서·노임단가표 장부
+   PICTURE: 검색창 바로 아래 직종별 금액 카드(가장 큰 숫자)
+   COLOUR/TYPE: 회사 네이비 + 금빛 한 점, IBM Plex Sans KR
+   LAYOUT: 검색 → 카드 → 근거 펼침 → 원가·기준·기록 탭 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1320);--ink:light-dark(#141a26,#e8ecf3);--mute:light-dark(#5b6476,#9aa5b8);--line:light-dark(#e2e5ec,#263049);--card:light-dark(#f7f8fb,#141c2d);--navy:light-dark(#14284b,#0f1b33);--gold:light-dark(#a8822f,#d6b46c);--accent:light-dark(#1f4fa3,#8fb0ec);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b45,#7fd1a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+p,li,td,.small,.meta,.notice{text-wrap:pretty}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.small{font-size:13px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}.nw{white-space:normal}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+.top .wrap{padding-top:clamp(22px,3vw,40px);padding-bottom:clamp(22px,3vw,36px)}
+.top h1{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.01em}
+.top p{margin:8px 0 18px;color:#c9d3e6}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+@media(max-width:600px){.search{grid-template-columns:minmax(0,1fr) auto}.search input{grid-column:1/-1}}
+.search input{width:100%;height:52px;border-radius:10px;border:1px solid #3a4f78;background:#fff;color:#141a26;padding:0 16px}
+.btn{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+.btn.pri{height:52px;background:var(--gold);border-color:var(--gold);color:#1b1407;padding:0 26px}
+.btn.ghost{background:transparent}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;color:#dfe6f3}
+.opts label{display:flex;gap:8px;align-items:center}
+.opts select{height:44px;border-radius:8px;border:1px solid #3a4f78;background:#1b315a;color:#fff;padding:0 10px}
+.opts input[type=checkbox]{width:20px;height:20px;accent-color:#d6b46c}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:36px;border-radius:99px;border:1px solid #3a4f78;background:transparent;color:#dfe6f3;padding:4px 14px;font-size:14px}
+.loc{margin-top:14px;font-size:15px;color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.loc b{color:#f1d58f}
+.instg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+@media(max-width:600px){.instg{grid-template-columns:minmax(0,1fr)}.qrw{display:none}}
+.loc .btn{height:36px;font-size:14px;background:#1b315a;color:#fff;border-color:#3a4f78}
+</style>
+<header class="top"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
+    <h1>시설 인건비 시세 조사기</h1>
+    <button class="btn" id="inst" type="button" style="background:transparent;color:#f1d58f;border-color:#d6b46c">앱으로 설치</button>
+  </div>
+  <div id="instBox" hidden style="margin-top:14px;background:#1b315a;border:1px solid #3a4f78;border-radius:12px;padding:16px;color:#dfe6f3;font-size:15px">
+    <div class="instg">
+      <div>
+        <b style="color:#fff;font-size:17px">앱으로 설치하기</b>
+        <p id="instMain" style="margin:8px 0 12px"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="btn" id="instGo" href="https://soneyn21-crypto.github.io/soneyn/wage/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;background:#d6b46c;color:#1b1407;border-color:#d6b46c">설치용 앱 페이지 열기</a>
+          <button class="btn" id="instCopy" type="button" style="background:transparent;color:#fff;border-color:#3a4f78">링크 복사</button>
+        </div>
+        <ol id="instSteps" style="margin:12px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:#c9d3e6"></ol>
+      </div>
+      <div class="qrw" style="text-align:center"><div id="qr" style="background:#fff;padding:8px;border-radius:8px;width:132px;height:132px"></div><span style="font-size:12px;color:#c9d3e6">휴대폰 카메라로 찍기</span></div>
+    </div>
+  </div>
+  <p>건물명·주소나 내 위치로 주변 시설 직종 월급 시세를 계산해요.<br>법정 최소 기준과 산출근거까지 함께 보여 드려요.</p>
+  <form class="search" id="f">
+    <input id="q" autocomplete="off" placeholder="건물명이나 주소 입력 (예: 서울 강동구 고덕비즈밸리로2가길 6)" aria-label="건물명 또는 주소">
+    <button class="btn" id="myloc" type="button" style="height:52px;background:#1b315a;color:#fff;border-color:#3a4f78">내 위치</button>
+    <button class="btn pri" id="go">시세 조회</button>
+  </form>
+  <div class="opts">
+    <label>기준연도 <select id="yr"><option value="2027">2027년 (최저임금 10,700원)</option><option value="2026">2026년 (최저임금 10,320원)</option></select></label>
+    <label>평균 범위 <select id="rg"><option value="sgg">같은 시·군·구</option><option value="sido" selected>같은 시·도</option><option value="region">같은 권역</option><option value="all">전국</option></select></label>
+    <label><input type="checkbox" id="ex" checked> 최저임금 월환산 미만 표본 제외 (단시간 추정)</label>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="loc" id="loc"></div>
+</div></header>
+
+<style>
+.filt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:20px 0 0}
+.filt .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filt .gl{font-size:13px;font-weight:700;color:var(--mute);border:0;background:none;padding:6px 2px;min-height:36px;cursor:pointer}
+.fc{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;cursor:pointer;background:var(--bg)}
+.fc input{width:16px;height:16px;accent-color:var(--gold);margin:0}
+.fc:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--bg))}
+.filt .all{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;padding:24px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:6px}
+.card.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
+.card h3{font-size:16px;font-weight:600}
+.card .role-sub{font-size:13px;color:var(--mute);margin-top:-2px}
+.big{font-size:clamp(30px,3.4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--navy)}
+:root[data-theme=dark] .big{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#fff}}
+.big small{font-size:16px;font-weight:600;margin-left:2px}
+.meta{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;border:1px solid var(--line);color:var(--mute)}
+.tag.w{color:var(--warn);border-color:currentColor}
+.tag.g{color:var(--ok);border-color:currentColor}
+.card .btn{margin-top:auto;height:40px;font-size:14px}
+.empty{padding:28px 0;color:var(--mute)}
+.notice{margin:6px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<main class="wrap">
+  <div class="filt" id="filt"></div>
+  <section id="cards" class="cards" aria-live="polite"></section>
+  <p class="notice" id="notice"></p>
+
+<style>
+.panel{border:1px solid var(--line);border-radius:14px;margin:18px 0;overflow:hidden}
+.panel>header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;padding:16px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.panel h2{font-size:clamp(20px,2.4vw,26px)}
+.pbody{padding:16px 18px;display:grid;gap:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right}
+.nw,th{white-space:nowrap}
+tr.x td{color:var(--mute);text-decoration:line-through}
+tr.x td:last-child{text-decoration:none}
+.bar{height:10px;background:var(--line);border-radius:5px;position:relative;margin:10px 0 4px}
+.bar i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 35%,transparent);border-radius:5px}
+.bar b{position:absolute;top:-4px;width:3px;height:18px;background:var(--gold);border-radius:2px}
+.bar u{position:absolute;top:-4px;width:2px;height:18px;background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.formula{background:var(--card);border-radius:10px;padding:12px 14px;font-size:15px}
+.formula div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.formula div.t{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ctl input,.ctl select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;width:auto}
+.ctl input{width:110px}
+a{color:var(--accent)}
+</style>
+  <section class="panel" id="detail" hidden>
+    <header><h2 id="dTitle"></h2><span class="small" id="dSub"></span></header>
+    <div class="pbody">
+      <div class="two">
+        <div>
+          <h3 style="font-size:17px">시장 시세 (채용공고 표본)</h3>
+          <div id="dStats"></div>
+          <div class="scroll"><table class="stack" id="dTable"></table></div>
+        </div>
+        <div>
+          <h3 style="font-size:17px">법정 최소 기준 산출</h3>
+          <p class="small" style="margin:4px 0 10px">근무형태를 바꾸면 최저임금 기준 월 최소액이 다시 계산돼요. 감시·단속적 근로는 노동부 승인을 받은 경우에만 적용할 수 있어요.</p>
+          <div class="ctl" id="dCtl"></div>
+          <div class="formula" id="dLegal" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:26px;border-bottom:1px solid var(--line)}
+.tab{height:44px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mute);padding:0 14px;font-weight:600}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.tp{padding:18px 0 40px}
+.rowctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.cost input,.cost select{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.cost input.w{width:130px;text-align:right}.cost input.q{width:64px;text-align:right}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tot b{display:block;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.01em}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.rates label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.rates input{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;text-align:right}
+.ai{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;font-size:15px}
+.hist li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist ul{list-style:none;margin:0;padding:0}
+.src li{margin:6px 0}
+</style>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="cost" aria-selected="true">원가 계산</button>
+    <button class="tab" role="tab" data-t="ai" aria-selected="false">AI 분석 의견</button>
+    <button class="tab" role="tab" data-t="hist" aria-selected="false">저장 기록</button>
+    <button class="tab" role="tab" data-t="ref" aria-selected="false">기준·출처</button>
+  </nav>
+
+  <section class="tp" id="tp-cost">
+    <div class="rowctl">
+      <label class="small">단가 기준 <select id="basis" class="cost" style="height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><option value="max">시세·법정최소 중 큰 값</option><option value="med">시세 중앙값</option><option value="legal">법정 최소</option></select></label>
+      <button class="btn" id="addRow">+ 인원 추가</button>
+      <button class="btn" id="postBtn" type="button">포스트로 인원 계산</button>
+      <button class="btn" id="copyTxt">결과 텍스트 복사</button>
+      <button class="btn" id="csv" hidden>엑셀용 CSV 받기</button>
+      <button class="btn" id="save" hidden>이 조회 저장</button>
+      <span class="small" id="msg" role="status"></span>
+    </div>
+    <div class="formula" id="postBox" hidden style="margin-bottom:14px">
+      <p style="margin:0 0 10px;font-weight:600">24시간 포스트 수로 필요 인원 계산</p>
+      <div class="ctl"><label>직종<select id="pRole"></select></label><label>24시간 포스트 수<input id="pCnt" type="number" min="1" step="1" value="1"></label><label>근무형태<select id="pPat"><option value="2">격일·당/비 (포스트당 2명)</option><option value="3">3교대 주주야야비비 (포스트당 3명)</option><option value="4.2">4조 3교대 (포스트당 4.2명, 주 40h 기준)</option></select></label><button class="btn pri" id="pAdd" type="button" style="height:44px">원가표에 추가</button></div>
+      <p class="small" style="margin:8px 0 0" id="pOut"></p>
+    </div>
+    <div class="scroll"><table class="cost stack" id="costT"></table></div>
+    <div class="tot" id="tot"></div>
+    <div class="formula" id="yoy" style="margin-bottom:14px"></div>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">요율·간접비 설정 (연도에 맞춰 자동 입력, 직접 수정 가능)</summary>
+      <div class="rates" id="rates" style="margin-top:10px"></div>
+      <p class="small">산재보험은 평균요율이 기본값이에요. 회사 사업장에 실제 적용되는 요율로 바꿔 넣으면 정확해져요. 2027년 고용·산재보험은 발표 전이라 2026년 값을 그대로 썼어요.</p>
+    </details>
+  </section>
+
+  <section class="tp" id="tp-ai" hidden>
+    <p class="small" style="margin-top:0">현재 조회 결과(표본·법정 최소·원가)를 Claude에게 보내 견적·입찰 관점 의견을 받아요. 새로 웹 검색을 하지는 않으며, 참고용 의견이에요.</p>
+    <button class="btn pri" id="aiGo" style="height:44px">AI 의견 받기</button>
+    <div class="ai" id="aiOut" style="margin-top:12px" hidden></div>
+  </section>
+
+  <section class="tp hist" id="tp-hist" hidden>
+    <p class="small" style="margin-top:0">저장한 조회는 본인 계정에만 보이고, 다른 기기에서도 불러올 수 있어요.</p>
+    <ul id="histL"></ul>
+  </section>
+
+  <section class="tp src" id="tp-ref" hidden>
+    <h3 style="font-size:18px">산출 방식</h3>
+    <ol style="padding-left:20px;margin:8px 0 18px">
+      <li>입력한 주소에서 시·도와 시·군·구를 인식하고, 선택한 평균 범위 안의 채용공고 표본만 모아요. 표본이 3건 미만이면 한 단계씩 넓혀요.</li>
+      <li>공고 급여는 범위로 나온 경우 가운데 값, 연봉은 12로 나눈 월액으로 바꿔요. 최저임금 월환산(2026년 2,156,880원) 미만 표본은 단시간 근무로 보고 기본적으로 빼요.</li>
+      <li>2027년 기준을 고르면 2026년 공고 금액에 최저임금 인상률(10,700÷10,320, 약 3.7%)을 곱해 환산해요.</li>
+      <li>큰 숫자는 표본 중앙값이고, 표본이 4건 이상이면 하위 25%~상위 75% 구간을, 그보다 적으면 최저~최고를 범위로 보여 줘요.</li>
+      <li>법정 최소는 근무형태별 실근로시간·야간근로·연장근로 가산을 최저임금으로 계산한 값이에요.</li>
+    </ol>
+    <h3 style="font-size:18px">지역 범위 참고 (공고 10건 묶음 요약)</h3>
+    <p class="small">개별 금액이 공개되지 않은 묶음 자료라 평균 계산에는 넣지 않고, 지역별 급여 폭 참고용으로만 보여 줘요.</p>
+    <div class="scroll"><table class="stack" id="sumT"></table></div>
+    <h3 style="font-size:18px;margin-top:22px">법령·요율 출처</h3>
+    <ul id="lawL" style="padding-left:20px"></ul>
+    <p class="small">시세 표본 조사 시점: 2026년 6~9월 공고 · 데이터 갱신이 필요하면 Claude에게 "시세 조사기 데이터 갱신해줘"라고 요청하세요.</p>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const MW={2026:10320,2027:10700};
+const MM26=MW[2026]*209;
+const RATES={2026:{np:4.75,hi:3.595,ltc:13.14,ei:0.9,eis:0.25,ia:1.47},2027:{np:5.0,hi:3.595,ltc:13.90,ei:0.9,eis:0.25,ia:1.47}};
+const ROLES=[
+ {k:'chief',n:'관리소장',s:'건물 관리소장·시설팀장',g:'관리'},
+ {k:'elec',n:'전기 시설기사',s:'전기기사·산업기사 선임, 기전기사',g:'전기'},
+ {k:'mech',n:'기계·일반 시설기사',s:'기계설비유지관리자, 영선, 당직기사',g:'기계'},
+ {k:'refr',n:'냉동기사',s:'고압가스 냉동제조·공조냉동 (냉동창고·물류)',g:'기계'},
+ {k:'boiler',n:'보일러·에너지관리기사',s:'에너지관리기능사, 보일러 운전',g:'기계'},
+ {k:'fire',n:'소방안전관리자·방재',s:'소방안전관리자 선임, 방재실 근무',g:'소방·안전'},
+ {k:'haz',n:'위험물안전관리자',s:'위험물기능사·산업기사 선임',g:'소방·안전'},
+ {k:'guard',n:'경비원',s:'빌딩·아파트·시설 경비',g:'경비·주차'},
+ {k:'park',n:'주차관리원',s:'주차 유도·관제·발렛',g:'경비·주차'},
+ {k:'clean',n:'미화원',s:'건물·시설 청소',g:'미화'}];
+const GROUPS=[...new Set(ROLES.map(r=>r.g))];
+const RN=Object.fromEntries(ROLES.map(r=>[r.k,r.n]));
+const SRC={
+ b323:['서울 경비원 채용·급여 정리 (고용24 공고 모음)','https://brunch.co.kr/@dwbyeon/323'],
+ b319:['부산 경비원 구인 모음','https://brunch.co.kr/@dwbyeon/319'],
+ b327:['광주 경비원 채용 모음','https://brunch.co.kr/@dwbyeon/327'],
+ b334:['충남 경비원 구인·급여 정보','https://brunch.co.kr/@dwbyeon/334'],
+ b340:['서울 청소 채용·구인 정보','https://brunch.co.kr/@dwbyeon/340'],
+ b554:['전남광주 청소 채용정보 총정리','https://brunch.co.kr/@dwbyeon/554'],
+ b354:['경북 청소 채용·구인 정보','https://brunch.co.kr/@dwbyeon/354'],
+ b2167:['서울 전기 기술자 채용','https://brunch.co.kr/@dwbyeon/2167'],
+ b2165:['대전 전기 기술자 채용','https://brunch.co.kr/@dwbyeon/2165'],
+ b2166:['부산 전기 기술자 채용','https://brunch.co.kr/@dwbyeon/2166'],
+ b2164:['대구 전기 기술자 채용','https://brunch.co.kr/@dwbyeon/2164'],
+ iv1:['진천선수촌 기계설비관리 시설기사 (고용24)','https://invione.com/jobs/recruitment/all/detail/K141222609080002'],
+ iv2:['대경타워 관리소장 구인 (고용24)','https://invione.com/jobs/recruitment/all/detail/KEC1192607280001'],
+ am1:['마포구 서교동 건물 관리소장 (알바몬)','https://www.albamon.com/jobs/detail/118202948'],
+ iv3:['서면 솔라리아니시테츠호텔 시설 소장 (고용24)','https://www.invione.com/jobs/recruitment/all/detail/K120142607290012'],
+ iv4:['건물관리 소장 채용, 교동씨엠 서울 (고용24)','https://invione.com/jobs/recruitment/all/detail/K120032607240033'],
+ iv5:['강남 도곡동 빌딩 관리소장 (고용24)','https://www.invione.com/jobs/recruitment/all/detail/K120612606240046'],
+ am2:['집합건물 시설팀장, 용산 (알바몬)','https://www.albamon.com/jobs/detail/502032121'],
+ am3:['로지스코 안성 물류센터 냉동팀장 (알바몬)','https://www.albamon.com/jobs/detail/502032290'],
+ ic1:['에이치와이냉장 물류센터 공조냉동기계 운전 관리 (인크루트)','https://job.incruit.com/jobdb_info/jobpost.asp?job=2512260000641'],
+ am4:['시설관리 가스기능사·공조냉동기능사 필수 대리~차장급 (알바몬)','https://www.albamon.com/jobs/detail/118780424'],
+ iv6:['성일경영 사옥 시설관리 (에너지관리기능사, 고용24)','https://www.invione.com/jobs/recruitment/all/detail/K120252607230001'],
+ iv7:['고용24 보일러·기계설비 공고 목록 (아난티·우진에스에프 등)','https://www.invione.com/jobs/recruitment/all/detail/K180142607160003'],
+ iv8:['고용24 기계설비유지관리 공고 목록 (덕성여대 보조 등)','https://invione.com/jobs/recruitment/all/detail/K120612607150015'],
+ iv9:['고용24 소방·시설 공고 목록 (ADF 물류센터 소방안전관리자, 씨마크호텔 방재 등)','https://invione.com/jobs/recruitment/all/detail/K163012607080020'],
+ iv10:['고용24 공고 목록 (방재실 기전주임, 위험물 기술인력, 레이캐슬 시설 등)','https://invione.com/jobs/recruitment/all/detail/K120312607080042'],
+ iv11:['한국위험물안전기술원 위험물 점검 기술인력 (고용24)','https://invione.com/jobs/recruitment/all/detail/K170052607300018'],
+ pk1:['충무로흥국빌딩 기계식 주차장 (알바몬)','https://www.albamon.com/jobs/detail/117885891'],
+ pk2:['마곡 원그로브 주차관리원 (알바몬)','https://www.albamon.com/jobs/detail/118157944'],
+ pk3:['대영주차장 관리직원 (알바몬)','https://www.albamon.com/jobs/detail/118395477'],
+ pk4:['세이지움상봉 기계식주차장 (알바몬)','https://www.albamon.com/jobs/detail/117511244'],
+ pk5:['역삼 GFC 주차관리 (알바몬)','https://www.albamon.com/jobs/detail/118176418'],
+ pk6:['IFC서울 주차 관제 (알바몬)','https://www.albamon.com/jobs/detail/117905539'],
+ pk7:['아주대학교의료원 주차 유도관리원 (알바몬)','https://www.albamon.com/jobs/detail/118117523'],
+ pk8:['혜민안과병원 주차관리 (알바몬)','https://www.albamon.com/jobs/detail/117453151'],
+ pk9:['엔터식스 안양점 주차관리 (알바몬)','https://www.albamon.com/jobs/detail/117855360'],
+ pk10:['서울스퀘어 주차 발렛 (알바몬)','https://www.albamon.com/jobs/detail/117454342'],
+ pk11:['구로 지밸리비즈플라자 주차 유도 (알바몬)','https://www.albamon.com/jobs/detail/118197518']};
+// [직종, 시도, 시군구, 하한(만원/월), 상한, 출처, 공고 요약, 공고일]
+const S=[
+ ['guard','서울','서초구',219,219,'b323','청우티에스 경비','2026-06'],
+ ['guard','서울','강북구',282,282,'b323','동익 경비','2026-06'],
+ ['guard','서울','마포구',197,197,'b323','웅산산업개발 경비','2026-06'],
+ ['guard','부산','기장군',241,271,'b319','프로에스콤 경비','2026-06'],
+ ['guard','부산','해운대구',243,243,'b319','우진피엠씨 경비','2026-06'],
+ ['guard','부산','사상구',282,282,'b319','씨앤에스코리아 경비','2026-06'],
+ ['guard','부산','사하구',272,272,'b319','동아에스앤에프 경비','2026-06'],
+ ['guard','부산','연제구',204,204,'b319','포커스빌딩 관리단 경비','2026-06'],
+ ['guard','부산','사상구',227,227,'b319','부경공영 경비','2026-06'],
+ ['guard','광주','광산구',245,245,'b327','호반베르디움아파트 경비','2026-06'],
+ ['guard','광주','북구',211,211,'b327','그린환경개발 경비','2026-06'],
+ ['guard','광주','서구',283,283,'b327','성원산업개발 경비','2026-06'],
+ ['guard','광주','서구',270,270,'b327','대호안전관리공사 경비','2026-06'],
+ ['guard','광주','동구',310,310,'b327','광은비지니스 경비 (연 3,720만원)','2026-06'],
+ ['guard','광주','북구',275,300,'b327','국도산업안전 경비 (연 3,300~3,600만원)','2026-06'],
+ ['guard','광주','광산구',300,300,'b327','한세시큐리티 경비 (연 3,600만원)','2026-06'],
+ ['guard','충남','홍성군',247,247,'b334','두언 건설현장 경비','2026-06'],
+ ['clean','서울','성동구',161,161,'b340','한양현대아파트 내부청소원','2026-06'],
+ ['clean','서울','강남구',273,369,'b340','삼성서울병원 미화원','2026-06'],
+ ['clean','서울','노원구',148,148,'b340','그랑빌주상가관리단 미화','2026-06'],
+ ['clean','서울','관악구',174,174,'b340','성화개발 미화','2026-06'],
+ ['clean','서울','강서구',190,190,'b340','율산개발 미화','2026-06'],
+ ['clean','서울','광진구',184,184,'b340','케이에스메이트 미화','2026-06'],
+ ['clean','서울','마포구',152,152,'b340','성우서비스 미화','2026-06'],
+ ['clean','서울','강남구',197,197,'b340','삼우서비스 미화','2026-06'],
+ ['clean','전남','순천시',205,205,'b554','순천 한화생명빌딩 미화원','2026-07'],
+ ['clean','전남','목포시',220,220,'b554','서한산업개발 미화','2026-07'],
+ ['clean','광주','북구',247,265,'b554','씨엔에스 미화','2026-07'],
+ ['clean','전남','광양시',159,159,'b554','대호안전관리공사 미화','2026-07'],
+ ['clean','전남','순천시',260,260,'b554','씨앤에스자산관리 미화','2026-07'],
+ ['clean','광주','동구',201,201,'b554','맥서브 미화','2026-07'],
+ ['clean','경북','구미시',226,226,'b354','동우유니온 미화','2026-06'],
+ ['clean','경북','의성군',270,300,'b354','윌앤비전 미화','2026-06'],
+ ['elec','서울','구로구',300,310,'b2167','구로하이큐브 지식산업센터 기전기사','2026-09'],
+ ['elec','대전','중구',250,417,'b2165','대전 교보생명 빌딩시설관리(전기) (연 3,000~5,000만원)','2026-09'],
+ ['elec','부산','부산진구',303,303,'b2166','SK텔레콤 부산 사옥 시설(전기)','2026-09'],
+ ['elec','대구','수성구',325,325,'b2164','수성하이츠쇼핑몰 시설주임','2026-09'],
+ ['mech','대전','서구',267,267,'b2165','대전토요코인호텔 시설관리원','2026-09'],
+ ['mech','대전','대덕구',250,250,'b2165','빌딩자동제어 현장관리','2026-09'],
+ ['mech','부산','부산진구',280,280,'b2166','서면 빌딩 시설 및 관리과장','2026-09'],
+ ['mech','충북','진천군',284,284,'iv1','진천선수촌 기계설비관리 시설기사','2026-11'],
+ ['mech','광주','광산구',245,245,'b327','하남 예미지파크힐스 시설관리(3교대)','2026-06'],
+ ['chief','대구','달성군',305,305,'iv2','대경타워 관리소장 (기계설비유지관리 초급)','2026-07'],
+ ['chief','서울','마포구',350,350,'am1','서교동 건물 관리소장','2026-08'],
+ ['chief','부산','부산진구',390,390,'iv3','솔라리아니시테츠호텔 시설 소장 (전기기사 선임 필수)','2026-07'],
+ ['chief','서울','',240,260,'iv4','교동씨엠 건물관리 소장 (경력 10년)','2026-07'],
+ ['chief','서울','강남구',358.8,358.8,'iv5','도곡동 빌딩 관리소장 (경력 5년)','2026-06'],
+ ['chief','서울','용산구',416.7,416.7,'am2','집합건물 시설팀장 (연 5,000만원)','2026-06'],
+ ['refr','경기','안성시',370,370,'am3','로지스코 안성 물류센터 냉동팀장','2026-06'],
+ ['refr','경기','이천시',250,350,'ic1','에이치와이냉장 공조냉동기계 운전 관리 (연 3,000~4,200만원)','2026-01'],
+ ['refr','','',358,417,'am4','시설관리 가스·공조냉동기능사 필수 대리~차장 (연 4,300~5,000만원)','2026-08'],
+ ['boiler','서울','',310,310,'iv6','사옥 시설관리, 냉동·공조 정비 (에너지관리기능사)','2026-07'],
+ ['boiler','','',292,292,'iv7','우진에스에프 산업용 보일러 관리자 (연 3,500만원)','2026-08'],
+ ['mech','부산','기장군',250,250,'iv7','빌라쥬드 아난티 기계설비 유지관리자','2026-09'],
+ ['mech','서울','종로구',232,232,'iv8','덕성여대 종로캠퍼스 기계설비유지관리 보조','2026-08'],
+ ['mech','경기','이천시',281,281,'iv9','KB이천자석리물류센터 당직기사','2026-10'],
+ ['mech','경기','하남시',265,265,'iv9','하남지식산업센터(아이테코) 시설관리','2026-10'],
+ ['mech','세종','',390,390,'iv10','세종 레이캐슬 골프&리조트 시설파트 경력직','2026-10'],
+ ['fire','경기','이천시',310,310,'iv9','ADF 표교리물류센터 소방안전관리자 (주간)','2026-09'],
+ ['fire','강원','강릉시',285,290,'iv9','씨마크호텔 시설(방재)사원','2026-08'],
+ ['fire','서울','강서구',297,297,'iv10','양천향교역 오피스텔 방재실 기전주임','2026-09'],
+ ['haz','','',230,230,'iv10','한국유닉스 소방·위험물 안전관리 기술인력','2026-08'],
+ ['haz','','',250,250,'iv11','한국위험물안전기술원 위험물 점검 (연 3,000만원)','2026-07'],
+ ['park','서울','중구',184.3,184.3,'pk1','충무로흥국빌딩 기계식 주차장 (2일 근무 1일 휴무)','2026-07'],
+ ['park','서울','강서구',241,241,'pk2','마곡 원그로브 주차관리원 (주 5일)','2026-08'],
+ ['park','','',330,330,'pk3','대영주차장 관리직원 (주 6일 08~19시)','2026-08'],
+ ['park','서울','중랑구',237.4,237.4,'pk4','세이지움상봉 기계식주차장 (주 5일)','2026-06'],
+ ['park','서울','강남구',250,250,'pk5','역삼 GFC 주차관리 (14~22시)','2026-08'],
+ ['park','서울','영등포구',224.5,224.5,'pk6','IFC서울 주차 관제 (격일)','2026-07'],
+ ['park','경기','수원시',229.7,229.7,'pk7','아주대학교의료원 주차 유도관리원 (주 6일)','2026-07'],
+ ['park','서울','송파구',277.2,277.2,'pk8','혜민안과병원 주차관리 (격일 12시간)','2026-06'],
+ ['park','경기','안양시',228.2,228.2,'pk9','엔터식스 안양점 주차관리 (주 5일)','2026-07'],
+ ['park','서울','중구',279.9,279.9,'pk10','서울스퀘어 주차 발렛 (주 5일)','2026-06'],
+ ['park','서울','구로구',108.4,108.4,'pk11','지밸리비즈플라자 주차 유도 (단시간)','2026-08']];
+// 지역 범위 요약: [직종, 지역, 최저, 최고, 기준일, url]
+const SUM=[
+ ['guard','서울',197,298,'2026-06-28','https://brunch.co.kr/@dwbyeon/318'],
+ ['guard','경기',230,435,'2026-06-28','https://brunch.co.kr/@dwbyeon/331'],
+ ['guard','경기',211,334,'2026-07-17','https://brunch.co.kr/@dwbyeon/736'],
+ ['guard','경기',210,290,'2026-09-02','https://brunch.co.kr/@dwbyeon/1867'],
+ ['guard','부산',219,360,'2026-07-17','https://brunch.co.kr/@dwbyeon/731'],
+ ['guard','대구',178,290,'2026-07-17','https://brunch.co.kr/@dwbyeon/732'],
+ ['guard','대전',140,298,'2026-07-17','https://brunch.co.kr/@dwbyeon/734'],
+ ['guard','세종',216,360,'2026-07-17','https://brunch.co.kr/@dwbyeon/735'],
+ ['guard','충남',120,324,'2026-07-17','https://brunch.co.kr/@dwbyeon/739'],
+ ['guard','강원',232,360,'2026-09-02','https://brunch.co.kr/@dwbyeon/1866'],
+ ['guard','전남광주',227,300,'2026-07-17','https://brunch.co.kr/@dwbyeon/741'],
+ ['clean','서울',155,339,'2026-07-22','https://brunch.co.kr/@dwbyeon/843'],
+ ['clean','경기',161,259,'2026-07-22','https://brunch.co.kr/@dwbyeon/850'],
+ ['clean','인천',105,236,'2026-08-15','https://brunch.co.kr/@dwbyeon/1247'],
+ ['clean','대구',139,215,'2026-06-28','https://brunch.co.kr/@dwbyeon/342'],
+ ['clean','부산',90,267,'2026-07-22','https://brunch.co.kr/@dwbyeon/844'],
+ ['clean','광주',122,250,'2026-06-28','https://brunch.co.kr/@dwbyeon/344'],
+ ['clean','세종',108,247,'2026-07-22','https://brunch.co.kr/@dwbyeon/848'],
+ ['clean','충남',162,280,'2026-07-22','https://brunch.co.kr/@dwbyeon/853'],
+ ['clean','경남',108,297,'2026-07-15','https://brunch.co.kr/@dwbyeon/665'],
+ ['boiler','전국',230,360,'2026','https://geteduify.com/career-guidance/2027-%EC%97%90%EB%84%88%EC%A7%80%EA%B4%80%EB%A6%AC%EA%B8%B0%EB%8A%A5%EC%82%AC-%EC%9E%90%EA%B2%A9%EC%A6%9D-%EC%B7%A8%EB%93%9D%EB%B0%A9%EB%B2%95-%EC%B4%9D%EC%A0%95%EB%A6%AC/'],
+ ['fire','전국',220,280,'2026','https://geteduify.com/career-guidance/%EC%86%8C%EB%B0%A9%EC%95%88%EC%A0%84%EA%B4%80%EB%A6%AC%EC%9E%90-%EC%97%B0%EB%B4%89-%EC%9B%94%EA%B8%89-%EC%88%98%EB%A0%B9%EC%95%A1-1%EA%B8%89-2%EA%B8%89-%EC%84%A0%EC%9E%84%EC%88%98%EB%8B%B9-%EB%B0%8F/']];
+const LAW=[
+ ['2027년 최저임금 시간급 10,700원 결정·고시 (고용노동부, 한국금융신문 보도)','https://v.daum.net/v/3rK0pF3GC2'],
+ ['최저임금위원회 제14차 전원회의 (고용노동부 보도자료)','https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19659'],
+ ['2026년 4대보험 요율표: 국민연금 9.5%, 건강보험 7.19%, 장기요양 13.14% (비즈폼)','https://www.bizforms.co.kr/magazine/businessmap/four-insurances/files/four-insurances-01.pdf'],
+ ['2027년 건강보험료율 7.19% 동결 (대한민국 정책브리핑)','https://www.korea.kr/news/policyNewsView.do?newsId=148971715'],
+ ['2027년 장기요양보험료율 건강보험료 대비 13.90% (서울신문)','https://www.seoul.co.kr/news/newsView.php?id=20261030500322'],
+ ['2026년 평균 산재보험료율 1.47% 유지 (KDI 경제정보센터)','https://eiec.kdi.re.kr/policy/materialView.do?num=275553']];
+const SIDO=[['서울',['서울'],'수도권'],['인천',['인천'],'수도권'],['경기',['경기'],'수도권'],['대전',['대전'],'충청'],['세종',['세종'],'충청'],['충북',['충북','충청북도'],'충청'],['충남',['충남','충청남도'],'충청'],['광주',['광주광역시'],'호남'],['전북',['전북','전라북도'],'호남'],['전남',['전남','전라남도'],'호남'],['부산',['부산'],'영남'],['대구',['대구'],'영남'],['울산',['울산'],'영남'],['경북',['경북','경상북도'],'영남'],['경남',['경남','경상남도'],'영남'],['강원',['강원'],'강원'],['제주',['제주'],'제주']];
+const REG=Object.fromEntries(SIDO.map(s=>[s[0],s[2]]));
+const CITY={경기:'수원 성남 고양 용인 부천 안산 안양 남양주 화성 평택 의정부 시흥 파주 김포 광명 광주시 군포 하남 오산 이천 안성 의왕 양주 구리 포천 여주 동두천 과천 가평 양평 연천',강원:'춘천 원주 강릉 동해 태백 속초 삼척 홍천 횡성 영월 평창 정선 철원 화천 양구 인제 고성 양양',충북:'청주 충주 제천 보은 옥천 영동 증평 진천 괴산 음성 단양',충남:'천안 공주 보령 아산 서산 논산 계룡 당진 금산 부여 서천 청양 홍성 예산 태안',전북:'전주 군산 익산 정읍 남원 김제 완주 진안 무주 장수 임실 순창 고창 부안',전남:'목포 여수 순천 나주 광양 담양 곡성 구례 고흥 보성 화순 장흥 강진 해남 영암 무안 함평 영광 장성 완도 진도 신안',경북:'포항 경주 김천 안동 구미 영주 영천 상주 문경 경산 의성 청송 영양 영덕 청도 고령 성주 칠곡 예천 봉화 울진 울릉',경남:'창원 진주 통영 사천 김해 밀양 거제 양산 의령 함안 창녕 남해 하동 산청 함양 거창 합천',제주:'서귀포'};
+const SITES=[['강일비즈파크뷰','서울 강동구 고덕비즈밸리로2가길 6'],['리치냉장 오산센터','경기 평택시 서탄면 서탄로 395-17'],['안성 KD 물류센터','경기 안성시'],['춘천하이테크타워','강원 춘천시']];
+const PAT={day:'주5일 일근 (8시간)',part:'단시간 (주5일)',gyeok:'24시간 격일 (감시·단속 승인)',dangbi:'24시간 당/비 (일반 근로)',jy:'3교대 주주야야비비'};
+const st={loc:null,yr:'2027',rg:'sido',ex:true,res:{},open:null,pat:{chief:{t:'day'},elec:{t:'day'},mech:{t:'day'},refr:{t:'day'},boiler:{t:'day'},fire:{t:'day'},haz:{t:'day'},guard:{t:'gyeok',rest:10,night:4},park:{t:'day'},clean:{t:'day'}},sel:new Set(ROLES.map(r=>r.k)),rows:[['chief',1],['elec',1],['guard',2],['clean',2]],ov:{},rates:{...RATES[2027]},ind:{an:4.78,ret:8.33,exp:0,ga:5,pr:10,vat:10}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const man=n=>(Math.round(n/1000)/10).toLocaleString('ko-KR',{maximumFractionDigits:1});
+const r1000=n=>Math.round(n/1000)*1000;
+
+function parse(q){
+  q=q.trim(); if(!q) return null;
+  let sido=null;
+  if(/전남광주/.test(q)) sido=/구(\s|$)/.test(q.replace(/전남광주[가-힣]*/,''))?'광주':'전남';
+  if(!sido) for(const s of SIDO){ if(s[1].some(a=>q.includes(a))){sido=s[0];break;} }
+  if(!sido && /광주/.test(q) && !/광주시/.test(q)) sido='광주';
+  const t=q.replace(/[가-힣]*(특별시|광역시|특별자치시|특별자치도|통합특별시)/g,' ').replace(/(경기도|강원도|충청북도|충청남도|전라북도|전라남도|경상북도|경상남도|제주도)/g,' ');
+  const m=t.match(/[가-힣]{1,6}(시|군|구)(?=[\s,]|$)/g)||[];
+  let sgg=m.find(x=>!SIDO.some(s=>x.startsWith(s[0])))||'';
+  if(!sido){ for(const [sd,list] of Object.entries(CITY)){ for(const c of list.split(' ')){ if(q.includes(c)){sido=sd; if(!sgg) sgg=c.endsWith('시')?c:c+(['가평','양평','연천','홍천','횡성','영월','평창','정선','철원','화천','양구','인제','고성','양양','보은','옥천','영동','증평','진천','괴산','음성','단양','금산','부여','서천','청양','홍성','예산','태안','완주','진안','무주','장수','임실','순창','고창','부안','담양','곡성','구례','고흥','보성','화순','장흥','강진','해남','영암','무안','함평','영광','장성','완도','진도','신안','의성','청송','영양','영덕','청도','고령','성주','칠곡','예천','봉화','울진','울릉','의령','함안','창녕','남해','하동','산청','함양','거창','합천'].includes(c)?'군':'시'); break;} } if(sido) break; } }
+  if(!sido) return {q,sido:null,sgg};
+  return {q,sido,sgg,reg:REG[sido]};
+}
+const LV=['sgg','sido','region','all'];
+const LVN={sgg:'같은 시·군·구',sido:'같은 시·도',region:'같은 권역',all:'전국'};
+function inLv(s,loc,lv){
+  if(lv==='all') return true;
+  if(lv==='region') return REG[s[1]]===loc.reg;
+  if(lv==='sido') return s[1]===loc.sido;
+  return s[1]===loc.sido && loc.sgg && s[2]===loc.sgg;
+}
+function quant(a,p){const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);}
+function calc(role){
+  const loc=st.loc, f=st.yr==='2027'?MW[2027]/MW[2026]:1;
+  const all=S.filter(s=>s[0]===role).map(s=>({s,v:r1000((s[3]+s[4])/2*10000*f),raw:(s[3]+s[4])/2*10000}));
+  all.forEach(o=>o.short=o.raw<MM26);
+  let i=LV.indexOf(st.rg), used=st.rg, pick=[];
+  for(;i<LV.length;i++){ used=LV[i]; pick=all.filter(o=>inLv(o.s,loc,used)&&!(st.ex&&o.short)); if(pick.length>=3) break; }
+  const vals=pick.map(o=>o.v).sort((a,b)=>a-b), n=vals.length;
+  const r={role,n,used,widened:used!==st.rg,pickSet:new Set(pick),all};
+  if(n){ r.med=quant(vals,.5); r.avg=vals.reduce((a,b)=>a+b,0)/n; r.lo=n>=4?quant(vals,.25):vals[0]; r.hi=n>=4?quant(vals,.75):vals[n-1]; r.min=vals[0]; r.max=vals[n-1]; }
+  r.legal=legal(role);
+  return r;
+}
+function legal(role){
+  const H=MW[st.yr], p=st.pat[role], parts=[];
+  if(p.t==='day'){ parts.push(['기본급','월 209시간 (주 40시간 + 주휴) × '+H.toLocaleString()+'원',209*H]); }
+  else if(p.t==='part'){ const d=p.h??4, w=d*5, mh=w*4.345*(w>=15?1.2:1); parts.push(['기본급',`주 ${w}시간 × 4.345주${w>=15?' × 주휴 1.2':''} = 월 ${mh.toFixed(1)}시간`,mh*H]); }
+  else if(p.t==='jy'){ const c=365/12/6, dh=p.dh??8, nh2=p.nh??12, nn=p.night??7, work=c*2*(dh+nh2);
+    parts.push(['기본급','월 209시간 (주 40시간 + 주휴)',209*H]);
+    parts.push(['연장근로 (가산 포함)',`6일 주기 월 ${c.toFixed(2)}회 × (주간 ${dh}h×2 + 야간 ${nh2}h×2) = ${work.toFixed(1)}시간, (−173.8) × 1.5`,Math.max(0,work-173.8)*1.5*H]);
+    parts.push(['야간 가산 50%',`야간조 22~06시 실근로 ${nn}시간 × 2일 × ${c.toFixed(2)}회 × 0.5`,c*2*nn*.5*H]); }
+  else { const rest=p.rest??8, night=p.night??4, work=(24-rest)*15.21, nh=night*15.21;
+    if(p.t==='gyeok'){ parts.push(['실근로 임금',`(24−휴게 ${rest})시간 × 월 15.21회 = ${work.toFixed(1)}시간`,work*H]); parts.push(['야간 가산 50%',`야간 실근로 ${night}시간 × 15.21회 × 0.5`,nh*.5*H]); }
+    else { parts.push(['기본급','월 209시간 (주 40시간 + 주휴)',209*H]); const ot=Math.max(0,work-173.8); parts.push(['연장근로 (가산 포함)',`(${work.toFixed(1)} − 173.8)시간 × 1.5`,ot*1.5*H]); parts.push(['야간 가산 50%',`야간 실근로 ${night}시간 × 15.21회 × 0.5`,nh*.5*H]); } }
+  return {parts,total:Math.ceil(parts.reduce((a,b)=>a+b[2],0)/1000)*1000};
+}
+function run(){
+  st.yr=$('yr').value; st.rg=$('rg').value; st.ex=$('ex').checked;
+  st.demo=!$('q').value.trim(); st.loc=parse($('q').value.trim()||SITES[0][1]);
+  st.rates={...RATES[st.yr]};
+  renderLoc();
+  if(!st.loc||!st.loc.sido){ $('cards').innerHTML=`<div class="empty">${st.loc?'주소에서 시·도를 찾지 못했어요. 시·도나 시·군·구를 함께 입력하거나, 건물명이면 위의 [주소 추정]을 눌러 주세요.':'건물명이나 주소를 입력하고 시세 조회를 눌러 주세요.'}</div>`; $('detail').hidden=true; $('notice').textContent=''; return; }
+  ROLES.forEach(r=>st.res[r.k]=calc(r.k));
+  renderCards(); renderRates(); renderCost(); if(st.open) renderDetail(st.open);
+  try{if(!st.demo) localStorage.setItem('wg_q',JSON.stringify({q:$('q').value,yr:st.yr,rg:st.rg,ex:st.ex}))}catch(e){}
+}
+function renderLoc(){
+  const l=st.loc, el=$('loc');
+  if(!l){el.innerHTML='';return;}
+  el.innerHTML=l.sido?`${st.demo?'<span style="color:#c9d3e6">예시 주소로 보여 드리는 중 ·</span> ':''}인식된 위치 <b>${esc(l.sido)} ${esc(l.sgg||'')}</b> · ${esc(l.reg)} 권역 <button class="btn" id="guess" type="button">건물명으로 주소 다시 추정</button>`:`<span>위치를 찾지 못했어요.</span> <button class="btn" id="guess" type="button">건물명으로 주소 추정 (Claude)</button>`;
+  $('guess').onclick=guess;
+}
+function renderCards(){
+  const yrTxt=st.yr==='2027'?'2027년 환산':'2026년 공고 기준';
+  const vis=ROLES.filter(r=>st.sel.has(r.k)); if(!vis.length){ $('cards').innerHTML='<div class="empty">위에서 볼 직종을 하나 이상 골라 주세요.</div>'; return; }
+  $('cards').innerHTML=vis.map(r=>{const x=st.res[r.k]; const below=x.n&&x.med<x.legal.total;
+    return `<article class="card${st.open===r.k?' on':''}"><h3>${r.n}</h3><div class="role-sub">${r.s}</div>
+    ${x.n?`<div class="big num">${man(x.med)}<small>만원</small></div><div class="meta num">${man(x.lo)} ~ ${man(x.hi)}만원 · 표본 ${x.n}건</div>`:`<div class="big">—</div><div class="meta">이 범위에 표본이 없어요</div>`}
+    <div style="display:flex;flex-wrap:wrap;gap:4px">${x.widened?`<span class="tag">범위 확대: ${LVN[x.used]}</span>`:''}${below?'<span class="tag w">법정 최소보다 낮음</span>':x.n?'<span class="tag g">법정 최소 충족</span>':''}</div>
+    <div class="meta num">법정 최소 ${won(x.legal.total)}</div>
+    <button class="btn" data-open="${r.k}" type="button">${st.open===r.k?'근거 닫기':'산출근거 보기'}</button></article>`}).join('');
+  const w=vis.filter(r=>st.res[r.k].widened).length;
+  $('notice').textContent=`금액은 월 세전 급여, ${yrTxt}${w?` · 표본이 3건 미만인 직종은 범위를 자동으로 넓혔어요`:''}.`;
+}
+function renderDetail(role){
+  const x=st.res[role], d=$('detail'); d.hidden=false;
+  $('dTitle').textContent=RN[role]+' 산출근거';
+  $('dSub').textContent=`평균 범위: ${LVN[x.used]}${x.widened?' (자동 확대)':''} · 기준 ${st.yr}년`;
+  const L=x.legal.total;
+  if(x.n){ const lo=Math.min(x.min,L)*.95, hi=Math.max(x.max,L)*1.05, pc=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
+    $('dStats').innerHTML=`<div class="formula"><div><span>중앙값</span><b class="num">${won(x.med)}</b></div><div><span>평균</span><span class="num">${won(x.avg)}</span></div><div><span>${x.n>=4?'하위 25% ~ 상위 75%':'최저 ~ 최고'}</span><span class="num">${won(x.lo)} ~ ${won(x.hi)}</span></div><div><span>표본 최저 ~ 최고</span><span class="num">${won(x.min)} ~ ${won(x.max)}</span></div></div>
+    <div class="bar" role="img" aria-label="시세 분포와 법정 최소"><i style="left:${pc(x.lo)};width:calc(${pc(x.hi)} - ${pc(x.lo)})"></i><b style="left:${pc(x.med)}"></b><u style="left:${pc(L)}"></u></div>
+    <div class="legend"><span style="--c:color-mix(in srgb,var(--accent) 35%,transparent)">중간 50% 구간</span><span style="--c:var(--gold)">중앙값</span><span style="--c:var(--warn)">법정 최소</span></div>`;
+  } else $('dStats').innerHTML='<p class="small">이 범위에서 쓸 수 있는 표본이 없어요. 평균 범위를 넓혀 보세요.</p>';
+  const rows=x.all.slice().sort((a,b)=>b.v-a.v).map(o=>{const use=x.pickSet.has(o), why=use?'반영':(st.ex&&o.short?'제외 (단시간 추정)':'범위 밖'); const sr=SRC[o.s[5]];
+    return `<tr class="${use?'':'x'}"><td class="nw">${esc(o.s[1])} ${esc(o.s[2]||'')}</td><td>${esc(o.s[6])}</td><td class="r num">${won(o.v)}</td><td class="nw">${esc(o.s[7])}</td><td class="nw">${why} · <a href="${esc(sr[1])}" target="_blank" rel="noopener">출처</a></td></tr>`}).join('');
+  $('dTable').innerHTML=`<thead><tr><th>지역</th><th>공고</th><th class="r">월 환산${st.yr==='2027'?' (2027)':''}</th><th>시점</th><th>반영</th></tr></thead><tbody>${rows}</tbody>`;
+  const p=st.pat[role];
+  $('dCtl').innerHTML=`<label>근무형태<select id="pt">${Object.entries(PAT).map(([k,v])=>`<option value="${k}"${p.t===k?' selected':''}>${v}</option>`).join('')}</select></label>
+   ${p.t==='part'?`<label>1일 근로시간<input id="ph" type="number" min="1" max="8" step="0.5" value="${p.h??4}"></label>`:''}
+   ${p.t==='jy'?`<label>주간조 실근로<input id="pdh" type="number" min="1" max="12" step="0.5" value="${p.dh??8}"></label><label>야간조 실근로<input id="pnh" type="number" min="1" max="16" step="0.5" value="${p.nh??12}"></label><label>야간조 22~06시 실근로<input id="pn" type="number" min="0" max="8" step="0.5" value="${p.night??7}"></label>`:''}
+   ${p.t==='gyeok'||p.t==='dangbi'?`<label>1회 휴게시간<input id="prest" type="number" min="0" max="16" step="0.5" value="${p.rest??8}"></label><label>야간 실근로(22~06시)<input id="pn" type="number" min="0" max="8" step="0.5" value="${p.night??4}"></label>`:''}`;
+  $('dLegal').innerHTML=x.legal.parts.map(q=>`<div><span>${q[0]}<br><span class="small">${q[1]}</span></span><span class="num">${won(q[2])}</span></div>`).join('')+`<div class="t"><span>법정 최소 월급여</span><span class="num">${won(L)}</span></div>`+(x.n?`<p class="small" style="margin:8px 0 0">${x.med<L?'표본 중앙값이 이 근무형태의 법정 최소보다 낮아요. 표본 공고의 근무시간이 더 짧거나 휴게시간이 더 길 수 있으니 근무형태를 확인하세요.':'표본 중앙값이 법정 최소 이상이에요.'}</p>`:'');
+  const upd=()=>{const np={t:$('pt').value}; if($('ph')) np.h=+$('ph').value; if($('prest')) np.rest=+$('prest').value; if($('pn')) np.night=+$('pn').value; if($('pdh')) np.dh=+$('pdh').value; if($('pnh')) np.nh=+$('pnh').value; if(np.t!==p.t){ if(np.t==='gyeok') Object.assign(np,{rest:10,night:4}); if(np.t==='dangbi') Object.assign(np,{rest:6,night:4}); if(np.t==='part') np.h=4; if(np.t==='jy') Object.assign(np,{dh:8,nh:12,night:7}); } st.pat[role]=np; st.res[role]=calc(role); renderCards(); renderDetail(role); renderCost(); };
+  $('dCtl').querySelectorAll('select,input').forEach(e=>e.onchange=upd);
+}
+function unit(role){const x=st.res[role]; if(!x) return 0; const b=$('basis').value; if(b==='legal'||!x.n) return x.legal.total; if(b==='med') return r1000(x.med); return Math.max(r1000(x.med),x.legal.total);}
+function renderRates(){
+  const R=st.rates,I=st.ind, f=[['np','국민연금 사업주 (%)',R],['hi','건강보험 사업주 (%)',R],['ltc','장기요양 (건강보험료 대비 %)',R],['ei','고용보험 실업급여 (%)',R],['eis','고용안정·직업능력 (%)',R],['ia','산재보험 (%)',R],['an','연차수당 (급여 대비 %)',I],['ret','퇴직급여 충당 (%)',I],['exp','1인당 월 경비 (원)',I],['ga','일반관리비 (%)',I],['pr','이윤 (%)',I],['vat','부가세 (%)',I]];
+  $('rates').innerHTML=f.map(([k,l])=>`<label>${l}<input type="number" step="0.01" data-k="${k}" value="${(k in R?R:I)[k]}"></label>`).join('');
+  $('rates').querySelectorAll('input').forEach(e=>e.onchange=()=>{const k=e.dataset.k,v=+e.value||0; if(k in st.rates) st.rates[k]=v; else st.ind[k]=v; renderCost();});
+}
+function costCalc(){
+  const R=st.rates,I=st.ind, ins=(R.np+R.hi+R.hi*R.ltc/100+R.ei+R.eis+R.ia)/100;
+  let L=0,heads=0; const lines=st.rows.map(([role,q],i)=>{const W=st.ov[i]??unit(role), an=W*I.an/100, pay=W+an, sum=(pay+pay*ins+pay*I.ret/100)*q; L+=sum; heads+=q; return {role,q,W,an,ins:pay*ins,ret:pay*I.ret/100,sum};});
+  const E=I.exp*heads, G=(L+E)*I.ga/100, P=(L+E+G)*I.pr/100, sup=L+E+G+P, V=sup*I.vat/100;
+  return {lines,L,E,G,P,sup,V,tot:sup+V,heads,ins};
+}
+function renderCost(){
+  if(!st.loc||!st.loc.sido){ $('costT').innerHTML=''; $('tot').innerHTML='<p class="small">조회를 먼저 해 주세요.</p>'; return; }
+  const c=costCalc();
+  $('costT').innerHTML=`<thead><tr><th>직종</th><th class="r">인원</th><th class="r">1인 월급여</th><th class="r">연차수당</th><th class="r">4대보험</th><th class="r">퇴직충당</th><th class="r">월 노무비 소계</th><th></th></tr></thead><tbody>`+c.lines.map((l,i)=>`<tr><td><select data-i="${i}" class="rs">${ROLES.map(r=>`<option value="${r.k}"${r.k===l.role?' selected':''}>${r.n}</option>`).join('')}</select></td><td class="r"><input class="q" type="number" min="0" step="1" data-i="${i}" value="${l.q}"></td><td class="r"><input class="w" type="number" step="1000" data-i="${i}" value="${Math.round(l.W)}" aria-label="1인 월급여">${st.ov[i]!=null?'<br><span class="small">직접 입력</span>':''}</td><td class="r num">${won(l.an)}</td><td class="r num">${won(l.ins)}</td><td class="r num">${won(l.ret)}</td><td class="r num"><b>${won(l.sum)}</b></td><td><button class="btn ghost" data-del="${i}" type="button" aria-label="행 삭제" style="height:40px">삭제</button></td></tr>`).join('')+'</tbody>';
+  const o=st.yr==='2027'?'2026':'2027', c2=costOther(o), dlt=st.yr==='2027'?c.tot-c2.tot:c2.tot-c.tot;
+  $('yoy').innerHTML=`<b>2026 → 2027년 인상 영향</b> · 같은 인원 기준 월 <span class="num">${dlt>=0?'+':''}${won(dlt)}</span>, 연 <span class="num">${dlt>=0?'+':''}${won(dlt*12)}</span> (${(dlt/(st.yr==='2027'?c2.tot:c.tot)*100).toFixed(1)}%) <span class="small">· 최저임금 3.7%, 국민연금 사업주 4.75→5.0%, 장기요양 13.14→13.90% 반영. 직접 입력한 급여는 그대로 둠</span>`;
+  $('tot').innerHTML=[['노무비 계',c.L],['경비',c.E],['일반관리비',c.G],['이윤',c.P],['월 합계 (부가세 포함)',c.tot],['연간 합계 (부가세 포함)',c.tot*12]].map(([k,v],i)=>`<div><span class="small">${k}</span><b class="num"${i>3?' style="color:var(--gold)"':''}>${won(v)}</b></div>`).join('');
+  const T=$('costT');
+  T.querySelectorAll('.rs').forEach(e=>e.onchange=()=>{const i=+e.dataset.i; st.rows[i][0]=e.value; delete st.ov[i]; renderCost();});
+  T.querySelectorAll('.q').forEach(e=>e.onchange=()=>{st.rows[+e.dataset.i][1]=Math.max(0,+e.value||0); renderCost();});
+  T.querySelectorAll('.w').forEach(e=>e.onchange=()=>{st.ov[+e.dataset.i]=+e.value||0; renderCost();});
+  T.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{const i=+e.dataset.del; st.rows.splice(i,1); const o={}; Object.entries(st.ov).forEach(([k,v])=>{k=+k; if(k<i)o[k]=v; else if(k>i)o[k-1]=v;}); st.ov=o; renderCost();});
+}
+function costOther(yr){
+  const sy=st.yr, sr=st.rates, sres=st.res; st.yr=yr; st.rates={...RATES[yr],ia:sr.ia,eis:sr.eis,ei:sr.ei}; st.res={}; ROLES.forEach(r=>st.res[r.k]=calc(r.k));
+  const c=costCalc(); st.yr=sy; st.rates=sr; st.res=sres; return c;
+}
+function text(){
+  const l=st.loc, c=costCalc(); let n=1; const L=[];
+  L.push(`${n++}. [조회위치] ${l.sido} ${l.sgg||''} (${l.reg}) / 기준 ${st.yr}년 / 평균범위 ${LVN[st.rg]}`);
+  ROLES.filter(r=>st.sel.has(r.k)).forEach(r=>{const x=st.res[r.k]; L.push(`${n++}. [${r.n}] ${x.n?`시세 중앙값 ${won(r1000(x.med))} (범위 ${won(r1000(x.lo))}~${won(r1000(x.hi))}, 표본 ${x.n}건, ${LVN[x.used]})`:'표본 없음'} / 법정최소 ${won(x.legal.total)} (${PAT[st.pat[r.k].t]})`);});
+  c.lines.forEach(q=>L.push(`${n++}. [원가] ${RN[q.role]} ${q.q}명 × 월급여 ${won(q.W)} → 월 노무비 ${won(q.sum)}`));
+  L.push(`${n++}. [원가합계] 노무비 ${won(c.L)} / 경비 ${won(c.E)} / 일반관리비 ${won(c.G)} / 이윤 ${won(c.P)} / 부가세 ${won(c.V)} / 월 ${won(c.tot)} / 연 ${won(c.tot*12)}`);
+  L.push(`${n++}. [근거] 고용24 등 채용공고 표본(2026년 6~9월), ${st.yr}년 최저임금 ${MW[st.yr].toLocaleString()}원, ${st.yr}년 4대보험 요율`);
+  return L.join('\n');
+}
+async function copyTxt(){ if(!st.loc?.sido) return; try{await navigator.clipboard.writeText(text()); flash('복사했어요. 엑셀에 바로 붙여 넣을 수 있어요.');}catch(e){flash('복사가 막혀 있어요. AI 분석 탭 아래에 텍스트를 띄웠어요.'); const o=$('aiOut'); o.hidden=false; o.textContent=text();} }
+function flash(m){$('msg').textContent=m; clearTimeout(flash.t); flash.t=setTimeout(()=>$('msg').textContent='',5000);}
+
+function renderFilt(){
+  $('filt').innerHTML=`<span class="small" style="font-weight:600;color:var(--ink)">볼 직종</span>`+GROUPS.map(g=>`<span class="grp"><button class="gl" type="button" data-g="${g}">${g}</button>${ROLES.filter(r=>r.g===g).map(r=>`<label class="fc"><input type="checkbox" data-r="${r.k}"${st.sel.has(r.k)?' checked':''}>${r.n}</label>`).join('')}</span>`).join('')+`<button class="btn ghost all" type="button" id="selAll" style="height:36px">전체</button><button class="btn ghost all" type="button" id="selNone" style="height:36px">해제</button>`;
+}
+function selSave(){ try{localStorage.setItem('wg_roles',JSON.stringify([...st.sel]))}catch(e){} if(st.open&&!st.sel.has(st.open)){st.open=null;$('detail').hidden=true;} if(st.loc?.sido) renderCards(); }
+$('filt').addEventListener('change',e=>{const k=e.target.dataset.r; if(!k) return; e.target.checked?st.sel.add(k):st.sel.delete(k); selSave();});
+$('filt').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.g){ const ks=ROLES.filter(r=>r.g===t.dataset.g).map(r=>r.k), on=ks.every(k=>st.sel.has(k)); ks.forEach(k=>on?st.sel.delete(k):st.sel.add(k)); renderFilt(); selSave(); }
+  if(t.id==='selAll'){ ROLES.forEach(r=>st.sel.add(r.k)); renderFilt(); selSave(); }
+  if(t.id==='selNone'){ st.sel.clear(); renderFilt(); selSave(); }});
+try{const s=JSON.parse(localStorage.getItem('wg_roles')||'null'); if(Array.isArray(s)) st.sel=new Set(s.filter(k=>RN[k]));}catch(e){}
+renderFilt();
+const CAP=[['서울',37.5665,126.978],['부산',35.1796,129.0756],['대구',35.8714,128.6014],['인천',37.4563,126.7052],['광주',35.1595,126.8526],['대전',36.3504,127.3845],['울산',35.5384,129.3114],['세종',36.48,127.289],['경기',37.2636,127.0286],['강원',37.8813,127.7298],['충북',36.6424,127.489],['충남',36.6588,126.6728],['전북',35.8242,127.148],['전남',34.8161,126.4629],['경북',36.576,128.5056],['경남',35.2383,128.6924],['제주',33.4996,126.5312]];
+$('myloc').onclick=()=>{
+  const say=t=>{$('loc').innerHTML=`<span style="color:#f1d58f">${esc(t)}</span>`;};
+  if(window.claude){ $('loc').innerHTML='<span style="color:#f1d58f">Claude 화면 안에서는 위치 기능이 막혀 있어요.</span> <a href="'+APP+'" target="_blank" rel="noopener" style="color:#fff">설치용 앱에서 내 위치 쓰기</a>'; return; }
+  if(!navigator.geolocation){ say('이 기기에서는 위치를 쓸 수 없어요.'); return; }
+  const b=$('myloc'); b.disabled=true; b.textContent='찾는 중…';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const {latitude:la,longitude:lo}=pos.coords; let q='';
+    try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=14&accept-language=ko`); const j=await r.json(); const a=j.address||{};
+      q=[a.province||a.state||'',a.city||a.county||'',a.borough||a.city_district||a.district||'',a.suburb||a.town||a.village||''].filter(Boolean).join(' '); }catch(e){}
+    if(!parse(q)?.sido){ let best=null,bd=1e9; CAP.forEach(c=>{const d=(c[1]-la)**2+(c[2]-lo)**2; if(d<bd){bd=d;best=c;}}); q=best[0]+' '+(q||''); }
+    b.disabled=false; b.textContent='내 위치';
+    $('q').value=q.trim(); run();
+  },err=>{ b.disabled=false; b.textContent='내 위치'; say(err.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 위치를 허용해 주세요.':'위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.'); },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+};
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault(); run();});
+['yr','rg','ex'].forEach(id=>$(id).onchange=run);
+$('basis').onchange=()=>{st.ov={}; renderCost();};
+$('addRow').onclick=()=>{st.rows.push(['mech',1]); renderCost();};
+$('copyTxt').onclick=copyTxt;
+$('pRole').innerHTML=ROLES.map(r=>`<option value="${r.k}"${r.k==='guard'?' selected':''}>${r.n}</option>`).join('');
+const pCalc=()=>{const n=Math.max(1,+$('pCnt').value||1), f=+$('pPat').value, need=Math.ceil(n*f); $('pOut').textContent=`${n}개 포스트 × ${f}명 = ${need}명 필요${f===4.2?' (소수점은 올림)':''}`; return need;};
+['pCnt','pPat'].forEach(id=>$(id).oninput=pCalc);
+$('postBtn').onclick=()=>{$('postBox').hidden=!$('postBox').hidden; pCalc();};
+$('pAdd').onclick=()=>{const k=$('pRole').value, need=pCalc(); st.rows.push([k,need]); renderCost(); flash(`${RN[k]} ${need}명을 원가표에 넣었어요.`);};
+$('chips').innerHTML=SITES.map((s,i)=>`<button class="chip" type="button" data-s="${i}">${esc(s[0])}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('[data-s]'); if(!b) return; $('q').value=SITES[+b.dataset.s][1]; run();};
+$('cards').onclick=e=>{const b=e.target.closest('[data-open]'); if(!b) return; const k=b.dataset.open; if(st.open===k){st.open=null; $('detail').hidden=true; renderCards(); return;} st.open=k; renderCards(); renderDetail(k); $('detail').scrollIntoView({behavior:'smooth',block:'start'});};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t)); ['cost','ai','hist','ref'].forEach(k=>$('tp-'+k).hidden=k!==t.dataset.t);});
+$('sumT').innerHTML='<thead><tr><th>직종</th><th>지역</th><th class="r">월급 범위</th><th>기준일</th><th>출처</th></tr></thead><tbody>'+SUM.map(s=>`<tr><td>${RN[s[0]]}</td><td>${s[1]}</td><td class="r num">${s[2]}~${s[3]}만원</td><td>${s[4]}</td><td><a href="${s[5]}" target="_blank" rel="noopener">${s[1]==='전국'?'고용24 공고 분석':'공고 10건 모음'}</a></td></tr>`).join('')+'</tbody>';
+$('lawL').innerHTML=LAW.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a></li>`).join('');
+
+let sample=null, db=null, uid=null, downloads=null;
+async function guess(){
+  const q=$('q').value.trim(); if(!q){flash('건물명을 먼저 입력해 주세요.'); return;}
+  if(!sample){ $('loc').insertAdjacentHTML('beforeend','<span class="small" style="color:#c9d3e6">이 화면에서는 주소 추정을 쓸 수 없어요. 시·도와 시·군·구를 직접 입력해 주세요.</span>'); return; }
+  const b=$('guess'); b.disabled=true; b.textContent='추정 중…';
+  try{ const r=await sample.json(`한국 건물 "${q}"의 소재지를 알면 JSON으로만 답하세요: {"sido":"서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주","sgg":"강동구 같은 시·군·구","address":"알고 있는 주소","confidence":"high 또는 low"}. 확실히 모르면 {"sido":null}만 답하세요. 추측으로 지어내지 마세요.`,{modelTier:'quick'});
+    if(!r||!r.sido){ b.disabled=false; b.textContent='건물명으로 주소 추정 (Claude)'; $('loc').insertAdjacentHTML('beforeend','<span class="small" style="color:#f1d58f">이 건물의 주소를 확실히 알지 못해요. 시·군·구를 직접 입력해 주세요.</span>'); return; }
+    $('q').value=`${r.sido} ${r.sgg||''} ${q}`.replace(/\s+/g,' ').trim(); run();
+    $('loc').insertAdjacentHTML('beforeend',`<span class="small" style="color:#f1d58f">Claude 추정 주소${r.confidence==='low'?' (확신 낮음)':''}: ${esc(r.address||r.sido+' '+(r.sgg||''))} · 맞는지 확인해 주세요</span>`);
+  }catch(e){ b.disabled=false; b.textContent='건물명으로 주소 추정 (Claude)'; flash(e&&e.code==='rate_limited'?'잠시 후 다시 시도해 주세요.':'주소 추정을 하지 못했어요.'); }
+}
+async function aiGo(){
+  if(!st.loc?.sido){ $('aiOut').hidden=false; $('aiOut').textContent='먼저 시세를 조회해 주세요.'; return; }
+  const o=$('aiOut'); o.hidden=false; o.textContent='생각 중…'; $('aiGo').disabled=true;
+  const prompt=`당신은 한국 건물 시설관리 용역 견적 전문가입니다. 아래는 채용공고 표본으로 계산한 인건비 시세와 법정 최소, 원가 계산 결과입니다. 이 데이터만 근거로 견적·입찰 관점 의견을 한국어 개조식 5~7개 항목으로 써 주세요. 각 항목은 "1. [분류] 내용" 형식. 표본 수가 적은 직종은 신뢰도가 낮다고 분명히 적고, 법정 최소보다 낮게 잡으면 안 되는 직종을 짚고, 단정 대신 "~검토 권장" 같은 표현을 쓰세요. 데이터에 없는 수치는 만들지 마세요.\n\n${text()}`;
+  try{ await sample(prompt,{onText:({text:t})=>{o.textContent=t;},modelTier:'default'}); }
+  catch(e){ o.textContent=e&&e.code==='rate_limited'?'요청이 많아 잠시 후 다시 시도해 주세요.':'의견을 받지 못했어요.'; }
+  $('aiGo').disabled=false;
+}
+$('aiGo').onclick=aiGo;
+function lh(){try{return JSON.parse(localStorage.getItem('wg_hist')||'[]')}catch(e){return []}}
+function localHist(){ $('save').hidden=false; renderHist(lh()); }
+async function save(){
+  if(!st.loc?.sido) return;
+  if(!db){ const id=String(Date.now()); const L=lh(); L.unshift({id,ts:Date.now(),q:$('q').value,yr:st.yr,rg:st.rg,ex:st.ex,loc:`${st.loc.sido} ${st.loc.sgg||''}`.trim(),rows:ROLES.map(r=>({k:r.k,med:st.res[r.k].n?r1000(st.res[r.k].med):null,n:st.res[r.k].n})),total:Math.round(costCalc().tot)}); try{localStorage.setItem('wg_hist',JSON.stringify(L.slice(0,30)));flash('이 기기에 저장했어요.');}catch(e){flash('저장하지 못했어요.');} renderHist(lh()); return; }
+  if(!uid) return;
+  const id=String(Date.now()); const rec={ts:Date.now(),q:$('q').value,yr:st.yr,rg:st.rg,ex:st.ex,loc:`${st.loc.sido} ${st.loc.sgg||''}`.trim(),rows:ROLES.map(r=>({k:r.k,med:st.res[r.k].n?r1000(st.res[r.k].med):null,n:st.res[r.k].n})),total:Math.round(costCalc().tot)};
+  try{ await db.collection('data/users/'+uid).doc(id).set(rec); flash('저장했어요.'); }catch(e){ flash('저장하지 못했어요.'); }
+}
+function renderHist(list){
+  const L=$('histL');
+  if(!list.length){ L.innerHTML='<li class="small">아직 저장한 조회가 없어요. 원가 계산 탭의 [이 조회 저장]을 눌러 보세요.</li>'; return; }
+  L.innerHTML=list.map(h=>`<li><div><b>${esc(h.loc)}</b> <span class="small">${esc(h.q)} · ${esc(h.yr)}년 · ${esc(LVN[h.rg]||'')}</span><br><span class="small num">${(h.rows||[]).map(r=>`${esc(RN[r.k]||'')} ${r.med?man(r.med)+'만':'—'}`).join(' · ')} · 월 합계 ${won(h.total||0)}</span><br><span class="small">${new Date(h.ts).toLocaleString('ko-KR')}</span></div><div style="display:flex;gap:6px"><button class="btn" type="button" data-load="${esc(h.id)}">불러오기</button><button class="btn ghost" type="button" data-rm="${esc(h.id)}">삭제</button></div></li>`).join('');
+  L.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const h=list.find(x=>x.id===b.dataset.load); $('q').value=h.q; $('yr').value=h.yr; $('rg').value=h.rg; $('ex').checked=h.ex!==false; run(); window.scrollTo({top:0,behavior:'smooth'});});
+  L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!db){ try{localStorage.setItem('wg_hist',JSON.stringify(lh().filter(x=>x.id!==b.dataset.rm)));}catch(e){} renderHist(lh()); return; } try{await db.collection('data/users/'+uid).doc(b.dataset.rm).delete();}catch(e){flash('삭제하지 못했어요.');}});
+}
+async function csv(){
+  if(!st.loc?.sido) return;
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['직종','시세 중앙값','평균','범위 하한','범위 상한','표본 수','평균 범위','법정 최소','근무형태'].map(q).join(',')];
+  ROLES.filter(r=>st.sel.has(r.k)).forEach(r=>{const x=st.res[r.k]; rows.push([r.n,x.n?r1000(x.med):'',x.n?r1000(x.avg):'',x.n?r1000(x.lo):'',x.n?r1000(x.hi):'',x.n,LVN[x.used],x.legal.total,PAT[st.pat[r.k].t]].map(q).join(','));});
+  rows.push(''); rows.push(['직종','인원','1인 월급여','월 노무비'].map(q).join(','));
+  const c=costCalc(); c.lines.forEach(l=>rows.push([RN[l.role],l.q,Math.round(l.W),Math.round(l.sum)].map(q).join(',')));
+  rows.push([q('월 합계(부가세 포함)'),'','',Math.round(c.tot)].join(',')); rows.push([q('연간 합계(부가세 포함)'),'','',Math.round(c.tot*12)].join(','));
+  const fn=`인건비시세_${st.loc.sido}${st.loc.sgg||''}_${st.yr}.csv`, blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'});
+  if(!downloads){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return; }
+  try{ await downloads.save({filename:fn,data:blob}); }catch(e){ flash('파일 저장이 취소됐어요.'); }
+}
+$('csv').onclick=csv; $('save').onclick=save;
+
+try{const s=JSON.parse(localStorage.getItem('wg_q')||'null'); if(s){$('q').value=s.q||''; $('yr').value=s.yr||'2027'; $('rg').value=s.rg||'sido'; $('ex').checked=s.ex!==false;}}catch(e){}
+run();
+$('q').addEventListener('focus',e=>{ if(e.target.value) e.target.select(); });
+
+const APP='https://soneyn21-crypto.github.io/soneyn/wage/', ART='https://claude.ai/artifact/NS31KHppzcJ4Z8qyU92Fhp';
+const ua=navigator.userAgent, isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document), isAnd=/Android/.test(ua);
+const inClaude=!!window.claude, standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let bip=null;
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault(); bip=ev; $('inst').textContent='앱 설치 (한 번 누르면 끝)';});
+window.addEventListener('appinstalled',()=>{ $('inst').textContent='설치 완료'; $('instBox').hidden=true; });
+if(standalone) $('inst').hidden=true;
+function guide(){
+  const S=$('instSteps'), M=$('instMain'), G=$('instGo'); let steps=[];
+  if(inClaude){ M.textContent='Claude 화면 안에서는 휴대폰·브라우저 설치가 막혀 있어요. 아래 버튼으로 설치용 앱 페이지를 열면 바로 설치할 수 있어요.'; G.hidden=false;
+    steps=isIOS?['설치용 앱 페이지 열기 → Safari로 열기','아래쪽 공유 버튼 → 홈 화면에 추가']:isAnd?['설치용 앱 페이지 열기','화면 위 [앱 설치] 버튼 한 번 누르기']:['설치용 앱 페이지 열기 (크롬·엣지)','화면 위 [앱 설치] 버튼 한 번 누르기','또는 주소창 오른쪽 설치 아이콘 누르기']; }
+  else { G.hidden=true;
+    if(isIOS){ M.textContent='아이폰은 Apple 정책상 버튼으로 바로 설치할 수 없어요. 두 번만 누르면 돼요.'; steps=['Safari 아래쪽 공유 버튼(네모에 위 화살표) 누르기','홈 화면에 추가 → 추가']; }
+    else { M.textContent='브라우저가 설치 창을 아직 열어 주지 않았어요. 메뉴에서 바로 설치할 수 있어요.'; steps=isAnd?['크롬 오른쪽 위 ⋮ 메뉴','앱 설치 또는 홈 화면에 추가']:['주소창 오른쪽 설치 아이콘(모니터에 화살표) 누르기','없으면 ⋮ 메뉴 → 전송, 저장, 공유 → 페이지를 앱으로 설치']; } }
+  S.innerHTML=steps.map(t=>`<li>${esc(t)}</li>`).join('');
+  const q=$('qr'); if(!q.dataset.done&&window.QRCode){ try{ new QRCode(q,{text:APP,width:116,height:116,correctLevel:QRCode.CorrectLevel.M}); q.dataset.done=1; }catch(e){} }
+}
+$('instCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(APP); $('instCopy').textContent='복사했어요'; }catch(e){ $('instCopy').textContent=APP; } };
+$('inst').onclick=async()=>{
+  if(bip){ bip.prompt(); const r=await bip.userChoice.catch(()=>null); bip=null; if(r&&r.outcome==='accepted') return; }
+  const st0=await (deskP?.install?.state?.().catch(()=>'unavailable')??'unavailable');
+  if(st0==='available'){ const r=await deskP.install.request().catch(()=>'failed'); if(r==='installed'){ $('inst').textContent='설치됨'; return; } }
+  else if(st0==='installed'&&deskP.install.open){ const r=await deskP.install.open().catch(()=>'failed'); if(r==='opened') return; }
+  guide(); $('instBox').hidden=!$('instBox').hidden;
+};
+if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+let deskP=null;
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#14284b';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();
+  g.fillStyle='#d6b46c';[[52,120,40,96],[104,72,48,144],[164,104,40,112]].forEach(([x,y,w,hh])=>g.fillRect(x,y,w,hh));
+  g.fillStyle='#14284b';for(let r=0;r<5;r++)for(let k=0;k<2;k++)g.fillRect(112+k*20,88+r*24,12,14);
+  g.fillStyle='#d6b46c';g.fillRect(36,216,184,10);return c.toDataURL('image/png');}
+if(!window.claude){ $('csv').hidden=false; localHist(); $('aiGo').disabled=true; $('aiGo').textContent='AI 의견은 Claude에서 열었을 때만 돼요'; $('aiGo').insertAdjacentHTML('afterend',' <a href="https://claude.ai/artifact/NS31KHppzcJ4Z8qyU92Fhp" target="_blank" rel="noopener" class="small">Claude에서 열기</a>'); }
+(async()=>{
+  if(!window.claude) return;
+  claude.use('desktop').then(async d=>{ deskP=d; if(!d) return;
+    if(d.app?.dock){ d.app.dock.setIcon(drawIcon()).catch(()=>{}); $('inst').hidden=true; return; }
+    const s=await d.install?.state?.().catch(()=>null);
+    if(s==='available') $('inst').textContent='컴퓨터에 앱으로 설치';
+    else if(s==='installed'&&d.install.open) $('inst').textContent='설치된 앱 열기';
+  });
+  const [sp,d,u,dl]=await Promise.all([claude.use('sample'),claude.use('db'),claude.use('user'),claude.use('downloads')]);
+  sample=sp; downloads=dl; if(dl) $('csv').hidden=false;
+  if(!sp){ $('aiGo').disabled=true; $('aiGo').textContent='이 화면에서는 AI 의견을 쓸 수 없어요'; }
+  if(d&&u){ try{ uid=await u.id(); db=d; $('save').hidden=false;
+    let timer=setTimeout(()=>{$('histL').innerHTML='<li class="small">저장 기록을 불러오지 못했어요.</li>';},10000);
+    db.collection('data/users/'+uid).orderBy('ts','desc').limit(30).onSnapshot(snap=>{clearTimeout(timer); const list=[]; snap.forEach(doc=>list.push({id:doc.id,...doc.data()})); renderHist(list);},()=>{clearTimeout(timer); $('histL').innerHTML='<li class="small">저장 기록을 불러오지 못했어요.</li>';});
+  }catch(e){} } else localHist();
+})();
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 const CKEY={sol:'mong',byeol:'bunny',ppi:'chick',dwi:'puppy',bang:'kitty',sal:'bear'};
 function cine(c){
   const root=E('div','cn'),top=104,fitA=p=>{const asp=p?.78:1.34,capH=p?Math.max(132,Math.min(176,H()*.26)):112,w=Math.min(W()*.96,(H()-top-capH-26)*asp);return{asp,capH,w,h:w/asp}},fP=fitA(true),fL=fitA(false),pt=H()>W()*1.1&&fP.w*fP.h>=fL.w*fL.h*.92,{asp,capH,w,h}=pt?fP:fL;
-  const v=E('div','cnv',null,root,{width:w+'px',height:h+'px'}),cap=E('div','cncap',null,root,{width:w+'px',minHeight:capH+'px'}),lock=E('div','cnlock',null,root);
+  const side=W()>H()*1.25&&H()<700,capW=Math.min(320,W()*.32),sh=Math.min(H()-84,(W()-capW-60)/1.34),sw=sh*1.34;if(side)root.classList.add('side');
+  const v=E('div','cnv',null,root,side?{width:sw+'px',height:sh+'px'}:{width:w+'px',height:h+'px'}),cap=E('div','cncap',null,root,side?{width:capW+'px',minHeight:Math.min(sh*.6,180)+'px'}:{width:w+'px',minHeight:capH+'px'}),lock=E('div','cnlock',null,root);
   // 대사가 길어 말상자가 화면 아래로 넘치면 글씨를 줄여 맞춤
   new MutationObserver(()=>{const sp=cap.querySelector('.cnt span');if(!sp)return;sp.style.fontSize='';let fs=parseFloat(getComputedStyle(sp).fontSize),n=0;const lim=()=>root.getBoundingClientRect().bottom-10;while(n++<16&&cap.getBoundingClientRect().bottom>lim()&&fs>13){fs-=1.5;sp.style.fontSize=fs+'px'}}).observe(cap,{childList:true});
   let world=null,acts={},PN=['얘들아','우리 친구'],nag=0;
@@ -12,7 +13,7 @@ function cine(c){
   K.sleep=ms=>new Promise(r=>c.after(r,ms));
   K.src=(k,p)=>k==='sol'?(SOLP[p]||SOLP.idle)[0]:((FR[k]||{})[p]||(FR[k]||{}).front||CH[k]);
   // 새 장면: cam = 'in'(다가가기) | 'out'(멀어지기) | 'left' | 'right'
-  K.shot=async(cls,build,cam='in')=>{lock.style.display='block';clearInterval(nag);const old=world,nw=E('div','cnw '+cls+' cam-'+cam,null,v);world=nw;acts={};build(nw);if(old){old.classList.add('bye');c.after(()=>old.remove(),500)}await K.sleep(750)};
+  K.shot=async(cls,build,cam='in')=>{lock.style.display='block';clearInterval(nag);const old=world,nw=E('div','cnw '+cls+' cam-'+cam,null,v);world=nw;acts={};v.style.background='';build(nw);if(old){old.classList.add('bye');c.after(()=>old.remove(),500)}await K.sleep(750)};
   K.el=(cls,html,st)=>E('div','cne '+cls,html,world,st);
   K.actor=(k,pose,o)=>{const el=E('img','cna',null,world,{left:o.x+'%',bottom:(o.y||0)+'%',height:o.h+'%',zIndex:o.z||3});el.src=K.src(k,pose);el.alt='';el.draggable=false;if(o.flip)el.classList.add('fl');acts[k]=el;return el};
   K.pose=(k,p)=>{if(acts[k])acts[k].src=K.src(k,p)};
@@ -83,6 +84,7 @@ const CBG={
  room:w=>{E('div','cne',`<div style="position:absolute;inset:0;background:linear-gradient(#bfe6ff,#e9f7ff);border:6px solid #5a8fd0;border-radius:8px"></div><i style="position:absolute;left:12%;bottom:0;width:40%;height:60%;background:#7fcf8a;border-radius:50% 50% 0 0"></i><i style="position:absolute;left:55%;bottom:0;width:36%;height:42%;background:#6abf7a;border-radius:50% 50% 0 0"></i>`,w,{left:'8%',top:'8%',width:'30%',height:'30%',overflow:'hidden',borderRadius:'8px'});E('div','cne',null,w,{left:'0',right:'0',top:'61%',height:'3%',background:'#8fbbe6'})},
  kitchen:w=>{E('div','cne',`<div style="position:absolute;inset:0;background:linear-gradient(#bfe6ff 0 55%,#8fd68f 55%);border:7px solid #f0c040;border-radius:10px"></div><i style="position:absolute;right:12%;top:10%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f"></i>`,w,{left:'6%',top:'6%',width:'34%',height:'26%'});E('div','cne',null,w,{right:'6%',top:'10%',width:'30%',height:'5%',background:'#f0c040',borderRadius:'8px',boxShadow:'0 5px 0 #d19c1d'});E('div','cne','🫖',w,{right:'22%',top:'-1%',fontSize:K0(9)});E('div','cne','🧂',w,{right:'9%',top:'1%',fontSize:K0(7)});E('div','cne cnctr',null,w)},
  yard:(w,o={})=>{E('div','cne',null,w,{left:(o.sun||78)+'%',top:'5%',width:'14%',aspectRatio:1,borderRadius:'50%',background:'#ffd23f',boxShadow:'0 0 0 8px rgba(255,210,63,.35)'});E('div','cne cncl',null,w,{left:'8%',top:'9%'});E('div','cne cncl',null,w,{left:'46%',top:'16%',scale:.7});E('div','cne',CP.house(o.wall||'#ffcf7a',o.roof||'#e8554a'),w,{left:(o.hx??4)+'%',bottom:'34%',width:(o.hw||56)+'%'});const t=E('img','cne',null,w,{left:(o.tx??66)+'%',bottom:'36%',width:'30%'});t.src=SP.tree;t.alt='';const b=E('img','cne',null,w,{left:(o.bx??-6)+'%',bottom:'30%',width:'24%'});b.src=SP.bush;b.alt=''}};
+{const CBGI={room:'h_play',living:'h_living',kitchen:'bgkit',yard:'h_yard'};for(const k in CBGI){const f=CBG[k];CBG[k]=(w,o)=>{const src=SP[CBGI[k]];const vv=w.parentElement;if(!src){if(vv)vv.style.background='';return f(w,o)}if(vv)vv.style.background=`url(${src}) center 70%/cover`;E('div','cne cnbgi',null,w,{left:0,top:0,right:0,bottom:0,width:'100%',height:'100%',background:`url(${src}) center 80%/cover`,zIndex:0,pointerEvents:'none'})}}}
 const K0=n=>`min(${n}vmin,${n*5.4}px)`;
 
 // ===== 1화. 레모네이드 가게 =====

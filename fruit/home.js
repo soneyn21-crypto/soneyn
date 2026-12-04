@@ -53,7 +53,7 @@ function howPanel(){paused=true;
  <div class="row"><img class="ic" src="${src('fx_star')}" alt=""><div class="t">계열 시너지<small>과일·마법·메카·야생·하늘 서로 다른 유닛을 모을수록 보너스. 비행 몬스터는 하늘 계열로!</small></div></div>
  <div class="row"><img class="ic" src="${src('fx_spark')}" alt=""><div class="t">전설 이상은 스킬 자동 발동<small>공격할수록 게이지가 차요. 패시브는 붙은 칸이나 전체에 효과</small></div></div>
  <div class="row"><img class="ic" src="${src('pd_04')}" alt=""><div class="t">뽑기권·히든 미션<small>5라운드마다·보스 처치 때 뽑기권! 특정 유닛이 판에 모이면 히든 미션 달성(도감 → 미션에서 힌트)</small></div></div>
- <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 성장도<small>통 아래 줄을 누르면 단계별 보상을 볼 수 있어요. 피자·케이크·생일케이크는 만들 때마다 보상</small></div></div>
+ <div class="row"><img class="ic" src="${src('f10')}" alt=""><div class="t">간식 성장도<small>통 아래 줄 오른쪽 끝 ! 를 누르면 단계별 보상을 볼 수 있어요. 피자·케이크·생일케이크는 만들 때마다 보상</small></div></div>
  <div class="row"><img class="ic" src="${src('u_utrophy')}" alt=""><div class="t">라운드 1~1000<small>10라운드마다 보스, 100라운드마다 새 맵. 몬스터 100마리 쌓이면 끝</small></div></div>
  <button class="b mint" id="ok">알겠어요</button>`);bind({ok:()=>{hide();paused=state!=='play'}})}
 

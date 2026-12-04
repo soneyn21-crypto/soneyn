@@ -3,7 +3,7 @@ const W=400;let H=760,EX=0;
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 let S=1,OX=0,OY=0,DPR=1;
 const PT=432,JL=20,JR=380,JT=470,DY=452,DANGER=496;let JB=676;
-const BAR=[{id:'sum',x:8,y:715,w:130,h:41},{id:'upg',x:147,y:715,w:58,h:41},{id:'myth',x:213,y:715,w:58,h:41},{id:'syn',x:279,y:715,w:38,h:41},{id:'spd',x:325,y:715,w:32,h:41},{id:'pau',x:365,y:715,w:29,h:41}];
+const BAR=[{id:'sum',x:8,y:715,w:98,h:41},{id:'all',x:112,y:715,w:50,h:41},{id:'upg',x:168,y:715,w:48,h:41},{id:'myth',x:222,y:715,w:48,h:41},{id:'syn',x:276,y:715,w:38,h:41},{id:'spd',x:320,y:715,w:32,h:41},{id:'pau',x:358,y:715,w:36,h:41}];
 function fit(){const sa=document.getElementById('sa'),cs=sa?getComputedStyle(sa):null,st=cs?parseFloat(cs.paddingTop)||0:0,sb=cs?parseFloat(cs.paddingBottom)||0:0;
  const w=innerWidth,h=innerHeight-st-sb;DPR=Math.min(devicePixelRatio||1,4);H=Math.round(Math.max(760,Math.min(900,W*h/w)));EX=H-760;JB=676+EX;BAR.forEach(b=>b.y=715+EX);
  S=Math.min(w/W,h/H);cv.width=Math.round(w*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=w+'px';cv.style.height=innerHeight+'px';OX=(w-W*S)/2;OY=st+(h-H*S)/2;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high'}
@@ -300,6 +300,14 @@ function towerReward(f){return{tk:1+Math.floor(f/3),gtk:f%5===0?1:0,gem:f%3===0?
 function towerClear(m){const f=G.r,rw=towerReward(f);M.tk.n+=rw.tk;M.tk.g+=rw.gtk;M.gem+=rw.gem;G.st.tk+=rw.tk;G.st.gtk+=rw.gtk;G.st.gems+=rw.gem;G.st.floors=f;
  if(f>(M.towerBest||0))M.towerBest=f;saveMeta();G.boss=null;G.wt=12;G.coins+=Math.round(60+f*25);G.shake=1;G.hs=.25;SFX.win();
  const[x,y]=ppos(m.p);fx(x,y,'fx_firework',160,.9);banner(f+'층 돌파! 뽑기권 +'+rw.tk+(rw.gtk?' · 고급 +1':'')+(rw.gem?' · 보석 +'+rw.gem:''),'#ffd23f')}
+
+/* ---------- 모두 합성: 영웅 ★2끼리(전설 50% 도박)는 직접 하도록 남겨 둠 ---------- */
+function mergePairs(){const out=[];for(let i=0;i<20;i++){const a=G.cells[i];if(!a)continue;const g=U[a.k].g;if(g>=LEG)continue;
+ for(let j=i+1;j<20;j++){const b=G.cells[j];if(!b||b.k!==a.k)continue;const sa=a.st||1,sb=b.st||1;if(g>=2&&sa!==sb)continue;if(g===LEG-1&&sa===2)continue;if(g+1>=3&&(g<2||sa===2)&&!deckOf(g+1).length)continue;out.push([i,j]);break}}return out}
+function mergeCount(){return G?mergePairs().length:0}
+function mergeAll(){let n=0,guard=0;while(guard++<40){const p=mergePairs();if(!p.length)break;const used=new Set();for(const[i,j]of p){if(used.has(i)||used.has(j))continue;used.add(i);used.add(j);const a=G.cells[i],b=G.cells[j];if(!a||!b)continue;const g=U[a.k].g;
+  if(g<2||(a.st||1)===2)mergeAt(i,j);else{G.cells[i]=null;b.st=2;b.born=.4;const[x,y]=cellC(j);fx(x,y,'fx_firework',70,.5)}n++}}
+ if(n){SFX.merge();toast('모두 합성! '+n+'번 합쳤어요',1.6);G.st.merges+=n}else{toast('합칠 짝이 없어요',1.2);SFX.warn()}}
 /* ---------- 스킬 엔진 ---------- */
 function castNext(i){const c=G.cells[i],u=U[c.k];const acts=u.sks.filter(s=>s.k==='act'),ults=u.sks.filter(s=>s.k==='ult');
  c.cn=(c.cn||0)+1;let s;if(ults.length&&(c.cn%3===0||!acts.length))s=ults[(c.un=(c.un||0)+1)%ults.length];else s=acts[(c.an=(c.an||0)+1)%acts.length];if(s)castGen(i,s)}
@@ -500,9 +508,10 @@ function drawPuzzle(){rr(6,PT,388,276+EX,24);cx.fillStyle='#ffe9b8';cx.fill();cx
 function drawFruit(f){const s=1+Math.sin(f.sq*25)*.12*(f.sq/.25);cx.save();cx.translate(f.x,f.y);cx.scale(s,1/s);cx.beginPath();cx.ellipse(0,f.r*.82,f.r*.8,f.r*.22,0,0,7);cx.fillStyle='rgba(120,70,30,.12)';cx.fill();fitImg('f'+f.t,0,0,f.r*2.25);cx.restore()}
 function drawBar(){for(const b of BAR){rr(b.x,b.y,b.w,b.h,16);const can=b.id==='sum'?G.coins>=sumCost():b.id==='myth'?RECIPES.some(r=>recipeOK(r)&&!r.hid&&canCraft(r)):true;
   cx.fillStyle=b.id==='sum'?(can?'#ff7aa2':'#e3b5c3'):b.id==='myth'&&can?'#ffbf2f':'#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=b.id==='sum'?'#d4507a':'#f2c3d0';cx.stroke();
-  if(b.id==='sum'){fitImg('u_rw_gift',b.x+22,b.y+22,28);label('소환',b.x+66,b.y+14,17,'#fff','center',0);fitImg('u_rw_coin',b.x+54,b.y+32,13);label(String(sumCost()),b.x+63,b.y+32,13,'#fff','left',0)}
-  if(b.id==='upg'){fitImg('u_ic2_star',b.x+15,b.y+22,20);label('강화',b.x+42,b.y+22,14,'#c0405f','center',0)}
-  if(b.id==='myth'){fitImg('u_rw_crown',b.x+15,b.y+22,20);label('조합',b.x+42,b.y+22,14,can?'#fff':'#c0405f','center',0);if(can){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,6,0,7);cx.fillStyle='#ff3b5c';cx.fill()}}
+  if(b.id==='sum'){fitImg('u_rw_gift',b.x+19,b.y+21,26);label('소환',b.x+62,b.y+13,16,'#fff','center',0);fitImg('u_rw_coin',b.x+50,b.y+30,12);label(String(sumCost()),b.x+58,b.y+30,12,'#fff','left',0)}
+  if(b.id==='all'){const n=mergeCount();label('모두',b.x+b.w/2,b.y+14,12,n?'#ff5c8a':'#c9b','center',0);label('합성',b.x+b.w/2,b.y+29,12,n?'#ff5c8a':'#c9b','center',0);if(n){cx.beginPath();cx.arc(b.x+b.w-5,b.y+5,7,0,7);cx.fillStyle='#ff3b5c';cx.fill();label(String(n),b.x+b.w-5,b.y+5,9,'#fff','center',0)}}
+  if(b.id==='upg'){fitImg('u_ic2_star',b.x+12,b.y+14,16);label('강화',b.x+b.w/2,b.y+31,12,'#c0405f','center',0)}
+  if(b.id==='myth'){fitImg('u_rw_crown',b.x+12,b.y+14,16);label('조합',b.x+b.w/2,b.y+31,12,can?'#fff':'#c0405f','center',0);if(can){cx.beginPath();cx.arc(b.x+b.w-6,b.y+6,6,0,7);cx.fillStyle='#ff3b5c';cx.fill()}}
   if(b.id==='syn'){const n=G.B?Object.values(G.B.syn).filter(s=>s.l>0).length:0;label('시너지',b.x+b.w/2,b.y+16,10,'#c0405f','center',0);label(String(n),b.x+b.w/2,b.y+31,16,n?'#ff7a3d':'#c9b','center',0)}
   if(b.id==='spd')label(speed+'x',b.x+b.w/2,b.y+22,15,speed>1?'#e2557f':'#9a7480','center',0);if(b.id==='pau')label('Ⅱ',b.x+b.w/2,b.y+22,17,'#9a7480','center',0)}}
 function draw(){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#ffd6e4';cx.fillRect(0,0,cv.width,cv.height);if(!G||state!=='play'&&state!=='over')return;
@@ -529,7 +538,7 @@ cv.addEventListener('pointerup',e=>{if(state!=='play')return;const[x,y]=toL(e);
  if(drag){const d=drag;drag=null;if(!d.moved){unitInfo(d.i);return}const ti=cellAt(x,y);if(ti<0||ti===d.i)return;const a=G.cells[d.i],b=G.cells[ti];
   if(b&&b.k===a.k&&U[a.k].g<LEG){const ug=U[a.k].g,sa=a.st||1,sb=b.st||1;if(ug<2)mergeAt(d.i,ti);else if(sa!==sb)toast('같은 별끼리 합쳐요 (★'+sa+' / ★'+sb+')');else if(sa===1){G.cells[d.i]=null;b.st=2;b.born=.4;const[x,y]=cellC(ti);fx(x,y,'fx_firework',80,.6);txt(x,y-42,U[b.k].n+' ★2!',GC[ug],17,1.2);SFX.merge();G.st.merges++}else mergeAt(d.i,ti)}else if(b&&b.k===a.k)toast('전설 이상은 합성 대신 조합 재료예요');else{G.cells[ti]=a;G.cells[d.i]=b}}});
 cv.addEventListener('pointercancel',()=>{drag=null;aiming=false});
-function barTap(id){if(id==='sum')summon();if(id==='upg')upgPanel();if(id==='myth')recipePanel();if(id==='syn')synPanel();if(id==='spd')speed=speed===1?2:speed===2?3:1;if(id==='pau')pausePanel()}
+function barTap(id){if(id==='sum')summon();if(id==='all')mergeAll();if(id==='upg')upgPanel();if(id==='myth')recipePanel();if(id==='syn')synPanel();if(id==='spd')speed=speed===1?2:speed===2?3:1;if(id==='pau')pausePanel()}
 
 /* ---------- 저장 ---------- */
 function saveRun(){if(!G||state!=='play'||G.r<1||G.mode==='tower')return;

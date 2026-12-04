@@ -47,7 +47,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  const R=st.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2.5),W2=R.width,H2=R.height;cvs.width=W2*dpr;cvs.height=H2*dpr;cvs.style.width=W2+'px';cvs.style.height=H2+'px';
  const g=cvs.getContext('2d');g.scale(dpr,dpr);g.imageSmoothingQuality='high';
  const gy=H2*.88,us=Math.min(78,H2*.34),ms=Math.min(70,H2*.3);
- const UN=['u52','u51','u01','u03','u06'].map((k,i)=>({k,x:W2*[.07,.23,.11,.27,.38][i],y:H2*[.92,.85,.74,.68,.8][i],cd:.5+i*.4,at:0,jump:0,cheer:0}));
+ const UN=['u52','u51','u01','u03','u06'].map((k,i)=>({k,x:W2*[.08,.3,.14,.36,.5][i],y:H2*[.93,.88,.74,.7,.82][i],cd:.5+i*.4,at:0,jump:0,cheer:0}));
  const MK=['cat','sdragon','ladybug','axolotl','flame','bean','cryhedge','mossbot'];
  const mons=[],shots=[],fxs=[],txts=[];let spawnT=0,last=performance.now(),T2=0;
  const spawn=()=>{const k=MK[Math.floor(Math.random()*MK.length)];mons.push({k,x:W2+30,y:gy-Math.random()*H2*.22,hp:3+Math.floor(Math.random()*3),hit:0,t:Math.random()*9,kb:0})};

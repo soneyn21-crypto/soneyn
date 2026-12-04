@@ -87,11 +87,11 @@ const adj=i=>{const r=Math.floor(i/5),c=i%5,o=[];for(let dr=-1;dr<=1;dr++)for(le
 /* ---------- 상태 ---------- */
 let G=null,state='home',speed=1,paused=false,T=0;
 const mapOf=r=>Math.min(9,Math.floor((r-1)/100));
-function hpBase(r){return 28*Math.pow(1.15,Math.min(r,40))*Math.pow(1.055,Math.max(0,Math.min(r,200)-40))*Math.pow(1.03,Math.max(0,r-200))}
+function hpBase(r){const early=r<15?.62+.38*r/15:1;return early*28*Math.pow(1.15,Math.min(r,40))*Math.pow(1.068,Math.max(0,Math.min(r,200)-40))*Math.pow(1.036,Math.max(0,r-200))}
 const isBoss=r=>r%10===0;
 function newRun(startR){
  const m=Math.floor((startR-1)/100);
- G={r:startR-1,startR,phase:'pre',wt:3,spawnLeft:0,spawnT:0,coins:60+decoV('start')+(m?Math.round(300*Math.pow(m,1.7)):0),cost:25,nsum:0,upg:m?[6*m,4*m,2*m]:[0,0,0],cells:Array(20).fill(null),mons:[],shots:[],fx:[],txt:[],pools:[],
+ G={r:startR-1,startR,phase:'pre',wt:3,spawnLeft:0,spawnT:0,coins:130+decoV('start')+(m?Math.round(300*Math.pow(m,1.7)):0),cost:25,nsum:0,upg:m?[6*m,4*m,2*m]:[0,0,0],cells:Array(20).fill(null),mons:[],shots:[],fx:[],txt:[],pools:[],
   fruits:[],next:rnd5(),next2:rnd5(),aimX:200,dropCd:0,kills:0,boss:null,mid:0,toast:null,warnJar:0,st:{merges:0,summons:0,bosses:0,gems:0,tk:0,gtk:0},B:null,bt:0,flash:0,banner:null};
  if(m){for(let i=0;i<Math.min(6,2+m);i++){const g=Math.min(3,1+Math.floor(i/2));putUnit(emptyCell(),pickDeck(g))}}
 }
@@ -391,7 +391,7 @@ function mergeFruit(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2;G.st.merges++;
  if(G.B&&G.B.mm)G.cells.forEach(c=>{if(c&&U[c.k].sk)c.mana=Math.min(100,c.mana+8)});
  if(a.t===10){const c=Math.round((150+G.r*10)*(1+decoV('fruit')));G.coins+=c;fx(x,y,'fx_firework',160,1);txt(x,y-30,FD[10].n+' 잭팟! +'+fmt(c),'#ffd23f',20,1.8);SFX.jack();for(const m of G.mons)hurt(m,m.boss?m.mh*.08:m.mh*.5,null);return}
  const t=a.t+1,r=FD[t].r;if(t>=8)setTimeout(()=>fruitReward(t),0);G.fruits.push({t,x,y,vx:(a.vx+b.vx)/2,vy:-80,r,age:0,ov:0,sq:.25});
- const c=Math.round(FCOIN[t]*.6*(1+G.r/30)*(1+decoV('fruit')+themeV('fruit')));G.coins+=c;SFX.pop(t);fx(x,y,'fx_spark',r*2.2,.4);if(t>=6){fx(x,y,'fx_firework',r*2.6,.6);G.shake=Math.max(G.shake||0,.15+t*.05)}txt(x,y-r,'+'+fmt(c),'#ffd23f',13+Math.min(t,8),.9);
+ const c=Math.round(FCOIN[t]*.4*(1+G.r/40)*(1+decoV('fruit')+themeV('fruit')));G.coins+=c;SFX.pop(t);fx(x,y,'fx_spark',r*2.2,.4);if(t>=6){fx(x,y,'fx_firework',r*2.6,.6);G.shake=Math.max(G.shake||0,.15+t*.05)}txt(x,y-r,'+'+fmt(c),'#ffd23f',13+Math.min(t,8),.9);
  if(G.boss){const bb=G.boss,[bx,by]=ppos(bb.p);G.shots.push({x,y,t:bb,tx:bx,ty:by,cannon:bb.mh*BOSSHIT[t],spd:560,sz:Math.min(56,r*1.3),img:'f'+t})}
 }
 

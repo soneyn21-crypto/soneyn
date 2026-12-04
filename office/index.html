@@ -358,7 +358,7 @@ async function save(name,data){
 }
 
 /* ---------- 도구 목록 · 이동 ---------- */
-const I={home:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',merge:'<path d="M5 4h6v6H5zM13 4h6v6h-6z"/><path d="M8 10v4h8v-4M12 14v6"/>',compare:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/><path d="M15 9h3M6 13h3"/>',split:'<path d="M9 4h6v6H9z"/><path d="M12 10v3M6 13h12M6 13v3M18 13v3M3 16h6v4H3zM15 16h6v4h-6z"/>',pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',rename:'<path d="M4 7h10M4 12h7M4 17h6"/><path d="M14 18l1-4 5-5 3 3-5 5z"/>',docgen:'<path d="M7 3h10v4H7z"/><path d="M5 7h14v14H5z"/><path d="M9 12h6M9 16h4"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',dedupe:'<path d="M4 6h10v10H4z"/><path d="M10 10h10v10H10z"/>',clean:'<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/>',lookup:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',pivot:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',convert:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',pdfstamp:'<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M5 20h14"/>',pdf2img:'<path d="M3 5h18v14H3z"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',photoboard:'<path d="M4 3h16v18H4z"/><path d="M7 6h4v4H7zM13 6h4v4h-4zM7 13h4v4H7zM13 13h4v4h-4z"/>',imgtool:'<path d="M4 4h16v16H4z"/><path d="M8 14l3-3 5 5M14 8h.01"/>',stampmaker:'<path d="M3 17c3-6 5-6 7-2s4 4 7-4"/><path d="M3 21h18"/>',formdoc:'<path d="M6 3h12v18H6z"/><path d="M13 6h3v3h-3zM9 12h7M9 15h7M9 18h4"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',shift:'<path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/><path d="M8 13h2M12 13h2M16 13h0M8 16h2M12 16h2"/>',todo:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/>',forms:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h4M8 13h8M8 17h8"/>',payslip:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lottery:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5 3"/>',memo:'<path d="M5 3h14v14l-4 4H5z"/><path d="M15 21v-4h4M8 8h8M8 12h5"/>',calc:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h1M12 11h1M15 11h0M9 15h1M12 15h1M9 18h1M12 18h1M15 14v4"/>'};
+const I={home:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',merge:'<path d="M5 4h6v6H5zM13 4h6v6h-6z"/><path d="M8 10v4h8v-4M12 14v6"/>',compare:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/><path d="M15 9h3M6 13h3"/>',split:'<path d="M9 4h6v6H9z"/><path d="M12 10v3M6 13h12M6 13v3M18 13v3M3 16h6v4H3zM15 16h6v4h-6z"/>',pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',rename:'<path d="M4 7h10M4 12h7M4 17h6"/><path d="M14 18l1-4 5-5 3 3-5 5z"/>',docgen:'<path d="M7 3h10v4H7z"/><path d="M5 7h14v14H5z"/><path d="M9 12h6M9 16h4"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',dedupe:'<path d="M4 6h10v10H4z"/><path d="M10 10h10v10H10z"/>',clean:'<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/>',lookup:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',pivot:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',convert:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',pdfstamp:'<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M5 20h14"/>',pdf2img:'<path d="M3 5h18v14H3z"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',photoboard:'<path d="M4 3h16v18H4z"/><path d="M7 6h4v4H7zM13 6h4v4h-4zM7 13h4v4H7zM13 13h4v4h-4z"/>',imgtool:'<path d="M4 4h16v16H4z"/><path d="M8 14l3-3 5 5M14 8h.01"/>',stampmaker:'<path d="M3 17c3-6 5-6 7-2s4 4 7-4"/><path d="M3 21h18"/>',formdoc:'<path d="M6 3h12v18H6z"/><path d="M13 6h3v3h-3zM9 12h7M9 15h7M9 18h4"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',shift:'<path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/><path d="M8 13h2M12 13h2M16 13h0M8 16h2M12 16h2"/>',todo:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/>',forms:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h4M8 13h8M8 17h8"/>',payslip:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lottery:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5 3"/>',memo:'<path d="M5 3h14v14l-4 4H5z"/><path d="M15 21v-4h4M8 8h8M8 12h5"/>',ocr:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 10h8M8 14h5"/>',imgedit:'<path d="M4 4h16v16H4z"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/>',diff:'<path d="M6 3v18M18 3v18"/><path d="M9 8h6M12 5v6M9 16h6"/>',label:'<path d="M3 7l4-4h14v14l-4 4H3z"/><path d="M7 9v6M10 9v6M12 9v6M15 9v6"/>',calc:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h1M12 11h1M15 11h0M9 15h1M12 15h1M9 18h1M12 18h1M15 14v4"/>'};
 const TOOLS=[
  {id:'home',n:'스마트 드롭',g:'시작',k:'홈 처음 드롭 파일 전체',d:'무엇이든 던지면 할 일 추천'},
  {id:'merge',n:'엑셀 합치기',g:'엑셀',k:'합치기 병합 취합 모으기 통합 excel xlsx csv',d:'여러 파일을 한 장으로'},
@@ -369,17 +369,21 @@ const TOOLS=[
  {id:'lookup',n:'짝 맞춰 붙이기',g:'엑셀',k:'vlookup 브이룩업 매칭 조회 붙이기 대조',d:'VLOOKUP 없이 열 가져오기'},
  {id:'pivot',n:'집계·요약표',g:'엑셀',k:'피벗 집계 합계 건수 평균 요약 그룹',d:'항목별 합계·건수'},
  {id:'convert',n:'형식 변환',g:'엑셀',k:'변환 csv 시트별 붙여넣기 표 텍스트 euc-kr',d:'CSV·시트 분리·붙여넣은 표'},
+ {id:'ocr',n:'사진 글자 읽기',g:'PDF·이미지',k:'ocr 글자 인식 사진 텍스트 추출 영수증 스캔 표 jpg 엑셀',d:'사진 속 글자 → 텍스트·엑셀 (무료)'},
  {id:'pdf',n:'PDF 합치기·나누기',g:'PDF·이미지',k:'pdf 합치기 병합 분할 회전 사진 이미지 스캔 묶기',d:'순서·쪽 골라 한 파일로'},
  {id:'pdfstamp',n:'PDF 직인·쪽번호',g:'PDF·이미지',k:'직인 도장 날인 서명 쪽번호 페이지번호 워터마크 대외비 사본',d:'도장 찍고 번호·워터마크'},
  {id:'pdf2img',n:'PDF → 이미지·글자',g:'PDF·이미지',k:'pdf 이미지 jpg 변환 텍스트 추출 글자 복사',d:'쪽마다 JPG, 글자 뽑기'},
  {id:'photoboard',n:'사진대지',g:'PDF·이미지',k:'사진대지 사진첩 작업전 작업후 현장사진 보고서 대지',d:'현장 사진을 A4 보고서로'},
  {id:'imgtool',n:'이미지 줄이기·변환',g:'PDF·이미지',k:'이미지 용량 줄이기 압축 리사이즈 크기 변환 jpg png',d:'용량·크기 한꺼번에'},
+ {id:'imgedit',n:'사진 가리기·자르기',g:'PDF·이미지',k:'모자이크 블러 가리기 개인정보 차량번호 얼굴 자르기 회전 크롭',d:'모자이크·자르기·회전'},
  {id:'stampmaker',n:'도장·서명 만들기',g:'PDF·이미지',k:'도장 배경 투명 서명 사인 그리기 png 인감',d:'도장 배경 지우기, 서명 그리기'},
  {id:'rename',n:'파일명 일괄 변경',g:'문서',k:'이름 바꾸기 파일명 변경 리네임 주차',d:'규칙 하나로 수십 개'},
  {id:'docgen',n:'서류 일괄 생성',g:'문서',k:'메일머지 증명서 계약서 안내문 워드 docx 명단 일괄',d:'명단 × 양식 = 수십 장'},
  {id:'forms',n:'서식 자판기',g:'문서',k:'서식 양식 휴가신청서 연차신청서 출장 경위서 시말서 사직서 인수인계서 회의록 견적서 거래명세서 위임장 경력증명서 구매요청서 안전교육일지',d:'신청서·견적서 등 14종'},
  {id:'formdoc',n:'공문·품의서 작성',g:'문서',k:'공문 기안문 품의서 지출결의서 결재 워드',d:'결재란 달린 워드 문서'},
  {id:'text',n:'글자수·텍스트 도구',g:'문서',k:'글자수 바이트 공백 중복줄 정렬 번호 마스킹 개인정보 치환',d:'세기·정리·개인정보 가리기'},
+ {id:'diff',n:'문서 비교',g:'문서',k:'비교 대조 차이 계약서 수정 전후 변경 문장 diff',d:'두 글에서 바뀐 곳 표시'},
+ {id:'label',n:'라벨·바코드 인쇄',g:'문서',k:'라벨 스티커 라벨지 주소 바코드 qr 자산 파일철 인쇄 폼텍',d:'라벨지 PDF, 바코드·QR'},
  {id:'qr',n:'QR코드 만들기',g:'문서',k:'qr 큐알 와이파이 홈페이지 연락처',d:'홈페이지·와이파이 QR'},
  {id:'calc',n:'날짜·연차·부가세',g:'인사·급여',k:'계산 연차 근무일 공휴일 주차 dday 부가세 한글금액 견적',d:'근무일·주차·연차·한글금액'},
  {id:'pay',n:'급여·4대보험·퇴직금',g:'인사·급여',k:'급여 월급 시급 최저임금 4대보험 국민연금 건강보험 퇴직금 주휴수당 연장 야간',d:'공제액·수당·퇴직금'},
@@ -645,5 +649,6 @@ window.TT={TOOLS,ICONS:I,getHomeFiles:()=>homeFiles,setHomeFiles:f=>smart(f),$,$
 </script>
 <script src="tools2.js"></script>
 <script src="tools3.js"></script>
+<script src="tools4.js"></script>
 </body>
 </html>

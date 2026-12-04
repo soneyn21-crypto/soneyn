@@ -1,5 +1,5 @@
 // 시설 인건비 시세 조사기 서비스 워커 (wage/ 폴더 전용, 캐시 앞글자 wagecheck-)
-const C='wagecheck-v4';
+const C='wagecheck-v5';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('wagecheck-')&&k!==C).map(k=>caches.delete(k))))])));

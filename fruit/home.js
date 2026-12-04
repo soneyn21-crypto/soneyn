@@ -59,7 +59,7 @@ function howPanel(){paused=true;
 
 /* ---------- 카드 ---------- */
 const FR=g=>'fr_'+String(g).padStart(2,'0');
-function cardHTML(k,extra,pre){pre=pre||'c';const u=U[k],own=M.un.includes(k);return`<div class="ucard g${u.g} ${own?'':'lock'} ${extra||''}" id="${pre}_${k}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><img class="fr" src="${src(FR(u.g))}" alt=""><span class="uv" id="${pre}v_${k}"></span>${own?`<span class="lv">Lv${ulv(k)}</span>`:''}<span class="dotc"></span><b>${u.n}</b></div>`}
+function cardHTML(k,extra,pre){pre=pre||'c';const u=U[k],own=M.un.includes(k);return`<div class="ucard g${u.g} ${own?'':'lock'} ${extra||''}" id="${pre}_${k}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><span class="uv" id="${pre}v_${k}"></span>${own?`<span class="lv">Lv${ulv(k)}</span>`:''}<span class="dotc"></span><b>${u.n}</b></div>`}
 function fillCards(list,onTap,pre){pre=pre||'c';list.forEach(k=>{slot(pre+'v_'+k,ucv(k,34));const e=document.getElementById(pre+'_'+k);if(e)e.onclick=()=>{au();onTap(k)}})}
 const SKTAG=s=>s.t||{proc:'공격 시',aura:'패시브',act:'스킬',ult:'광역기'}[s.k];
 function skLine(s){const d=s.e==='sig'?'고유 스킬':(SKD[s.e]?SKD[s.e](s.p):'');return`<div class="sk ${s.k}"><span>${SKTAG(s)}</span><b>${s.n}</b><small>${d}</small></div>`}
@@ -67,7 +67,7 @@ function shardNeed(k){return 2+ulv(k)*2}
 function lvCost(k){const g=U[k].g,l=ulv(k);return Math.round([40,70,110,180,350,700,1400,1200][g]*Math.pow(l,1.3))}
 function cardPanel(k,back){const u=U[k],own=M.un.includes(k),sh=M.sh[k]||0,rec=RECIPES.find(r=>r.k===k);const secret=u.g===HID&&!M.found.includes(k);
  const dps=Math.round(u.dmg*u.rate*lvMul(k));
- show(`<div class="cardbig g${u.g}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><img class="fr" src="${src(FR(u.g))}" alt=""><span id="big"></span></div>
+ show(`<div class="cardbig g${u.g}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><span id="big"></span></div>
  <h2 style="color:${GC[u.g]};margin:4px 0">${secret?'???':u.n}</h2>
  <div class="chips"><span style="background:${GC[u.g]}">${GN[u.g]}</span><span>${ROLE_N[u.role]}</span><span>${TAGS[u.t].n}</span>${u.aa?'<span>비행 OK</span>':''}${own?`<span>Lv${ulv(k)}</span>`:'<span>미보유</span>'}</div>
  <div class="stats"><div><img src="${src('st_00')}" alt="">공격력<b>${fmt(u.dmg*lvMul(k))}</b></div><div><img src="${src('st_01')}" alt="">공격속도<b>초당 ${u.rate}회</b></div><div><img src="${src('st_02')}" alt="">사거리<b>${u.rng}</b></div><div><img src="${src('st_03')}" alt="">초당 피해<b>${fmt(dps)}</b></div></div>

@@ -9,8 +9,8 @@ function fit(){const sa=document.getElementById('sa'),cs=sa?getComputedStyle(sa)
  S=Math.min(w/W,h/H);cv.width=Math.round(w*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=w+'px';cv.style.height=innerHeight+'px';OX=(w-W*S)/2;OY=st+(h-H*S)/2}
 
 /* ---------- 그림 ---------- */
-const UART=new Set(UD.map(u=>u.id).filter(k=>!['L12','L16','L18'].includes(k)));
-const NOART=new Set(['L12','L16','L18']);
+const UART=new Set(UD.map(u=>u.id).filter(k=>!['L12','L16','L18','A70'].includes(k)));
+const NOART=new Set(['L12','L16','L18','A70']);
 const UNOP=new Set(UD.map(u=>u.id).filter(k=>!NOART.has(k)&&!NOPROJ_IDS.includes(k)));
 const rngN=(p,n)=>Array.from({length:n},(_,i)=>p+String(i).padStart(2,'0'));
 const EXTRA_IMG=[...rngN('sfx_',23),...rngN('e2_',9),...rngN('e3_',11),...rngN('e1_',10),...rngN('fr_',8),...rngN('pd_',12),...rngN('ic_',30),...rngN('st_',12),
@@ -384,7 +384,10 @@ function drawUnits(){drawLegend();G.cells.forEach((c,i)=>{if(!c||(drag&&drag.i==
 const PED=['pd_00','pd_01','pd_02','pd_03','pd_06','pd_09','pd_08','pd_11'];
 function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;
  if(i!=null&&drag&&drag.moved){const dc=G.cells[drag.i];if(dc&&dc.k===c.k&&drag.i!==i&&g<LEG&&(g<2||(dc.st||1)===(c.st||1))){cx.beginPath();cx.arc(x,y,32+Math.sin(T*10)*3,0,7);cx.strokeStyle='#ffb000';cx.lineWidth=4;cx.stroke()}}
- {const pi=IM[PED[g]];if(pi&&pi.width){const pw=58,ph=pw*pi.height/pi.width;cx.drawImage(pi,x-pw/2,y+24-ph/2,pw,ph)}}
+ {const pc=GC[g];cx.beginPath();cx.ellipse(x,y+27,27,10,0,0,7);cx.fillStyle='rgba(90,40,60,.18)';cx.fill();
+  const pg=cx.createLinearGradient(0,y+15,0,y+33);pg.addColorStop(0,'#fff');pg.addColorStop(.45,pc);pg.addColorStop(1,pc);
+  cx.beginPath();cx.ellipse(x,y+24,26,9,0,0,7);if(g>LEG){const rb=cx.createLinearGradient(x-26,0,x+26,0);['#ff7ab0','#ffd23f','#6fe3c0','#7ab8ff','#c48cff'].forEach((c2,j)=>rb.addColorStop(j/4,c2));cx.fillStyle=rb}else cx.fillStyle=pg;cx.fill();
+  cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.beginPath();cx.ellipse(x-6,y+21,12,3,0,0,7);cx.fillStyle='rgba(255,255,255,.55)';cx.fill()}
  cx.beginPath();cx.ellipse(x,y+24,25,8,0,0,7);cx.strokeStyle='hsl('+u.hue+',85%,55%)';cx.lineWidth=3;cx.stroke();
  cx.beginPath();cx.ellipse(x,y+24,23,7,0,0,7);if(g>LEG){const gr=cx.createLinearGradient(x-24,0,x+24,0);['#ff7ab0','#ffd23f','#6fe3c0','#7ab8ff','#c48cff'].forEach((c2,j)=>gr.addColorStop(j/4,c2));cx.fillStyle=gr}else cx.fillStyle=GC[g];cx.globalAlpha=.25;cx.fill();cx.globalAlpha=1;
  if(g>=LEG){cx.beginPath();cx.ellipse(x,y+24,27+Math.sin(T*4)*2,9,0,0,7);cx.strokeStyle=GC[g];cx.lineWidth=2;cx.globalAlpha=.55;cx.stroke();cx.globalAlpha=1}

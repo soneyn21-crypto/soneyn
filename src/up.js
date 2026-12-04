@@ -829,3 +829,81 @@ function gpal(c){if(!SP.so_sh_front)return;const pal=E('div','gpal',`<img src="$
 .gyum{position:absolute;translate:-50% -50%;z-index:12;background:#fff;color:#ff6f91;font-size:min(5vmin,28px);padding:2px 12px;border-radius:16px;box-shadow:0 3px 0 #ffc2d4;pointer-events:none;animation:gyum .9s both}@keyframes gyum{from{scale:.3}30%{scale:1.15}to{translate:-50% -140%;opacity:0}}
 .gtr{font-size:min(19vmin,104px)!important}
 `;document.head.appendChild(s)}
+/* ===== 바다 마을(seatown) + 내 수족관 ===== */
+(()=>{const st=document.createElement('style');st.textContent=`
+.stw{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#bdf0ff 0,#7fd3f5 30%,#3c9ad8 70%,#246fb8 100%)}
+.stw .sky{position:absolute;left:0;right:0;top:0;height:20%;background:linear-gradient(#ffe9b8,#bdf0ff)}
+.stw .wv{position:absolute;left:-10%;right:-10%;top:17%;height:6%;background:radial-gradient(ellipse at 50% 0,#fff8 0 40%,transparent 41%) 0 0/9% 100% repeat-x;animation:stwv 6s linear infinite}
+@keyframes stwv{to{background-position:90% 0}}
+.stw .sand{position:absolute;left:-5%;right:-5%;bottom:-6%;height:20%;border-radius:50% 50% 0 0;background:linear-gradient(#ffe2a8,#f2c578)}
+.stz{position:absolute;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;z-index:5;animation:stbob 3.2s ease-in-out infinite;touch-action:none}
+.stz .ci{width:min(22vmin,150px);height:min(22vmin,150px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6f8ff 60%,#b9e6fb);border:5px solid #fff;box-shadow:0 8px 0 #1d6aa8,0 12px 24px #0004;display:grid;place-items:center;transition:scale .15s}
+.stz .ci img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 4px 3px #0003)}
+.stz b{background:#fff;color:#1a5a92;border-radius:999px;padding:5px 14px;font-size:min(4.4vmin,22px);box-shadow:0 3px 0 #1d6aa833;white-space:nowrap}
+.stz .lvs{font-size:min(3.6vmin,17px);color:#ffd23f;text-shadow:0 2px 0 #0005;letter-spacing:1px;min-height:1em}
+.stz:active .ci{scale:.92}
+.stz.go .ci{box-shadow:0 8px 0 #1d6aa8,0 0 0 8px #fff8,0 0 34px 14px #fff9;animation:stglow 1.2s ease-in-out infinite}
+@keyframes stglow{50%{box-shadow:0 8px 0 #1d6aa8,0 0 0 14px #fff6,0 0 44px 20px #fffc}}
+@keyframes stbob{50%{transform:translateY(-8px)}}
+@media(orientation:landscape){.stz .ci{width:min(19vmin,140px);height:min(19vmin,140px)}.stz b{font-size:min(4vmin,20px)}}
+.stbub{position:absolute;bottom:-20px;width:14px;height:14px;border-radius:50%;border:2px solid #fff9;background:#fff3;animation:stup linear forwards;pointer-events:none}
+@keyframes stup{to{transform:translateY(-110vh)}}
+.aq{position:absolute;inset:0;background:linear-gradient(#9fe4ff,#3fa6e0 60%,#2a7cc4);overflow:hidden}
+.aq .glass{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#fff3 33%,transparent 38%,transparent 60%,#fff2 62%,transparent 66%);pointer-events:none;z-index:9}
+.aqf{position:absolute;translate:-50% -50%;z-index:4;cursor:pointer;touch-action:none;transition:left 2.6s ease-in-out,top 2.6s ease-in-out}
+.aqf img,.aqf span{display:block;width:min(19vmin,130px);font-size:min(14vmin,96px);line-height:1;filter:drop-shadow(0 5px 4px #0003)}
+.aqf.fl img{transform:scaleX(-1)}
+.aqf.hop img,.aqf.hop span{animation:aqhop .5s}
+@keyframes aqhop{40%{transform:translateY(-22px) scale(1.15)}}
+.aqn{position:absolute;translate:-50% -100%;background:#fff;color:#1a5a92;border-radius:999px;padding:4px 12px;font-size:min(4.4vmin,22px);z-index:11;pointer-events:none;animation:aqn 1.6s forwards}
+@keyframes aqn{80%{opacity:1}to{opacity:0;translate:-50% -160%}}
+.dex{position:absolute;left:50%;bottom:58px;translate:-50% 0;display:flex;gap:6px;background:#fffd;border-radius:22px;padding:6px 10px;z-index:12;max-width:96vw;overflow-x:auto;box-shadow:0 4px 0 #1d6aa833}
+.dex i{flex:0 0 auto;width:min(11vmin,62px);height:min(11vmin,62px);border-radius:14px;background:#e6f6ff;display:grid;place-items:center;font-style:normal;font-size:min(7vmin,40px);position:relative;cursor:pointer}
+.dex i img{width:86%;height:86%;object-fit:contain}
+.dex i.no img,.dex i.no span{filter:brightness(0) opacity(.22)}
+.dex i.no::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;color:#1a5a92;font-size:min(6vmin,30px)}
+.dext{position:absolute;left:50%;translate:-50% 0;bottom:calc(min(11vmin,62px) + 76px);background:#fff;border-radius:999px;padding:4px 14px;color:#1a5a92;font-size:min(4vmin,19px);z-index:12;white-space:nowrap}
+.aqfood{position:absolute;right:3%;top:22%;z-index:12;width:min(20vmin,120px);cursor:grab;touch-action:none;filter:drop-shadow(0 6px 4px #0004)}
+.aqp{position:absolute;width:10px;height:10px;border-radius:50%;background:#c9772f;z-index:6;pointer-events:none;transition:top 3s linear}
+.aqgo{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:20;background:#fff;border-radius:28px;padding:18px 20px;text-align:center;box-shadow:0 10px 30px #0005;color:#1a5a92;font-size:min(5vmin,24px)}
+.aqgo img{width:min(26vmin,150px);display:block;margin:0 auto 8px}
+.aqgo button{margin:12px 6px 0;min-width:120px;min-height:80px;border:0;border-radius:22px;font-size:min(5vmin,24px);color:#fff;background:#3aa0e8;box-shadow:0 5px 0 #1d6aa8}
+.aqgo button.no{background:#aab}
+`;document.head.appendChild(st)})();
+const SEADEX=()=>{const F=[['fs2_puff','복어','fs_puff'],['fs2_stripe','줄무늬 열대어','fs_angel'],['fs_lion','쏠배감펭','fs_lion'],['fs_fly','날치','fs_fly'],['fs_ray','가오리','fs_ray'],['fs_ang','아귀','fs_ang'],['fs_ham','귀상어','fs_ham']].map(([k,n,inv])=>({k,n,how:'fish',got:(SAVE.inv||{})['fish_'+inv]>0}));
+  const G=GNEW.map(([h,n])=>{const m=/src="([^"]+)"/.exec(h);return {img:m&&m[1],em:m?null:h,n,how:'guard',got:(SAVE.fdex||[]).includes(n)}});
+  return [...G,...F]};
+const seaImg=d=>d.img?`<img src="${d.img}" alt="">`:d.k&&SP[d.k]?`<img src="${SP[d.k]}" alt="">`:`<span>${d.em||'🐟'}</span>`;
+function seatown(c){const w=E('div','stw');E('div','sky','',w);E('div','wv','',w);E('div','sand','',w);
+  c.every(()=>{const b=E('div','stbub','',w,{left:R(3,97)+'%',animationDuration:R(5,9)+'s'});c.after(()=>b.remove(),9000)},900);
+  const port=H()>W(),dex=SEADEX(),got=dex.filter(d=>d.got).length,gc=(SAVE.clear||{});
+  const Z=[['guard','바다 지킴이','so_sh_happy',port?[50,36]:[50,50],'상어를 쫓고 친구를 구해요'],['fish','낚시터','fs2_stripe',port?[25,58]:[17,52],'물고기를 낚아요'],['fishfeed','물고기 밥','fs2_puff',port?[75,58]:[83,52],'물고기에게 밥을 줘요'],['sea','바다 생물 찾기','sea_octopus',port?[27,80]:[34,76],'숨은 친구를 찾아요'],['aq','내 수족관','sea_dolphin',port?[73,80]:[66,76],'모은 친구들을 봐요']];
+  const next=['guard','fish','aq','fishfeed','sea'].find(id=>id==='aq'?got>0&&!SAVE.aqseen:!(gc[id]>0))||'guard';
+  Z.forEach(([id,nm,img,[x,y],tip])=>{const z=E('div','stz'+(id===next?' go':''),`<div class="ci">${SP[img]?`<img src="${SP[img]}" alt="">`:'🐠'}</div><b>${nm}</b><div class="lvs">${id==='aq'?(got+' / '+dex.length):'★'.repeat(Math.min(5,gc[id]||0))}</div>`,w,{left:x+'%',top:y+'%',animationDelay:(-R(0,3))+'s'});
+    z.onclick=()=>{if(c.busy)return;c.busy=1;S.tap();say(nm+'!');z.querySelector('.ci').style.scale='1.12';c.after(()=>{id==='aq'?aquarium(c):open(id)},450)}});
+  const t=got?'어디로 놀러 갈까요? 반짝이는 곳을 눌러 봐요':'바다 마을에 왔어요! 반짝이는 곳을 눌러 봐요';setTip(t);c.after(()=>say(t),400)}
+function aquarium(c){stage.innerHTML='';c.busy=0;SAVE.aqseen=1;save();const w=E('div','aq');E('div','glass','',w);
+  for(let i=0;i<5;i++)E('img','',null,w,{position:'absolute',bottom:'-1%',left:(i*22+R(-4,4))+'%',width:R(16,26)+'vmin',zIndex:2,pointerEvents:'none'}).src=SP[['sd_kelp','sd_coral1','sd_rock1','sd_reef','sd_rock2'][i]]||SP.sd_rock1||'';
+  [...w.querySelectorAll('img')].forEach(i=>{if(!i.getAttribute('src'))i.remove()});
+  const dex=SEADEX(),mine=dex.filter(d=>d.got),base=[{k:'fsh_clown',n:'흰동가리'},{k:'fsh_tang',n:'파랑쥐치'},{k:'fsh_butterfly',n:'나비고기'}];
+  const all=[...base,...mine],fs=[];
+  const move=f=>{const nx=R(10,90),ny=R(18,60);f.e.classList.toggle('fl',nx<f.x);f.x=nx;f.y=ny;f.e.style.left=nx+'%';f.e.style.top=ny+'%'};
+  all.forEach((d,i)=>{const e=E('div','aqf',seaImg(d),w,{left:R(10,90)+'%',top:R(18,68)+'%'});const f={e,d,x:parseFloat(e.style.left),y:parseFloat(e.style.top)};fs.push(f);
+    e.onpointerdown=ev=>{ev.stopPropagation();S.boing?S.boing():S.tap();e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop');const r=e.getBoundingClientRect();E('div','aqn',d.n,w,{left:(r.left+r.width/2)+'px',top:r.top+'px'});say(d.n);fx(r.left+r.width/2,r.top,'💗',34);c.after(()=>move(f),500)}});
+  c.every(()=>fs.forEach(f=>{if(Math.random()<.35)move(f)}),1500);
+  // 먹이 통: 잡고 흔들면 먹이가 떨어지고 물고기가 모여 먹음
+  const jar=E('img','aqfood',null,w);jar.src=SP.gt_jar||'';let lx=0,acc=0;
+  jar.onpointerdown=ev=>{ev.preventDefault();jar.setPointerCapture(ev.pointerId);lx=ev.clientX;const r0=jar.getBoundingClientRect(),ox=ev.clientX-r0.left,oy=ev.clientY-r0.top;
+    jar.onpointermove=m=>{jar.style.left=(m.clientX-ox)+'px';jar.style.top=(m.clientY-oy)+'px';jar.style.right='auto';acc+=Math.abs(m.clientX-lx);lx=m.clientX;jar.style.rotate=(m.clientX%2?-150:-130)+'deg';
+      if(acc>40){acc=0;const r=jar.getBoundingClientRect(),x=r.left+r.width*.2,y=r.top+r.height*.8;const p=E('div','aqp','',w,{left:x+'px',top:y+'px'});S.pop&&S.pop();requestAnimationFrame(()=>p.style.top=(H()*.8)+'px');
+        const f=fs.reduce((a,b)=>Math.hypot(b.x-x/W()*100,b.y-y/H()*100)<Math.hypot(a.x-x/W()*100,a.y-y/H()*100)?b:a);f.e.classList.toggle('fl',x/W()*100<f.x);f.x=x/W()*100;f.y=Math.min(70,y/H()*100+12);f.e.style.left=f.x+'%';f.e.style.top=f.y+'%';
+        c.after(()=>{p.remove();f.e.classList.remove('hop');void f.e.offsetWidth;f.e.classList.add('hop');fx(f.e.getBoundingClientRect().left+40,f.e.getBoundingClientRect().top,'💗',28)},2400)}};
+    jar.onpointerup=jar.onpointercancel=()=>{jar.onpointermove=null;jar.style.rotate='0deg'}};
+  // 도감
+  const dx=E('div','dex','',w);E('div','dext',`모은 친구 ${mine.length} / ${dex.length}`,w);
+  dex.forEach(d=>{const i=E('i',d.got?'':'no',seaImg(d),dx);i.onclick=()=>{S.tap();if(d.got){say(d.n+'!');return}
+      const how=d.how==='fish'?['낚시터','낚시로 잡아 볼까요?']:['바다 지킴이','그물에 걸린 친구를 구해 줄까요?'];say('아직 못 만난 친구예요. '+how[1]);
+      const g=E('div','aqgo',`${seaImg(d)}아직 못 만난 친구예요<br><small>${how[0]}에서 만날 수 있어요</small><br><button>▶ 가 보기</button><button class="no">닫기</button>`,w);g.querySelector('img,span').style.filter='brightness(0) opacity(.3)';
+      g.querySelector('button').onclick=()=>{S.tap();open(d.how==='fish'?'fish':'guard')};g.querySelector('.no').onclick=()=>{S.tap();g.remove()}}});
+  const t=mine.length?'친구를 톡 눌러 봐요. 먹이 통을 흔들어 밥도 줘요':'아직은 기본 친구들만 있어요. 바다 지킴이에서 친구를 구해 와요';setTip(t);c.after(()=>say(t),300)}
+window.__dbg={get S(){return SAVE},open:id=>open(id)};

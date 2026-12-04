@@ -6,6 +6,13 @@ shutil.rmtree('play2',ignore_errors=True);os.makedirs('play2/m')
 # 1) 안 쓰는 그림 제거
 DEAD='read prank tbrush tpaste broom vacuum web smoothie uplay kegg0 kegg1 kegg2 kegg3 kcake0 kcake1 kcake2 kcake3 kbat0 kbat1 kbat2 kbat3 hs_fire kit sk_baby u_byeol_fire u_byeol_med u_byeol_pol ustar0 ustar1 ustar2 utrophy3 va0 va1 va2 va3 vp0 vp1 vp2 vp3 jsk0'.split()
 DUP='pizza kpot0 kpot1 kpot2 kpot3 krice0 krice1 krice2 krice3'.split()
+def drop2(s,k):
+    ent=r"['\"]?"+re.escape(k)+r"['\"]?\s*:\s*['\"]data:image/[a-z]+;base64,[A-Za-z0-9+/=]+['\"]"
+    m=list(re.finditer(r"(?<![A-Za-z0-9_'\"])"+ent,s))[-1];a,b=m.start(),m.end()
+    if re.match(r'\s*,',s[b:b+3]): b+=re.match(r'\s*,\s*',s[b:b+6]).end()
+    else:
+        pre=re.search(r',\s*$',s[max(0,a-6):a]);a-=len(pre.group(0))
+    return s[:a]+s[b:]
 def drop(s,k,first=False):
     ent=r"['\"]?"+re.escape(k)+r"['\"]?\s*:\s*['\"]data:image/[a-z]+;base64,[A-Za-z0-9+/=]+['\"]"
     ms=list(re.finditer(r"(?<![A-Za-z0-9_'\"])"+ent,s))
@@ -17,7 +24,13 @@ def drop(s,k,first=False):
     else:
         pre=re.search(r',\s*$',s[max(0,a-6):a]);assert pre,k;a-=len(pre.group(0))
     return s[:a]+s[b:]
-for k in DEAD: s=drop(s,k)
+def dropall(s,k):
+    while True:
+        try:s=drop(s,k)
+        except AssertionError as e:
+            if e.args and e.args[0][1]==0:return s
+            n=e.args[0][1];s=drop2(s,k)
+for k in DEAD: s=dropall(s,k)
 for k in DUP: s=drop(s,k,True)
 # 2) 이모지 -> 그림판 2장
 i0=s.index('const EMJ=');i1=s.index('};\n',i0)+1

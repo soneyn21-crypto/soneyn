@@ -2,7 +2,7 @@
 const HROOMS=[
   {id:'living',n:'거실',bg:'h_living',hs:[
     {em:'🧩',go:['game','puzzle'],t:'그림 퍼즐'},{em:'📖',go:['cat','tale'],t:'이야기'},{img:'hx_door',go:['map'],t:'동네 나들이'},
-    {em:'🐠',go:['cat','sea'],t:'바다 놀이'},{em:'📏',go:['grow'],t:'키 재기'}]},
+    {em:'🐠',go:['game','seatown'],t:'바다 마을'},{em:'📏',go:['grow'],t:'키 재기'}]},
   {id:'kitchen',n:'주방',bg:'bgkit',hs:[
     {img:'fr_closed',go:['cat','cook'],t:'요리하기'},{em:'🥣',go:['game','meal'],t:'밥 먹이기'},
     {em:'🍼',go:['game','milk'],t:'우유 먹이기'},{em:'🍦',go:['game','icecream'],t:'아이스크림 가게'}]},
@@ -18,7 +18,7 @@ const HROOMS=[
   {id:'yard',n:'마당',bg:'h_yard',hs:[
     {em:'🐶',go:['cat','ani'],t:'동물 친구'},{em:'🌱',go:['game','farm'],t:'텃밭 농장'},
     {em:'🚌',go:['map'],t:'동네 나들이'},{em:'🚗',go:['cat','ride'],t:'탈것 놀이'},{em:'🛒',go:['cat','life'],t:'생활 놀이'}]}];
-const HMAP=[['🏪','마트','game','mart'],['🏥','병원','game','hospital'],['🌾','농장','game','farm'],['🐟','바닷가','cat','sea'],['🎡','놀이공원','game','seek'],['🚒','소방서','cat','ride'],['🍦','아이스크림','game','icecream'],['🌳','공원','game','hide']];
+const HMAP=[['🏪','마트','game','mart'],['🏥','병원','game','hospital'],['🌾','농장','game','farm'],['🐟','바다 마을','game','seatown'],['🎡','놀이공원','game','seek'],['🚒','소방서','cat','ride'],['🍦','아이스크림','game','icecream'],['🌳','공원','game','hide']];
 const HSI={h:'st_bread',c:'st_drop',s:'st_moon',m:'st_heart'},hsi=k=>SP[HSI[k]]?`<img src="${SP[HSI[k]]}" alt="">`:HSTAT.find(x=>x[0]===k)[1];
 const HSTAT=[['h','🍞','배고파요','kitchen',['meal','milk','c_rice','c_soup','c_salad','c_pizza','c_burger','c_juice','c_pancake','c_kimbap','cake','cookie','lunch','c_berry','c_potsoup','c_tomsal','c_carjuice']],
   ['c','💧','씻고 싶어요','bath',['bath','teeth','diaper']],['s','🌙','졸려요','bed',['sleep']],['m','💗','놀고 싶어요','play',null]];
@@ -34,7 +34,7 @@ function hgrow(){const n=Object.values(SAVE.clear||{}).reduce((a,b)=>a+b,0),cm=8
 function hmap(){const b=pop(`<div class="rib c-green">🚌 붕이 버스 타고 어디 갈까?</div><div class="hmap">${HMAP.map(([e,n,k,id],i)=>`<button class="k3 hmb c-white" data-i="${i}"><i>${e}</i><span>${n}</span></button>`).join('')}</div><div class="row2" style="margin-top:14px"><button class="k3 pill c-pink" id="hmx">🏠 집에 있을래</button></div>`);$('popb').classList.add('wr');say('붕이 버스 타고 어디 갈까요?');
   b.querySelector('#hmx').onclick=()=>{S.tap();unpop()};b.querySelectorAll('.hmb').forEach(x=>x.onclick=()=>{const m=HMAP[+x.dataset.i];unpop();S.tap();say(m[1]+'에 가요! 빵빵!');hgo([m[2],m[3]])})}
 
-const GICON={guard:'so_sh_happy',sea:'sea_dolphin',fish:'fs_angel',fishfeed:'fs_puff',cook:'fr_closed',meal:'egg_fry',milk:'bottle1',bath:'b2_tub',teeth:'b2_brush',dish:'b2_soap',diaper:'b2_towel',sleep:'lp_lampon',play:'hx_toybox',map:'hx_door',farm:'ig_carrot',ride:'ve_fire',rescue:'ve_amb',fire:'ve_fire',car:'ve_pol',c_kimbap:'kb_pc',c_pizza:'pizza',c_juice:'a_blender',c_rice:'egg_fry',c_salad:'ig_apple',c_soup:'kpot3',c_pancake:'kegg3',c_burger:'burger',icecream:'jbc1',cookie:'jbc1',cake:'jb3',lunch:'jl3',quest:'rw_gift'};
+const GICON={seatown:'sea_dolphin',guard:'so_sh_happy',sea:'sea_dolphin',fish:'fs_angel',fishfeed:'fs_puff',cook:'fr_closed',meal:'egg_fry',milk:'bottle1',bath:'b2_tub',teeth:'b2_brush',dish:'b2_soap',diaper:'b2_towel',sleep:'lp_lampon',play:'hx_toybox',map:'hx_door',farm:'ig_carrot',ride:'ve_fire',rescue:'ve_amb',fire:'ve_fire',car:'ve_pol',c_kimbap:'kb_pc',c_pizza:'pizza',c_juice:'a_blender',c_rice:'egg_fry',c_salad:'ig_apple',c_soup:'kpot3',c_pancake:'kegg3',c_burger:'burger',icecream:'jbc1',cookie:'jbc1',cake:'jb3',lunch:'jl3',quest:'rw_gift'};
 const gimg=(id,em)=>{const k=GICON[id];return k&&SP[k]?`<img src="${SP[k]}" alt="">`:`<i>${em}</i>`};
 // 카드 자리(% 좌표): 솔이 둘레에 겹치지 않게
 const HSLOT={p:[[22,30],[50,27],[78,30],[16,54],[84,54],[16,76],[84,76]],l:[[13,33],[31,30],[69,30],[87,33],[13,61],[87,61],[31,61]]};

@@ -170,7 +170,7 @@ const RECIPES=[
  {k:'L26',need:['A04','A45','u17'],c:500,hid:1},{k:'L27',need:['A39','A68','A62'],c:500,hid:1},{k:'L28',need:['A13','A47','A48'],c:500,hid:1}
 ];
 const MERGE_OK=[1,1,1,.5,0,0,0,0]; // 등급별 합성 성공률(영웅→전설 50%)
-const SUMMON_P=[64,26,7.5,2.2,.28,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
+const SUMMON_P=[73,21,4.6,1.2,.15,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
 const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
 const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u17','u21','u22','u23','u26','u31','u33'];
 
@@ -318,7 +318,7 @@ MAPS.forEach((m,i)=>{const p=BOSS_MAP[i];m.boss=BOSS[p[p.length-1]];m.pool=p.sli
 const NOPROJ_IDS=["A02", "A03", "A04", "A05", "A06", "A08", "A10", "A12", "A14", "A18", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31", "A32", "A33", "A34", "A35", "A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43", "A44", "A45", "A46", "A47", "A48", "A49", "A50", "A51", "A52", "A53", "A54", "A55", "A56", "A57", "A58", "A59", "A60", "A61", "A62", "A63", "A64", "A65", "A66", "A67", "A68", "A69", "L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08", "L09", "L10", "L11", "L22", "L13", "L21", "L14", "L25", "L17", "L20", "L19", "L24", "L23", "L15", "L26", "L27", "L28"];
 
 // 간식 성장 보상: 피자(8)·케이크(9)·생일케이크(10). 어려울수록 크게. 뽑기권은 판마다 처음 만들 때만
-const FRUIT_RW={8:{coin:60,unit:1,mana:20},9:{coin:150,unit:2,mana:40,tk:1},10:{coin:400,unit:3,mana:100,gtk:1}};
+const FRUIT_RW={8:{coin:40,unit:0,mana:20},9:{coin:100,unit:1,mana:40,tk:1},10:{coin:250,unit:2,mana:100,gtk:1}};
 // 히든 미션: 판 위 유닛 조합으로 달성(판마다 한 번). 보상은 적당히
 const cnt=(ids,f)=>new Set(ids.filter(f)).size;
 const MISSIONS=[
@@ -332,7 +332,7 @@ const MISSIONS=[
  {id:'m_rac',n:'너구리 마을',h:'너굴너굴…',ok:ids=>cnt(ids,k=>/너구리/.test(U[k].n))>=3,rw:{unit:2}},
  {id:'m_twin',n:'세쌍둥이',h:'똑같은 친구 셋',ok:ids=>Object.values(ids.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).some(n=>n>=3),rw:{coin:80,unit:1}},
  {id:'m_full',n:'꽉 찬 농장',h:'빈칸 없이!',ok:ids=>ids.length>=20,rw:{coin:150}},
- {id:'m_roles',n:'완벽한 파티',h:'역할 넷을 고루',ok:ids=>new Set(ids.map(k=>U[k].role)).size>=4&&ids.some(k=>U[k].g>=3),rw:{unit:3}},
+ {id:'m_roles',n:'완벽한 파티',h:'역할 넷을 고루',ok:ids=>new Set(ids.map(k=>U[k].role)).size>=4&&ids.some(k=>U[k].g>=3),rw:{unit:2}},
  {id:'m_leg3',n:'전설의 집결',h:'전설이 셋이나!',ok:ids=>ids.filter(k=>U[k].g>=LEG).length>=3,rw:{tk:2,unit:3}},
  {id:'m_rainbow',n:'무지개 농장',h:'등급을 고루 다',ok:ids=>[0,1,2,3,4].every(g=>ids.some(k=>U[k].g===g)),rw:{gtk:1}},
  {id:'m_four',n:'사신수 강림',h:'동서남북의 수호신',ok:(ids,s)=>['L20','L21','L22','L23'].every(k=>s.has(k)),rw:{gem:15,gtk:2}},

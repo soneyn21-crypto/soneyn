@@ -204,3 +204,4 @@
 - 같은 사이트(soneyn21-crypto.github.io)에 앱이 여럿: 게임 sw.js는 'nolite'로 시작하는 캐시만 지움(오피스 캐시 ttukttak-* 보호). 저장 키는 게임 pl-*/UKEY, 오피스 tt_* — 새 앱은 고유 접두어 쓸 것. gh-pages는 -f 금지(rebase 후 push).
 - 12/4 23시반: 이야기 극장 배경 — CBG.room/living/kitchen/yard를 그림(h_play/h_living/bgkit/h_yard)으로(cine.js CBGI, 장면 틀 .cnv 배경에도 깔고 K.shot마다 초기화). 가로로 낮은 화면(W>H*1.25, H<700)은 .cn.side: 장면을 높이 가득, 말상자는 오른쪽 옆. clinic·porch 등은 아직 코드 그림.
 - 12/4 23시: FIX_S01-S08.pdf(gpt/v8/s1~s8) → 솔이 foamb·cup·o8·gift·fall·bjoy·w1·w2 고해상도 교체.
+- 12/4 23시반: 바다 지킴이 먹이 버그 — 한 물고기가 먹이를 독차지하고 먹이 60개 제한에 걸려 끝나지 않던 것. 두 번 먹은 물고기(f.full)는 더 안 쫓음, 먹이는 화면에 40개 넘지 않게만 제한, 필요 수는 그물에 걸린/대장 물고기 제외, 총 먹은 수가 need*2+6이면 끝.

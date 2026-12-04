@@ -5,8 +5,8 @@ let S=1,OX=0,OY=0,DPR=1;
 const PT=432,JL=20,JR=380,JT=470,DY=452,DANGER=496;let JB=676;
 const BAR=[{id:'sum',x:8,y:715,w:130,h:41},{id:'upg',x:147,y:715,w:58,h:41},{id:'myth',x:213,y:715,w:58,h:41},{id:'syn',x:279,y:715,w:38,h:41},{id:'spd',x:325,y:715,w:32,h:41},{id:'pau',x:365,y:715,w:29,h:41}];
 function fit(){const sa=document.getElementById('sa'),cs=sa?getComputedStyle(sa):null,st=cs?parseFloat(cs.paddingTop)||0:0,sb=cs?parseFloat(cs.paddingBottom)||0:0;
- const w=innerWidth,h=innerHeight-st-sb;DPR=Math.min(devicePixelRatio||1,2.5);H=Math.round(Math.max(760,Math.min(900,W*h/w)));EX=H-760;JB=676+EX;BAR.forEach(b=>b.y=715+EX);
- S=Math.min(w/W,h/H);cv.width=Math.round(w*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=w+'px';cv.style.height=innerHeight+'px';OX=(w-W*S)/2;OY=st+(h-H*S)/2}
+ const w=innerWidth,h=innerHeight-st-sb;DPR=Math.min(devicePixelRatio||1,4);H=Math.round(Math.max(760,Math.min(900,W*h/w)));EX=H-760;JB=676+EX;BAR.forEach(b=>b.y=715+EX);
+ S=Math.min(w/W,h/H);cv.width=Math.round(w*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=w+'px';cv.style.height=innerHeight+'px';OX=(w-W*S)/2;OY=st+(h-H*S)/2;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high'}
 
 /* ---------- 그림 ---------- */
 const UART=new Set(UD.map(u=>u.id).filter(k=>!['L12','L16','L18','A70'].includes(k)));

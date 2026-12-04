@@ -55,7 +55,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
 function stageAnim(st){const cvs=document.createElement('canvas');cvs.className='scene';st.appendChild(cvs);
- const R=st.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2.5),W2=R.width,H2=R.height;cvs.width=W2*dpr;cvs.height=H2*dpr;cvs.style.width=W2+'px';cvs.style.height=H2+'px';
+ const R=st.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,4),W2=R.width,H2=R.height;cvs.width=W2*dpr;cvs.height=H2*dpr;cvs.style.width=W2+'px';cvs.style.height=H2+'px';
  const g=cvs.getContext('2d');g.scale(dpr,dpr);g.imageSmoothingQuality='high';
  const gy=H2*.88,us=Math.min(78,H2*.34),ms=Math.min(70,H2*.3);
  const UN=['u52','u51','u01','u03','u06'].map((k,i)=>({k,x:W2*[.08,.3,.14,.36,.5][i],y:H2*[.93,.88,.74,.7,.82][i],cd:.5+i*.4,at:0,jump:0,cheer:0}));

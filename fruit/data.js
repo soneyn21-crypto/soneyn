@@ -1,6 +1,7 @@
 // 냠냠 디펜스 데이터: 유닛 50종, 몬스터, 보스, 맵, 시너지, 꾸미기, 퀘스트
-const GN=['일반','희귀','영웅','전설','신화','초월','히든'];
-const GC=['#9aa6b2','#3d9bff','#a35cff','#ffb000','#ff4fa0','#22c4d6','#ff6a3d'];
+const GN=['일반','희귀','유니크','영웅','전설','신화','초월','히든'];
+const GC=['#8f9cab','#3d9bff','#22b573','#a35cff','#ffb000','#ff4fa0','#22c4d6','#ff6a3d'];
+const LEG=4,HID=7; // 전설 등급 번호, 히든 등급 번호
 const TAGS={
  fruit:{n:'과일',ic:'f0',c:'#ff6b8a',th:[2,4,6],d:['공격력 +10%','공격력 +25%','공격력 +45%'],v:[.1,.25,.45]},
  magic:{n:'마법',ic:'fx_star',c:'#a35cff',th:[2,4,6],d:['스킬 충전 +25%','스킬 충전 +50%','스킬 충전 +100%'],v:[.25,.5,1]},
@@ -70,19 +71,109 @@ const UD=[
  {id:'u49',n:'디스코 오렌지',g:6,t:'magic',dmg:1200,rate:1.5,sp:'chain',n2:5,pas:'gSpd',pv:.15,sk:'disco',sm:5,p:'f3',d:'패시브: 모든 유닛 공격속도 +15% · 스킬: 디스코 타임 (적이 거꾸로 걸음)'},
  {id:'u50',n:'티백 잠수부',g:6,t:'fruit',dmg:1400,rate:1,sp:'aoe',r:70,pas:'coinKill',pv:3,sk:'flood',sm:7,p:'u_st_drop',d:'패시브: 처치 코인 +3 · 스킬: 홍차 해일 (전체 피해+느리게)'}
 ];
-const U={};UD.forEach(u=>{u.rng=u.rng||[175,185,205,225,250,270,270][u.g];U[u.id]=u});
+
+// 기존 등급 번호 이동(유니크 추가): 영웅 이상 +1
+UD.forEach(u=>{if(u.g>=2)u.g++});
+// ── 새 유닛 98종 (A01~A70 일반~영웅, L01~L28 전설~히든) ──
+const NEWU=[
+ ['A01','사과 다람쥐',0],['A02','포도알 새총 생쥐',0],['A03','귤 원반 거북',0],['A04','레몬 물총 오리',0],['A05','키위 볼링 고슴도치',0],
+ ['A06','땅콩 대포 햄스터',0],['A07','솔방울 부엉이',0],['A08','밤송이 두더지',0],['A09','블루베리 청개구리',0],['A10','수박씨 펭귄',0],
+ ['A11','바나나 망치 다람쥐',0],['A12','당근 창 토끼',0],['A13','감자 너구리',0],['A14','옥수수 피리 병아리',0],['A15','체리 폭탄 다람쥐',0],
+ ['A16','딸기우유 송아지',0],['A17','콩깍지총 도마뱀',0],['A18','호박씨 수리검 너구리',0],['A19','꿀 대롱 꿀벌',0],['A20','반짝 포자 버섯',0],
+ ['A21','파인애플 가시 펭귄',1],['A22','자두 요요 펭귄',1],['A23','무화과 부메랑 앵무새',1],['A24','레몬 번개 아기새',1],['A25','망고 박격포 너구리',1],
+ ['A26','블루베리 화살 여우',1],['A27','코코넛 볼링 너구리',1],['A28','귤껍질 부메랑 비버',1],['A29','체리 쌍절곤 병아리',1],['A30','사탕수수 창 다람쥐',1],
+ ['A31','석류 수류탄 너구리',1],['A32','라임 서리 판다',1],['A33','복숭아 솜사탕 양',1],['A34','솜사탕 구름 양',1],['A35','대추 연발총 다람쥐',1],
+ ['A36','블랙베리 독침 고슴도치',1],['A37','바나나 부채 원숭이',1],['A38','포도 거품 해달',1],
+ ['A39','은빛 갑옷 고양이 기사',2],['A40','시계태엽 생쥐 기계공',2],['A41','별사탕 마법사 곰',2],['A42','수정 활 토끼',2],['A43','레몬 전격 여우',2],
+ ['A44','딸기잼 연금술사 비버',2],['A45','구름 우산 오리',2],['A46','무지개 붓 너구리',2],['A47','코코아 대포 곰',2],['A48','쿠키 방패 생쥐',2],
+ ['A49','젤리 새총 개구리',2],['A50','마카롱 폭탄 앵무새',2],['A51','거품 기관총 수달',2],['A52','포도 덩굴 카멜레온',2],['A53','아이스크림 창 펭귄',2],
+ ['A54','사과 망치 대장장이',2],['A55','꿀단지 골렘 곰',2],['A56','별 망원경 미어캣',2],['A57','수박 드럼 원숭이',2],['A58','민트 회오리 거북',2],
+ ['A59','체리 쌍권총 카우보이',2],['A60','단풍 부채 무희',2],
+ ['A61','황금 사과 성기사 곰',3],['A62','은하 망토 마법사 고양이',3],['A63','번개 창 기사 사슴',3],['A64','얼음 왕관 펭귄 공주',3],['A65','바람 검사 앵무새',3],
+ ['A66','해적 선장 앵무새',3],['A67','정령 궁수 여우',3],['A68','꽃잎 무사 고양이',3],['A69','강철 드릴 전차 두더지',3],['A70','강철 대포 두더지 대장',3],
+ ['L01','삼미호 무희',4],['L02','갓파 물의 검객',4],['L03','아기 텐구',4],['L04','금두꺼비 상인',4],['L05','설녀 토끼',4],['L06','도깨비불 정령',4],
+ ['L07','재주 너구리',4],['L08','해마 수호기사',4],['L09','월랑',4],
+ ['L10','이무기',5],['L11','삼족오',5],['L12','봉황',5],['L13','천마',5],['L14','그리핀',5],['L15','펜리르',5],['L16','도깨비 대장',5],['L17','불가사리',5],
+ ['L18','아기 키메라',5],['L19','백택',5],
+ ['L20','청룡',6],['L21','백호',6],['L22','주작',6],['L23','현무',6],['L24','황룡',6],['L25','기린',6],
+ ['L26','고무오리 대장',7],['L27','냥수부',7],['L28','붕어빵 물고기',7]];
+// 역할: boss 보스 잘 잡음 / mob 몹 쓸기 / ctrl 묶기 / sup 지원
+const ROLE_N={boss:'보스 킬러',mob:'광역 청소',ctrl:'제어',sup:'지원'};
+const ROLE_FIX={L20:'boss',L21:'boss',L22:'mob',L23:'ctrl',L24:'boss',L25:'sup',L26:'mob',L27:'mob',L28:'mob',L04:'sup',L05:'ctrl',L15:'ctrl',L19:'sup',L09:'boss',L13:'boss',L11:'boss',L12:'mob',L10:'mob',L16:'mob',L17:'boss',L14:'boss',L18:'mob',L01:'mob',L02:'boss',L03:'mob',L06:'mob',L07:'sup',L08:'ctrl'};
+function roleGuess(n,i){if(/저격|망원경|창|검|활|화살|기사|성기사|레이피어|쌍권총/.test(n))return'boss';if(/폭탄|박격포|대포|수류탄|드럼|연발|기관총|볼링|망치|부채|덩굴/.test(n))return'mob';
+ if(/얼음|서리|꿀|우유|거품|솜사탕|독침|포자|구름|민트/.test(n))return'ctrl';if(/피리|화가|붓|연금|우산|방패|마법|상인|정령/.test(n))return'sup';return['boss','mob','ctrl','mob'][i%4]}
+function tagGuess(n){if(/새|앵무|부엉|오리|메추|병아리|학|매|펭귄|꿀벌|텐구|삼족오|봉황|주작|그리핀|천마|구름/.test(n))return'sky';if(/로봇|기계|태엽|드릴|대포|전차|전격|기관총/.test(n))return'mecha';
+ if(/마법|요정|별|수정|정령|무녀|여우불|도깨비|월랑|백택|기린|청룡|황룡|이무기|삼미호|설녀|무희/.test(n))return'magic';if(/사과|포도|귤|레몬|키위|땅콩|블루|수박|바나나|당근|감자|옥수수|체리|딸기|콩|호박|파인애플|자두|무화과|망고|코코넛|석류|라임|복숭아|대추|블랙베리|쿠키|마카롱|젤리|아이스크림|코코아|붕어빵/.test(n))return'fruit';return'wild'}
+const DPS=[10,20,40,80,180,600,1500,1600],RRNG=[175,185,195,210,235,255,270,270];
+const SP_BY={boss:['single','pen','snipe'],mob:['aoe','chain','pierce','multi'],ctrl:['slow','freeze','stun'],sup:['single']};
+NEWU.forEach(([id,n,g],i)=>{const role=ROLE_FIX[id]||roleGuess(n,i),rate={boss:.62,mob:.9,ctrl:1.05,sup:.85}[role]*(.9+((i*37)%21)/100),
+ mul={boss:1.2,mob:.85,ctrl:.7,sup:.6}[role],sp=SP_BY[role][(i*7)%SP_BY[role].length],t=tagGuess(n);
+ const u={id,n,g,t,role,dmg:Math.round(DPS[g]*mul/rate),rate:Math.round(rate*100)/100,sp,rng:RRNG[g]+(role==='boss'?40:role==='sup'?-15:0),p:'fx_star',d:''};
+ if(sp==='aoe')u.r=40+g*4;if(sp==='chain')u.n2=3+(g>>1);if(sp==='multi')u.n2=3;if(sp==='freeze'||sp==='stun')u.ch=.2+g*.02;if(t==='sky')u.aa=1;if(g>=LEG)u.sm=1;
+ UD.push(u)});
+// 기존 유닛 역할
+UD.forEach(u=>{if(u.role)return;u.role=['snipe','pen','single'].includes(u.sp)&&!u.pas?'boss':['aoe','chain','pierce','multi','burnAoe','poison','burn'].includes(u.sp)?'mob':['slow','freeze','stun','push','pool','under'].includes(u.sp)?'ctrl':u.pas?'sup':'boss';
+ if(['bossDmg','bossStun','gem'].includes(u.pas))u.role='boss';if(['gDmg','gSpd','discount','coinKill','mergeMana','reveal'].includes(u.pas))u.role='sup'});
+const U={};UD.forEach(u=>{u.rng=u.rng||RRNG[u.g];U[u.id]=u});
+// ── 스킬: 등급별 개수 (일반1 희귀2 유니크3 영웅4 전설5 신화5+광역1 초월5+초월기2 히든 광역3+필살1) ──
+// k: proc(맞힐 때 확률) / aura(늘 켜짐) / act(게이지 차면 발동) / ult(3번째 발동마다 큰 기술)
+const PROC={boss:['bossx','exec','crit','armor'],mob:['splash','chain','burn','multi'],ctrl:['frost','stun','slow','poison'],sup:['coin','crit','mana','splash']};
+const ACT={boss:['beam','line'],mob:['nova','rain'],ctrl:['freeze','pull','stunAll'],sup:['buff','rain']};
+const ULT={boss:'judg',mob:'meteor',ctrl:'glacier',sup:'bless'};
+const AURA={boss:'boss',mob:'atk',ctrl:'slow',sup:'spd'};
+const SKN={bossx:'보스 사냥꾼',exec:'처형',crit:'급소 찌르기',armor:'갑옷 깨기',splash:'튀김 피해',chain:'연쇄 공격',burn:'불붙이기',multi:'추가 발사',frost:'얼려 버리기',stun:'쿵 기절',slow:'끈적끈적',poison:'중독',coin:'코인 줍기',mana:'빠른 충전',
+ beam:'일격 광선',line:'관통 돌진',nova:'대폭발',rain:'소나기',freeze:'얼음 감옥',pull:'소용돌이',stunAll:'충격파',buff:'응원가',judg:'심판의 일격',meteor:'유성 낙하',glacier:'빙하기',bless:'축복의 빛',
+ aboss:'보스 약점 표시',aatk:'공격 오라',aslow:'끈적 장판',aspd:'신나는 박자'};
+const SKT={proc:'공격 시',aura:'패시브',act:'스킬',ult:'광역기'};
+const SKD={bossx:p=>`보스에게 피해 +${Math.round(p*100)}%`,exec:p=>`${Math.round(p*100)}% 확률로 체력 15% 이하 일반몹 즉시 처치`,crit:p=>`치명타 확률 +${Math.round(p*100)}%`,armor:p=>`${Math.round(p*100)}% 확률로 4초간 받는 피해 +25%`,
+ splash:p=>`${Math.round(p*100)}% 확률로 주변에 절반 피해`,chain:p=>`${Math.round(p*100)}% 확률로 옆 적 2마리에 튕김`,burn:p=>`${Math.round(p*100)}% 확률로 3초 화상`,multi:p=>`${Math.round(p*100)}% 확률로 한 발 더`,
+ frost:p=>`${Math.round(p*100)}% 확률로 0.8초 빙결`,stun:p=>`${Math.round(p*100)}% 확률로 0.5초 기절`,slow:p=>`맞으면 1.5초 느려짐`,poison:p=>`${Math.round(p*100)}% 확률로 4초 중독`,coin:p=>`${Math.round(p*100)}% 확률로 코인 +1`,mana:p=>`공격마다 게이지 +${Math.round(p*100)}%`,
+ beam:p=>`가장 튼튼한 적에게 ${p}배 피해(보스 2배)`,line:p=>`같은 줄 모든 적에게 ${p}배 피해`,nova:p=>`몰린 곳에 ${p}배 범위 폭발`,rain:p=>`무작위 ${p*3}발 소나기`,freeze:p=>`범위 적 1.5초 얼리고 ${p}배 피해`,pull:p=>`적을 한곳에 모으고 ${p}배 피해`,
+ stunAll:p=>`모든 적 0.8초 기절, ${p}배 피해`,buff:p=>`5초간 모든 유닛 공격력·공속 +${Math.round(p*10)}%`,judg:p=>`가장 강한 적 셋에게 ${p}배(보스 2.5배)`,meteor:p=>`유성 20발, 각 ${p}배`,glacier:p=>`모든 적 2초 정지, ${p}배 피해`,bless:p=>`8초간 공격력·공속 +${Math.round(p*8)}%와 폭발`,
+ aboss:p=>`모든 유닛 보스 피해 +${Math.round(p*100)}%`,aatk:p=>`모든 유닛 공격력 +${Math.round(p*100)}%`,aslow:p=>`모든 적 ${Math.round(p*100)}% 느리게`,aspd:p=>`모든 유닛 공격속도 +${Math.round(p*100)}%`};
+const SIGN={storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thunder:'낙뢰',claw:'왕집게',dome:'오르골 돔',vortex:'과즙 소용돌이',aurora:'오로라',stop:'시간 정지',cross:'황금 십자',orbs:'영혼 구슬',roar:'천둥 포효',breath:'수정 브레스',tornado:'불꽃 회오리',tentacle:'촉수 강타',meteor:'유성우',quake:'대지진',wish:'소원',disco:'디스코 타임',flood:'홍차 해일',crystal:'수정 회오리',mango:'망고 소나기'};
+// 사신수·초월 이름 있는 기술
+const UNAME={L20:['청룡 승천','뇌운 강림'],L21:['백호 섬광참','금강 포효'],L22:['불사의 날개','염화 강림'],L23:['현무 결계','북해 해일'],L24:['황룡 광휘','중앙의 심판'],L25:['상서로운 빛','무지개 강림'],
+ u46:['은하 유성우','고래의 노래'],u47:['거신의 주먹','과수원 대지진'],u48:['세 가지 소원','램프의 폭발'],
+ L26:['꽥 충격파','오리 행진','고무 폭탄','대장 꽥!!!'],L27:['거품 폭탄','작살 난사','심해 소용돌이','냥 해일'],L28:['팥 폭탄','붕어 떼','김 모락모락','황금 붕어빵'],u49:['미러볼 광선','디스코 웨이브','거꾸로 스텝','피버 타임'],u50:['홍차 소나기','티백 폭탄','우유 거품','홍차 해일']};
+const UFX={L20:'sfx_20',L21:'sfx_17',L22:'sfx_09',L23:'sfx_08',L24:'sfx_15',L25:'sfx_11',u44:'sfx_10',L12:'sfx_10',L11:'sfx_05',L15:'sfx_01',L05:'sfx_01',L06:'sfx_03'};
+function seedR(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;return()=>{h=(h*1103515245+12345)>>>0;return(h>>>8)/16777216}}
+function mk(k,e,p,n){return{k,e,p,n:n||SKN[e]}}
+function genSkills(u){const r=seedR(u.id),R=u.role,g=u.g,pre=u.n.split(' ')[0];
+ const procs=PROC[R].slice().sort(()=>r()-.5),acts=ACT[R].slice(),other=Object.keys(ACT).filter(x=>x!==R);
+ const pc=e=>mk('proc',e,{bossx:.3+g*.06,exec:.06+g*.01,crit:.06+g*.015,armor:.15+g*.02,splash:.25+g*.03,chain:.2+g*.03,burn:.25+g*.03,multi:.18+g*.03,frost:.1+g*.015,stun:.08+g*.012,slow:1,poison:.25+g*.03,coin:.08+g*.01,mana:.04+g*.01}[e]);
+ const ac=(e,i)=>mk('act',e,e==='buff'?3+g:Math.round((2.5+g*.6)*10)/10,pre+' '+SKN[e]);
+ const L=[];
+ if(g===HID){const nm=UNAME[u.id]||[];const a=[...ACT.mob,...ACT.ctrl];for(let i=0;i<3;i++)L.push(mk('act',a[(i*2+Math.floor(r()*3))%a.length],Math.round((5+g*.6)*10)/10,nm[i]||pre+' 광역 '+(i+1)));L.push(mk('ult',ULT.boss,18,nm[3]||pre+' 필살'));L[3].t='필살기';L.forEach((s,i)=>{if(i<3)s.t='광역기'});return L}
+ L.push(pc(procs[0]));if(g>=1)L.push(pc(procs[1]));
+ if(g>=2)L.push(u.sk?mk('act','sig',0,SIGN[u.sk]):ac(acts[0]));
+ if(g>=3)L.push(ac(g>=4&&acts[1]?acts[1]:ACT[other[Math.floor(r()*3)]][0]));
+ if(g>=4){L.push(mk('aura','a'+AURA[R],{boss:.08,atk:.05,slow:.05,spd:.05}[AURA[R]]+(g-4)*.03));}
+ if(g>=5){const nm=UNAME[u.id]||[];L.push(mk('ult',ULT[R],8+(g-5)*4,nm[0]||pre+' '+SKN[ULT[R]]));L[L.length-1].t=g===5?'광역기':'초월기'}
+ if(g===6){const nm=UNAME[u.id]||[];const o=ULT[other[Math.floor(r()*3)]];L.push(mk('ult',o,12,nm[1]||pre+' '+SKN[o]));L[L.length-1].t='초월기'}
+ return L}
+UD.forEach(u=>{u.sks=genSkills(u);u.ufx=UFX[u.id];u.hasMana=u.sks.some(s=>s.k==='act'||s.k==='ult');
+ u.bossB=0;u.critB=0;u.sks.forEach(s=>{if(s.e==='bossx')u.bossB+=s.p;if(s.e==='crit')u.critB+=s.p});
+ if(!u.d)u.d=ROLE_N[u.role]+' · '+u.sks.map(s=>s.n).join(', ')});
+
 // 조합: 신화는 전설2+영웅/희귀, 초월은 신화2+전설, 히든은 도감에 ??? (재료만 모이면 발견)
 const RECIPES=[
  {k:'u40',need:['u31','u33','u26'],c:300},{k:'u41',need:['u32','u38','u19'],c:300},{k:'u42',need:['u34','u22','u36'],c:300},
  {k:'u43',need:['u35','u39','u23'],c:300},{k:'u44',need:['u31','u23','u11'],c:300},{k:'u45',need:['u37','u29','u30'],c:300},
  {k:'u46',need:['u42','u45','u38'],c:1200},{k:'u47',need:['u40','u43','u13'],c:1200},{k:'u48',need:['u41','u44','u39'],c:1200},
- {k:'u49',need:['u02','u09','u10','u22'],c:500,hid:1},{k:'u50',need:['u06','u18','u17'],c:500,hid:1}
+ {k:'u49',need:['u02','u09','u10','u22'],c:500,hid:1},{k:'u50',need:['u06','u18','u17'],c:500,hid:1},
+ {k:'L10',need:['L02','L08','A63'],c:300},{k:'L11',need:['L03','u34','A65'],c:300},{k:'L12',need:['u31','L06','A66'],c:300},{k:'L13',need:['u36','L05','A62'],c:300},
+ {k:'L14',need:['L03','u38','A61'],c:300},{k:'L15',need:['L09','u38','A64'],c:300},{k:'L16',need:['L06','L07','A69'],c:300},{k:'L17',need:['u35','u37','A70'],c:300},
+ {k:'L18',need:['L01','u33','A67'],c:300},{k:'L19',need:['u39','L04','A68'],c:300},
+ {k:'L20',need:['L10','u42','L02'],c:1200},{k:'L21',need:['L15','u40','L09'],c:1200},{k:'L22',need:['L12','u44','L06'],c:1200},{k:'L23',need:['L17','u45','L08'],c:1200},
+ {k:'L24',need:['L11','u43','L04'],c:1200},{k:'L25',need:['L13','L19','L05'],c:1200},
+ {k:'L26',need:['A04','A45','u17'],c:500,hid:1},{k:'L27',need:['A39','A68','A62'],c:500,hid:1},{k:'L28',need:['A13','A47','A48'],c:500,hid:1}
 ];
-const MERGE_OK=[1,1,.5,0,0,0,0]; // 등급별 합성 성공률(영웅→전설 50%)
-const SUMMON_P=[70,25,4.5,.48,.02]; // 일반/희귀/영웅/전설/신화(%)
-const DECK_SLOTS=[3,3,2,2]; // 덱: 일반3 희귀3 영웅2 전설2
+const MERGE_OK=[1,1,1,.5,0,0,0,0]; // 등급별 합성 성공률(영웅→전설 50%)
+const SUMMON_P=[64,26,7.5,2.2,.28,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
+const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
 const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u17','u21','u22','u23','u26','u31','u33'];
-const UNLOCK_COST=[[0,0],[300,0],[900,0],[0,25],[0,60],[0,150],[0,0]]; // [진주,보석]
+
 
 // 몬스터 특성: fly 비행(비행 유닛 아니면 60% 피해) dig 땅속(주기적 무적) regen 회복 armor 방어 split 분열 rage 분노 hop 점프 fog 주변 보호
 const MT={
@@ -223,3 +314,30 @@ const BOSS_MAP=[['b11','b39','b13','b19'],['b07','b10','b22','b01'],['b33','b34'
  ['b09','b42','b24','b48'],['b31','b32','b45','b46'],['b14','b15','b38','b40'],['b08','b20','b37','b02'],['b36','b49','b50']];
 for(const k in BOSS)BOSS[k].img=k;
 MAPS.forEach((m,i)=>{const p=BOSS_MAP[i];m.boss=BOSS[p[p.length-1]];m.pool=p.slice(0,-1).map(k=>BOSS[k])});
+// 탄 그림이 없는 유닛(공용 탄 사용)
+const NOPROJ_IDS=["A02", "A03", "A04", "A05", "A06", "A08", "A10", "A12", "A14", "A18", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31", "A32", "A33", "A34", "A35", "A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43", "A44", "A45", "A46", "A47", "A48", "A49", "A50", "A51", "A52", "A53", "A54", "A55", "A56", "A57", "A58", "A59", "A60", "A61", "A62", "A63", "A64", "A65", "A66", "A67", "A68", "A69", "L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08", "L09", "L10", "L11", "L22", "L13", "L21", "L14", "L25", "L17", "L20", "L19", "L24", "L23", "L15", "L26", "L27", "L28"];
+
+// 간식 성장 보상: 피자(8)·케이크(9)·생일케이크(10). 어려울수록 크게. 뽑기권은 판마다 처음 만들 때만
+const FRUIT_RW={8:{coin:60,unit:1,mana:20},9:{coin:150,unit:2,mana:40,tk:1},10:{coin:400,unit:3,mana:100,gtk:1}};
+// 히든 미션: 판 위 유닛 조합으로 달성(판마다 한 번). 보상은 적당히
+const cnt=(ids,f)=>new Set(ids.filter(f)).size;
+const MISSIONS=[
+ {id:'m_sky',n:'하늘 친구들',h:'하늘 계열이 많이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='sky')>=4,rw:{coin:120,unit:1}},
+ {id:'m_fruit',n:'과일 바구니',h:'과일 계열이 많이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='fruit')>=6,rw:{coin:150,unit:2}},
+ {id:'m_mecha',n:'메카 공장',h:'기계 친구들이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='mecha')>=4,rw:{spd:.05}},
+ {id:'m_magic',n:'마법 학교',h:'마법 계열이 많이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='magic')>=5,rw:{mana:1,coin:100}},
+ {id:'m_duck',n:'오리 연합',h:'꽥꽥…',ok:ids=>cnt(ids,k=>/오리/.test(U[k].n))>=3,rw:{tk:1}},
+ {id:'m_cat',n:'고양이 집회',h:'야옹…',ok:ids=>cnt(ids,k=>/고양이/.test(U[k].n))>=3,rw:{tk:1,coin:100}},
+ {id:'m_peng',n:'펭귄 행진',h:'뒤뚱뒤뚱…',ok:ids=>cnt(ids,k=>/펭귄/.test(U[k].n))>=3,rw:{coin:200}},
+ {id:'m_rac',n:'너구리 마을',h:'너굴너굴…',ok:ids=>cnt(ids,k=>/너구리/.test(U[k].n))>=3,rw:{unit:2}},
+ {id:'m_twin',n:'세쌍둥이',h:'똑같은 친구 셋',ok:ids=>Object.values(ids.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).some(n=>n>=3),rw:{coin:80,unit:1}},
+ {id:'m_full',n:'꽉 찬 농장',h:'빈칸 없이!',ok:ids=>ids.length>=20,rw:{coin:150}},
+ {id:'m_roles',n:'완벽한 파티',h:'역할 넷을 고루',ok:ids=>new Set(ids.map(k=>U[k].role)).size>=4&&ids.some(k=>U[k].g>=3),rw:{unit:3}},
+ {id:'m_leg3',n:'전설의 집결',h:'전설이 셋이나!',ok:ids=>ids.filter(k=>U[k].g>=LEG).length>=3,rw:{tk:2,unit:3}},
+ {id:'m_rainbow',n:'무지개 농장',h:'등급을 고루 다',ok:ids=>[0,1,2,3,4].every(g=>ids.some(k=>U[k].g===g)),rw:{gtk:1}},
+ {id:'m_four',n:'사신수 강림',h:'동서남북의 수호신',ok:(ids,s)=>['L20','L21','L22','L23'].every(k=>s.has(k)),rw:{gem:15,gtk:2}},
+ {id:'m_hidden',n:'비밀 친구',h:'히든을 불러내면',ok:ids=>ids.some(k=>U[k].g===HID),rw:{gem:5,tk:2}}
+];
+// 뽑기
+const GACHA={n:{name:'뽑기권',p:[52,28,12,6,2],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,30,34,26,9,1],ic:'pd_05'}};
+const SHARD_DUP=[5,6,8,10,15,20,25,25];

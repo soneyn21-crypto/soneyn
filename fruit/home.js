@@ -1,8 +1,12 @@
 // 냠냠 디펜스 홈·창
 const ov=document.getElementById('ov'),HOME=document.getElementById('home');
-function show(html){ov.innerHTML='<div class="pn">'+html+'</div>';ov.classList.add('on')}
-function hide(){ov.classList.remove('on');ov.innerHTML=''}
-function bind(map){for(const id in map){const el=document.getElementById(id);if(el)el.onclick=()=>{au();map[id]()}}}
+let CLOSE=null;
+function show(html){CLOSE=null;ov.innerHTML='<div class="pn"><button class="xb" id="xb" aria-label="닫기">✕</button>'+html+'</div>';ov.classList.add('on');document.getElementById('xb').style.display='none'}
+function hide(){CLOSE=null;ov.classList.remove('on');ov.innerHTML=''}
+function bind(map){for(const id in map){const el=document.getElementById(id);if(el)el.onclick=()=>{au();map[id]()}}
+ const c=map.x||map.ok||map.go||map.n||map.h;if(c){CLOSE=()=>{au();c()};const xb=document.getElementById('xb');if(xb){xb.style.display='';xb.onclick=CLOSE}}}
+ov.addEventListener('click',e=>{if(e.target===ov&&CLOSE)CLOSE()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(ov.classList.contains('on')){if(CLOSE)CLOSE()}else if(state==='play'&&!paused)pausePanel()}});
 function ucv(k,px){const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');
  if(UART.has(k)){const i=IM['us_'+k];if(i&&i.width){const cw=i.width/4,ch=i.height/2;g.drawImage(i,2*cw,0,cw,ch,0,0,px*2,px*2)}}
  else{const u=U[k],s=px*2;const gr=g.createRadialGradient(s*.4,s*.35,s*.05,s/2,s/2,s*.5);gr.addColorStop(0,'#fff');gr.addColorStop(1,GC[u.g]);g.beginPath();g.arc(s/2,s/2,s*.44,0,7);g.fillStyle=gr;g.fill();g.lineWidth=s*.05;g.strokeStyle='#fff';g.stroke();
@@ -165,7 +169,7 @@ function unitInfo(i){const c=G.cells[i];if(!c)return;const u=U[c.k];paused=true;
  <p class="sm">${u.g<LEG?'같은 유닛끼리 끌어서 겹치면 합성 ('+(u.g===LEG-1?'성공 50%':'성공 100%')+')':'조합 재료로 쓰여요'}</p>
  <button class="b gray" id="sell">팔기 +${sellVal(u.g)}</button><button class="b mint" id="ok">닫기</button>`);slot('big',ucv(c.k,60));
  bind({sell:()=>{G.cells[i]=null;G.coins+=sellVal(u.g);SFX.coin();hide();paused=false},ok:()=>{hide();paused=false}})}
-function upgPanel(){paused=true;const names=['일반·희귀','영웅·전설','신화 이상'];const draw=()=>{
+function upgPanel(){paused=true;const names=['일반·희귀','유니크·영웅','전설 이상'];const draw=()=>{
  show(`<h2>강화</h2><p class="sm">이번 판 동안 등급 묶음 공격력 ×1.1씩 (곱연산) · 코인 ${fmt(G.coins)}</p>${names.map((n,i)=>`<div class="row"><div class="t">${n} <b>Lv.${G.upg[i]}</b><small>공격력 ×${fmt(Math.pow(1.1,G.upg[i])*100)/100>=100?fmt(Math.pow(1.1,G.upg[i])):Math.pow(1.1,G.upg[i]).toFixed(2)}</small></div><button class="b" id="u${i}" ${G.coins<upgCost(i)?'disabled':''}>${fmt(upgCost(i))}</button></div>`).join('')}<button class="b mint" id="ok">닫기</button>`);
  bind({u0:()=>buy(0),u1:()=>buy(1),u2:()=>buy(2),ok:()=>{hide();paused=false}})};const buy=i=>{if(G.coins<upgCost(i))return;G.coins-=upgCost(i);G.upg[i]++;SFX.coin();draw()};draw()}
 function recipePanel(){paused=true;const draw=()=>{const vis=RECIPES.filter(r=>!r.hid||M.found.includes(r.k)||canCraft(Object.assign({},r,{c:0})));

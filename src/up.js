@@ -653,7 +653,7 @@ function washCarrot(c,st,sc,done){let on=false,fin=false,off=false;
 
 
 // ---------- 바다 지킴이 v3 (12/3 밤): 파도마다 다른 사건 — 상어(톡톡)·쓰레기(배로 끌어 올리기)·해파리(톡)·그물 구조(새 친구)·문어 먹물(문질러 닦기)·먹이 주기·대장 상어. 실패 없음 ----------
-const GNEW=[['🐢','바다거북'],['🐬','돌고래'],['🦀','꽃게'],['🐡','복어'],['🦭','물범'],['🐳','고래'],['🦐','새우'],['🦑','오징어']];
+const GNEW=[['sea_turtle','바다거북'],['sea_dolphin','돌고래'],['sea_crab','꽃게'],['sea_seahorse','해마'],['sea_whale','아기 고래'],['sea_starfish','불가사리'],['🦐','새우'],['🦑','오징어']].map(([k,n])=>[SP[k]?`<img src="${SP[k]}" alt="" style="width:min(20vmin,120px)">`:k,n]);
 function guard(c){const L=window.__gL??lv('guard',4);E('div','gsea');gpal(c);setTip('물고기 친구들이 놀고 있어요');
   [['sd_sand',50,60],['sd_rock1',10,26],['sd_kelp',90,16],['sd_coral1',24,18],['sd_reef',70,26]].forEach(([k,x,w])=>{if(!SP[k])return;const m=E('img','f3dc',null,stage,{left:x+'%',bottom:'-1%',width:w+'%'});m.src=SP[k];m.alt=''});
   const PLAN=['shark','trash','jelly','rescue',...(L>=1?['ink']:[]),...(L>=2?['shark2']:[]),'boss'],ICON={shark:'🦈',shark2:'🦈',trash:'🥫',jelly:'🪼',rescue:'🐢',ink:'🐙',boss:'👑'};
@@ -688,7 +688,7 @@ function guard(c){const L=window.__gL??lv('guard',4);E('div','gsea');gpal(c);set
         e.addEventListener('pointermove',mv);e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up)})},i*900))};
   // 해파리: 아래에서 둥실 올라오는 해파리를 톡 눌러 멀리 보내기
   const wJelly=()=>{setTip('해파리가 둥실둥실! 톡 눌러 멀리 보내요');say('해파리가 올라와요! 톡 눌러서 멀리 보내 주세요');const n=4+Math.min(3,L);let left=n;
-    for(let i=0;i<n;i++)c.after(()=>{if(fin)return;const e=E('button','gjel','🪼',stage);const o={e,x:R(12,88),y:108,vy:-R(5,7.5),ph:R(0,6),on:1,jel:1};things.push(o);
+    for(let i=0;i<n;i++)c.after(()=>{if(fin)return;const e=E('button','gjel',SP.sea_jelly?`<img src="${SP.sea_jelly}" alt="" style="width:min(17vmin,100px)">`:'🪼',stage);const o={e,x:R(12,88),y:108,vy:-R(5,7.5),ph:R(0,6),on:1,jel:1};things.push(o);
       e.addEventListener('pointerdown',ev=>{ev.preventDefault();if(!o.on)return;o.on=0;const q=cen(e);bubs(q.x,q.y,5);tone(700+R(0,300),0,.15,'sine',.15,300);e.classList.add('pop');c.after(()=>e.remove(),700);if(--left<=0)waveEnd('해파리가 모두 멀리 갔어요!')})},i*650)};
   // 그물 구조: 그물에 걸린 새 친구를 톡톡 눌러 풀어 주면 함께 놀아요
   const wRescue=()=>{const nw=GNEW.find(g=>!SAVE.fdex.includes(g[1]))||pick(GNEW,1)[0];const f=addFish(`<span class="gem">${nw[0]}</span>`,50,52,{stuck:1,vx:0});f.e.classList.add('gnew');
@@ -698,7 +698,7 @@ function guard(c){const L=window.__gL??lv('guard',4);E('div','gsea');gpal(c);set
       if(hp<=0){net.classList.add('off');c.after(()=>net.remove(),600);f.stuck=0;f.vx=6;f.e.classList.remove('gnew');S.cheer&&S.cheer();if(!SAVE.fdex.includes(nw[1])){SAVE.fdex.push(nw[1]);save()}give('friend',1,nw[0]);
         c.after(()=>{ban('새 친구 '+nw[1]+'!');say('고마워! 나는 '+nw[1]+'야. 같이 놀자!');confetti(60)},300);c.after(()=>waveEnd(),1600)}})};
   // 문어 먹물: 먹물을 손가락으로 문질러 닦기
-  const wInk=()=>{const oc=E('div','goct','🐙',stage);setTip('문어가 깜짝 놀랐어요!');say('어? 문어가 깜짝 놀랐나 봐요!');
+  const wInk=()=>{const oc=E('div','goct',SP.sea_octopus?`<img src="${SP.sea_octopus}" alt="" style="width:min(26vmin,160px)">`:'🐙',stage);setTip('문어가 깜짝 놀랐어요!');say('어? 문어가 깜짝 놀랐나 봐요!');
     c.after(()=>{if(fin)return;oc.classList.add('squirt');S.splash();const r=rc(stage),cv=E('canvas','gink',null,stage);cv.width=Math.round(r.width/2);cv.height=Math.round(r.height/2);const g=cv.getContext('2d');
       for(let i=0;i<9;i++){const x=cv.width*R(.15,.85),y=cv.height*R(.3,.8),rr=cv.width*R(.16,.3),gr=g.createRadialGradient(x,y,rr*.2,x,y,rr);gr.addColorStop(0,'rgba(44,30,70,.97)');gr.addColorStop(.75,'rgba(44,30,70,.9)');gr.addColorStop(1,'rgba(44,30,70,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill()}
       const sum=()=>{const d=g.getImageData(0,0,cv.width,cv.height).data;let s=0;for(let i=3;i<d.length;i+=32)s+=d[i];return s},tot=sum();let n=0,done=false;

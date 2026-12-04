@@ -21,6 +21,7 @@ const HROOMS=[
     {x:15,y:49,w:20,go:['cat','ani'],t:'동물 친구'},{x:43,y:50,w:16,go:['game','farm'],t:'텃밭 농장'},
     {x:83,y:42,w:13,go:['map'],t:'동네 나들이'},{em:'🚗',x:64,y:80,w:10,go:['cat','ride'],t:'탈것 놀이'},{em:'🛒',x:28,y:82,w:9,go:['cat','life'],t:'생활 놀이'}]}];
 const HMAP=[['🏪','마트','game','mart'],['🏥','병원','game','hospital'],['🌾','농장','game','farm'],['🐟','바닷가','cat','sea'],['🎡','놀이공원','game','seek'],['🚒','소방서','cat','ride'],['🍦','아이스크림','game','icecream'],['🌳','공원','game','hide']];
+const HSI={h:'st_bread',c:'st_drop',s:'st_moon',m:'st_heart'},hsi=k=>SP[HSI[k]]?`<img src="${SP[HSI[k]]}" alt="">`:HSTAT.find(x=>x[0]===k)[1];
 const HSTAT=[['h','🍞','배고파요','kitchen',['meal','milk','c_rice','c_soup','c_salad','c_pizza','c_burger','c_juice','c_pancake','c_kimbap','cake','cookie','lunch','c_berry','c_potsoup','c_tomsal','c_carjuice']],
   ['c','💧','씻고 싶어요','bath',['bath','teeth','diaper']],['s','🌙','졸려요','bed',['sleep']],['m','💗','놀고 싶어요','play',null]];
 const HQ=['puzzle','guard','c_kimbap','seek','blocks','fish','mart','hospital','farm','balloon','memory','rescue','c_pancake','bath','meal','sleep','t_lemon','t_snow','q_color','smash','maze','icecream','cake','draw'];
@@ -41,9 +42,9 @@ function hpos(){const h0=document.getElementById('house');if(h0){h0.style.top='0
 function houseDraw(){const old=document.getElementById('house');old&&old.remove();const st=hstat(),q=hquests(),rm=HROOMS[HROOM],port=innerHeight>innerWidth*1.05;
   const h=E('div','',null,$('hub'));h.id='house';h.className='house'+(rm.yard?' yard':'');
   h.innerHTML=`<div class="hscn"><img class="hbgi" src="${SP[rm.bg]||''}" alt=""><div class="hspots">${rm.hs.map((s,i)=>`<button class="hsp${s.img||s.em?'':' inv'}${q.ids.includes(s.go[1])&&!q.done.includes(s.go[1])?' want':''}" data-i="${i}" style="--x:${s.x}%;--y:${s.y}%;--w:${s.w}" aria-label="${s.t}">${s.img&&SP[s.img]?`<img src="${SP[s.img]}" alt="">`:s.em?`<i>${s.em}</i>`:''}<span>${s.t}</span></button>`).join('')}</div></div>
-  <div class="htop"><button class="k3 hav c-white" aria-label="친구 바꾸기">${USER?USER.e:'🙂'}<small>${USER?USER.n:''}</small></button><div class="hsc">⭐ ${SAVE.stars}</div><button class="k3 cb3 c-green hset" aria-label="설정">⚙️</button></div>
+  <div class="htop"><button class="k3 hav c-white" aria-label="친구 바꾸기">${USER?USER.e:'🙂'}<small>${USER?USER.n:''}</small></button><div class="hsc">${SP.rw_coin?`<img src="${SP.rw_coin}" alt="">`:'⭐'} ${SAVE.stars}</div><button class="k3 cb3 c-green hset" aria-label="설정">⚙️</button></div>
   <div class="hfav">${hfavs().map(id=>{const g=GAMES.find(x=>x.id===id);return `<button class="k3 hfv c-white" data-id="${id}" aria-label="${g.name}"><i>${g.icon}</i></button>`}).join('')}</div>
-  <div class="hst">${HSTAT.map(([k,e,n])=>`<div class="hs1${st[k]<35?' low':''}" data-k="${k}"><i>${e}</i><b style="--v:${Math.round(st[k])}%"></b></div>`).join('')}</div>
+  <div class="hst">${HSTAT.map(([k,e,n])=>`<div class="hs1${st[k]<35?' low':''}" data-k="${k}"><i>${hsi(k)}</i><b style="--v:${Math.round(st[k])}%"></b></div>`).join('')}</div>
   <div class="hrn k3 pill c-white">${rm.n}</div>
   <div class="hsol">${BABY}</div><div class="hbyeol">${friend('bunny','front')}</div><div class="hbub"></div>
   <button class="k3 cb3 c-white hnav hl" aria-label="왼쪽 방">◀</button><button class="k3 cb3 c-white hnav hr" aria-label="오른쪽 방">▶</button>
@@ -52,7 +53,7 @@ function houseDraw(){const old=document.getElementById('house');old&&old.remove(
   h.querySelector('.hav').onclick=()=>{S.tap();showStart()};h.querySelector('.hset').onclick=()=>{$('setb').click()};hpos();hlay(h,rm);const sol=h.querySelector('.hsol .baby')||h.querySelector('.hsol svg');
   // 상태가 낮으면 솔이 머리 위에 부탁 말풍선
   const low=HSTAT.filter(([k])=>st[k]<35).sort((a,b)=>st[a[0]]-st[b[0]])[0],bub=h.querySelector('.hbub');
-  if(low){bub.innerHTML=`<i>${low[1]}</i>`;bub.classList.add('on');bub.onclick=()=>{S.tap();say(low[2]+'! '+HROOMS.find(r=>r.id===low[3]).n+'에 가 볼까요?');const ri=HROOMS.findIndex(r=>r.id===low[3]);if(ri!==HROOM){HROOM=ri;LS.set('hroom',HROOM);houseDraw()}}}
+  if(low){bub.innerHTML=`<i>${hsi(low[0])}</i>`;bub.classList.add('on');bub.onclick=()=>{S.tap();say(low[2]+'! '+HROOMS.find(r=>r.id===low[3]).n+'에 가 볼까요?');const ri=HROOMS.findIndex(r=>r.id===low[3]);if(ri!==HROOM){HROOM=ri;LS.set('hroom',HROOM);houseDraw()}}}
   const sp=h.querySelector('.hsol');const pose=k=>{const b=sp.querySelector('svg')?.parentElement||sp;sp.dataset.p=k};pose(low?(low[0]==='s'?'think':low[0]==='h'?'think':low[0]==='c'?'cry':'shy'):'idle');
   sp.onclick=()=>{const L=[['cheer2','히히, 간지러워!'],['happy','나랑 놀자!'],['peek','까꿍!'],['wow','우와!'],['thumb','최고야!'],['run','달리기 시합!']],x=L[RI(L.length)];pose(x[0]);sp.classList.remove('hop');void sp.offsetWidth;sp.classList.add('hop');S.boing&&S.boing();say(x[1]);clearTimeout(sp._t);sp._t=setTimeout(()=>pose('idle'),1600);if(SAVE.st){SAVE.st.m=Math.min(100,SAVE.st.m+2);save()}};
   h.querySelectorAll('.hsp').forEach(b=>b.onclick=()=>{const s=rm.hs[+b.dataset.i];b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');say(s.t);setTimeout(()=>hgo(s.go),280)});
@@ -137,3 +138,5 @@ hubDraw();
 .hgw{display:flex;align-items:center;gap:18px;justify-content:center}.hgr{width:160px}.hgr svg{width:100%}.hgm{display:flex;flex-direction:column;gap:6px;font-size:18px}.hgm b{font-size:44px;color:#ff6f91}
 @media (orientation:landscape){.house .hspots .hsp{top:var(--y)!important}.hrn{top:84px;bottom:auto;left:auto;right:10px;translate:none}.hst{top:150px!important}}
 `;document.head.appendChild(s)}
+
+{const s=document.createElement('style');s.textContent=`.hs1 i img{width:26px;height:26px;object-fit:contain;display:block}.hbub i img{width:46px;height:46px;object-fit:contain}.hsc{display:flex;align-items:center;gap:6px}.hsc img{width:30px;height:30px}#wgive img{height:1.4em!important;width:auto!important;vertical-align:middle}`;document.head.appendChild(s)}

@@ -32,6 +32,52 @@ button{cursor:pointer}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .small{font-size:13px;color:var(--mute)}
 pre,.scroll{overflow-x:auto}
+
+.topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;border-bottom:2px solid var(--gold)}
+.barin{display:flex;align-items:center;gap:10px;min-height:56px}
+.brand{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:22px}
+.btn.sm{height:38px;font-size:14px;background:transparent;color:#f1d58f;border-color:#d6b46c}
+.btn.big{height:54px;font-size:17px;border-radius:12px}
+.s1{background:var(--navy);color:#fff;min-height:calc(100vh - 58px);min-height:calc(100dvh - 58px)}
+.s1in{padding-top:clamp(28px,7vh,80px);padding-bottom:40px;max-width:720px}
+.s1 h1{font-size:clamp(28px,5vw,42px);font-weight:700}
+.lead{color:#c9d3e6;margin:12px 0 22px}
+.sf input{width:100%;height:58px;border-radius:12px;border:0;background:#fff;color:#141a26;padding:0 18px;font-size:17px}
+.sfb{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}
+.btn.ghost2{background:#1b315a;color:#fff;border-color:#3a4f78}
+.cl{margin:26px 0 8px;font-size:14px;color:#9fb0cf}
+.s2 .wrap{max-width:900px}
+.where{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:18px 0 4px;color:var(--mute);font-size:15px}
+.where b{color:var(--ink)}
+.lnk{border:0;background:none;color:var(--accent);font-weight:600;padding:8px 4px;min-height:40px}
+.sh{font-size:clamp(22px,3vw,28px);margin:6px 0 14px}
+.pres{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.pre{flex:none;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-size:14px;font-weight:600}
+.pre.on{background:var(--gold);color:#1b1407;border-color:var(--gold)}
+.gh{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 8px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+@media(max-width:600px){.tg{grid-template-columns:1fr 1fr}}
+.tile{position:relative;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:14px 14px 14px 46px;min-height:72px}
+.tile i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:2px}
+.tile b{display:block;font-size:16px;line-height:1.3}
+.tile span{display:block;font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+.tile::before{content:"";position:absolute;left:14px;top:18px;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);background:var(--bg)}
+.tile[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--card))}
+.tile[aria-pressed=true]::before{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 3px var(--card)}
+.go3{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin-top:24px;padding-bottom:env(safe-area-inset-bottom)}
+.go3in{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:10px;padding-bottom:10px;max-width:900px}
+.go3in .btn{min-width:160px}
+#selCnt{font-weight:600}
+@media(max-width:600px){.tile{padding:12px 10px 12px 40px}.tile::before{left:11px}.tile b{font-size:14.5px}.tile span{font-size:12px}.cards{grid-template-columns:1fr 1fr!important;gap:10px;padding-top:14px}.card{padding:14px 12px 12px;gap:4px}.card .role-sub{display:none}.card h3{font-size:15px}.big{font-size:26px}.big small{font-size:13px}.card .meta{font-size:12.5px}.card .tag:not(.w){display:none}.card .btn{height:36px;font-size:13px}.smp{display:block}.card .meta{white-space:normal}}
+.sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
+.sc{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:4px 14px;font-size:14px}
+.sc b{font-weight:700}
+.cond{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.cond .opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;color:var(--ink);margin:0}
+.cond select{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.cond label{display:flex;gap:8px;align-items:center;font-size:15px}
+.cond input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}.nw{white-space:normal}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -62,12 +108,11 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){.instg{grid-template-columns:minmax(0,1fr)}.qrw{display:none}}
 .loc .btn{height:36px;font-size:14px;background:#1b315a;color:#fff;border-color:#3a4f78}
 </style>
-<header class="top"><div class="wrap">
-  <div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between">
-    <h1>시설 인건비 시세 조사기</h1>
-    <button class="btn" id="inst" type="button" style="background:transparent;color:#f1d58f;border-color:#d6b46c">앱으로 설치</button>
-  </div>
-  <div id="instBox" hidden style="margin-top:14px;background:#1b315a;border:1px solid #3a4f78;border-radius:12px;padding:16px;color:#dfe6f3;font-size:15px">
+<header class="topbar"><div class="wrap barin">
+  <button class="ib" id="back" type="button" aria-label="뒤로" hidden>←</button>
+  <b class="brand">시설 인건비 시세 조사기</b>
+  <button class="btn sm" id="inst" type="button">앱으로 설치</button>
+</div><div class="wrap">  <div id="instBox" hidden style="margin-top:14px;background:#1b315a;border:1px solid #3a4f78;border-radius:12px;padding:16px;color:#dfe6f3;font-size:15px">
     <div class="instg">
       <div>
         <b style="color:#fff;font-size:17px">앱으로 설치하기</b>
@@ -81,20 +126,28 @@ pre,.scroll{overflow-x:auto}
       <div class="qrw" style="text-align:center"><div id="qr" style="background:#fff;padding:8px;border-radius:8px;width:132px;height:132px"></div><span style="font-size:12px;color:#c9d3e6">휴대폰 카메라로 찍기</span></div>
     </div>
   </div>
-  <p>건물명·주소나 내 위치로 주변 시설 직종 월급 시세를 계산해요.<br>법정 최소 기준과 산출근거까지 함께 보여 드려요.</p>
-  <form class="search" id="f">
-    <input id="q" autocomplete="off" placeholder="건물명이나 주소 입력 (예: 서울 강동구 고덕비즈밸리로2가길 6)" aria-label="건물명 또는 주소">
-    <button class="btn" id="myloc" type="button" style="height:52px;background:#1b315a;color:#fff;border-color:#3a4f78">내 위치</button>
-    <button class="btn pri" id="go">시세 조회</button>
-  </form>
-  <div class="opts">
-    <label>기준연도 <select id="yr"><option value="2027">2027년 (최저임금 10,700원)</option><option value="2026">2026년 (최저임금 10,320원)</option></select></label>
-    <label>평균 범위 <select id="rg"><option value="sgg">같은 시·군·구</option><option value="sido" selected>같은 시·도</option><option value="region">같은 권역</option><option value="all">전국</option></select></label>
-    <label><input type="checkbox" id="ex" checked> 최저임금 월환산 미만 표본 제외 (단시간 추정)</label>
-  </div>
-  <div class="chips" id="chips"></div>
-  <div class="loc" id="loc"></div>
 </div></header>
+
+<section class="s1" id="s1"><div class="wrap s1in">
+  <h1>어느 건물의 인건비 시세를 볼까요?</h1>
+  <p class="lead">건물명·주소를 넣거나 내 위치를 누르세요.<br>주변 채용공고 시세와 법정 최소, 원가까지 계산해 드려요.</p>
+  <form id="f" class="sf">
+    <input id="q" autocomplete="off" enterkeyhint="search" placeholder="예: 서울 강동구 고덕비즈밸리로2가길 6" aria-label="건물명 또는 주소">
+    <div class="sfb"><button class="btn big ghost2" id="myloc" type="button">내 위치</button><button class="btn big pri" id="go">다음</button></div>
+  </form>
+  <div class="loc" id="loc"></div>
+  <p class="cl">자주 보는 현장</p>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<section class="s2" id="s2" hidden><div class="wrap">
+  <div class="where"><span id="w2"></span><button class="lnk" type="button" data-go="1">주소 바꾸기</button></div>
+  <h2 class="sh">보고 싶은 직종을 골라 주세요</h2>
+  <div class="pres" id="pres"></div>
+  <div id="tiles"></div>
+</div>
+<div class="go3"><div class="wrap go3in"><span id="selCnt"></span><button class="btn big pri" id="toRes" type="button">결과 보기</button></div></div>
+</section>
 
 <style>
 .filt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:20px 0 0}
@@ -121,8 +174,15 @@ pre,.scroll{overflow-x:auto}
 .empty{padding:28px 0;color:var(--mute)}
 .notice{margin:6px 0 0;font-size:14px;color:var(--mute)}
 </style>
-<main class="wrap">
-  <div class="filt" id="filt"></div>
+<main class="wrap" id="s3" hidden>
+  <div class="sum"><button class="sc" type="button" data-go="1" id="sLoc"></button><button class="sc" type="button" data-go="2" id="sJob"></button><button class="sc" type="button" id="sCond" aria-expanded="false">조건 <b id="sCondT"></b></button></div>
+  <div class="cond" id="condBox" hidden>
+  <div class="opts">
+    <label>기준연도 <select id="yr"><option value="2027">2027년 (최저임금 10,700원)</option><option value="2026">2026년 (최저임금 10,320원)</option></select></label>
+    <label>평균 범위 <select id="rg"><option value="sgg">같은 시·군·구</option><option value="sido" selected>같은 시·도</option><option value="region">같은 권역</option><option value="all">전국</option></select></label>
+    <label><input type="checkbox" id="ex" checked> 최저임금 월환산 미만 표본 제외 (단시간 추정)</label>
+  </div>
+  </div>
   <section id="cards" class="cards" aria-live="polite"></section>
   <p class="notice" id="notice"></p>
 
@@ -523,26 +583,26 @@ function legal(role){
 }
 function run(){
   st.yr=$('yr').value; st.rg=$('rg').value; st.ex=$('ex').checked;
-  st.demo=!$('q').value.trim(); st.loc=parse($('q').value.trim()||SITES[0][1]);
+  st.loc=parse($('q').value.trim());
   st.rates={...RATES[st.yr]};
   renderLoc();
   if(!st.loc||!st.loc.sido){ $('cards').innerHTML=`<div class="empty">${st.loc?'주소에서 시·도를 찾지 못했어요. 시·도나 시·군·구를 함께 입력하거나, 건물명이면 위의 [주소 추정]을 눌러 주세요.':'건물명이나 주소를 입력하고 시세 조회를 눌러 주세요.'}</div>`; $('detail').hidden=true; $('notice').textContent=''; return; }
   ROLES.forEach(r=>st.res[r.k]=calc(r.k));
   renderCards(); renderRates(); renderCost(); if(st.open) renderDetail(st.open);
-  try{if(!st.demo) localStorage.setItem('wg_q',JSON.stringify({q:$('q').value,yr:st.yr,rg:st.rg,ex:st.ex}))}catch(e){}
+  try{localStorage.setItem('wg_q',JSON.stringify({q:$('q').value,yr:st.yr,rg:st.rg,ex:st.ex}))}catch(e){}
 }
 function renderLoc(){
   const l=st.loc, el=$('loc');
   if(!l){el.innerHTML='';return;}
-  el.innerHTML=l.sido?`${st.demo?'<span style="color:#c9d3e6">예시 주소로 보여 드리는 중 ·</span> ':''}인식된 위치 <b>${esc(l.sido)} ${esc(l.sgg||'')}</b> · ${esc(l.reg)} 권역 <button class="btn" id="guess" type="button">건물명으로 주소 다시 추정</button>`:`<span>위치를 찾지 못했어요.</span> <button class="btn" id="guess" type="button">건물명으로 주소 추정 (Claude)</button>`;
-  $('guess').onclick=guess;
+  el.innerHTML=l.sido?`인식된 위치 <b>${esc(l.sido)} ${esc(l.sgg||'')}</b> · ${esc(l.reg)} 권역`:`<span>위치를 찾지 못했어요.</span> <button class="btn" id="guess" type="button">건물명으로 주소 추정 (Claude)</button>`;
+  if($('guess')) $('guess').onclick=guess;
 }
 function renderCards(){
   const yrTxt=st.yr==='2027'?'2027년 환산':'2026년 공고 기준';
   const vis=ROLES.filter(r=>st.sel.has(r.k)); if(!vis.length){ $('cards').innerHTML='<div class="empty">위에서 볼 직종을 하나 이상 골라 주세요.</div>'; return; }
   $('cards').innerHTML=vis.map(r=>{const x=st.res[r.k]; const below=x.n&&x.med<x.legal.total;
     return `<article class="card${st.open===r.k?' on':''}"><h3>${r.n}</h3><div class="role-sub">${r.s}</div>
-    ${x.n?`<div class="big num">${man(x.med)}<small>만원</small></div><div class="meta num">${man(x.lo)} ~ ${man(x.hi)}만원 · 표본 ${x.n}건</div>`:`<div class="big">—</div><div class="meta">이 범위에 표본이 없어요</div>`}
+    ${x.n?`<div class="big num">${man(x.med)}<small>만원</small></div><div class="meta num">${man(x.lo)} ~ ${man(x.hi)}만원<span class="smp"> · 표본 ${x.n}건</span></div>`:`<div class="big">—</div><div class="meta">이 범위에 표본이 없어요</div>`}
     <div style="display:flex;flex-wrap:wrap;gap:4px">${x.widened?`<span class="tag">범위 확대: ${LVN[x.used]}</span>`:''}${below?'<span class="tag w">법정 최소보다 낮음</span>':x.n?'<span class="tag g">법정 최소 충족</span>':''}</div>
     <div class="meta num">법정 최소 ${won(x.legal.total)}</div>
     <button class="btn" data-open="${r.k}" type="button">${st.open===r.k?'근거 닫기':'산출근거 보기'}</button></article>`}).join('');
@@ -613,17 +673,28 @@ function text(){
 async function copyTxt(){ if(!st.loc?.sido) return; try{await navigator.clipboard.writeText(text()); flash('복사했어요. 엑셀에 바로 붙여 넣을 수 있어요.');}catch(e){flash('복사가 막혀 있어요. AI 분석 탭 아래에 텍스트를 띄웠어요.'); const o=$('aiOut'); o.hidden=false; o.textContent=text();} }
 function flash(m){$('msg').textContent=m; clearTimeout(flash.t); flash.t=setTimeout(()=>$('msg').textContent='',5000);}
 
-function renderFilt(){
-  $('filt').innerHTML=`<span class="small" style="font-weight:600;color:var(--ink)">볼 직종</span>`+GROUPS.map(g=>`<span class="grp"><button class="gl" type="button" data-g="${g}">${g}</button>${ROLES.filter(r=>r.g===g).map(r=>`<label class="fc"><input type="checkbox" data-r="${r.k}"${st.sel.has(r.k)?' checked':''}>${r.n}</label>`).join('')}</span>`).join('')+`<button class="btn ghost all" type="button" id="selAll" style="height:36px">전체</button><button class="btn ghost all" type="button" id="selNone" style="height:36px">해제</button>`;
+const PRESETS=[['건물 종합관리',['chief','elec','mech','fire','guard','park','clean']],['물류·냉동창고',['chief','elec','refr','shift','fire','safety','guard','clean']],['경비·미화·안내',['guard','park','info','clean']],['전체 직종',ROLES.map(r=>r.k)]];
+function renderTiles(){
+  $('pres').innerHTML=PRESETS.map((p,i)=>`<button class="pre${p[1].length===st.sel.size&&p[1].every(k=>st.sel.has(k))?' on':''}" type="button" data-p="${i}">${p[0]}</button>`).join('')+`<button class="pre" type="button" data-p="x">모두 해제</button>`;
+  $('tiles').innerHTML=`<div class="tg">${ROLES.map(r=>`<button class="tile" type="button" data-r="${r.k}" aria-pressed="${st.sel.has(r.k)}"><i>${r.g}</i><b>${r.n}</b><span>${r.s}</span></button>`).join('')}</div>`;
+  $('selCnt').textContent=st.sel.size?`${st.sel.size}개 직종 선택`:'직종을 골라 주세요';
+  $('toRes').disabled=!st.sel.size;
 }
-function selSave(){ try{localStorage.setItem('wg_roles',JSON.stringify([...st.sel]))}catch(e){} if(st.open&&!st.sel.has(st.open)){st.open=null;$('detail').hidden=true;} if(st.loc?.sido) renderCards(); }
-$('filt').addEventListener('change',e=>{const k=e.target.dataset.r; if(!k) return; e.target.checked?st.sel.add(k):st.sel.delete(k); selSave();});
-$('filt').addEventListener('click',e=>{const t=e.target;
-  if(t.dataset.g){ const ks=ROLES.filter(r=>r.g===t.dataset.g).map(r=>r.k), on=ks.every(k=>st.sel.has(k)); ks.forEach(k=>on?st.sel.delete(k):st.sel.add(k)); renderFilt(); selSave(); }
-  if(t.id==='selAll'){ ROLES.forEach(r=>st.sel.add(r.k)); renderFilt(); selSave(); }
-  if(t.id==='selNone'){ st.sel.clear(); renderFilt(); selSave(); }});
-try{const s=JSON.parse(localStorage.getItem('wg_roles')||'null'); if(Array.isArray(s)) st.sel=new Set(s.filter(k=>RN[k]));}catch(e){}
-renderFilt();
+function selSave(){ try{localStorage.setItem('wg_roles',JSON.stringify([...st.sel]))}catch(e){} if(st.open&&!st.sel.has(st.open)){st.open=null;$('detail').hidden=true;} }
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('[data-r]'); if(!t) return; const k=t.dataset.r; st.sel.has(k)?st.sel.delete(k):st.sel.add(k); selSave(); renderTiles();});
+$('pres').addEventListener('click',e=>{const t=e.target.closest('[data-p]'); if(!t) return; st.sel=new Set(t.dataset.p==='x'?[]:PRESETS[+t.dataset.p][1]); selSave(); renderTiles();});
+try{const s=JSON.parse(localStorage.getItem('wg_roles')||'null'); st.sel=new Set(Array.isArray(s)&&s.length?s.filter(k=>RN[k]):PRESETS[0][1]);}catch(e){ st.sel=new Set(PRESETS[0][1]); }
+renderTiles();
+const VIEWS={start:'s1',jobs:'s2',result:'s3'};
+function show(v){ if(v!=='start'&&!st.loc?.sido) v='start'; for(const [k,id] of Object.entries(VIEWS)) $(id).hidden=k!==v; $('back').hidden=v==='start'; if(v==='jobs'){ $('w2').innerHTML=`<b>${esc(st.loc.sido)} ${esc(st.loc.sgg||'')}</b> · ${esc(st.loc.reg)} 권역`; renderTiles(); } if(v==='result') summ(); window.scrollTo(0,0); }
+function go(v){ if(location.hash==='#'+v) show(v); else location.hash=v; }
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'start'));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]'); if(t) go(t.dataset.go==='1'?'start':'jobs');});
+$('back').onclick=()=>{ history.length>1?history.back():go('start'); };
+function summ(){ const l=st.loc; $('sLoc').innerHTML=`위치 <b>${esc(l.sido)} ${esc(l.sgg||'')}</b>`; $('sJob').innerHTML=`직종 <b>${st.sel.size}개</b>`; $('sCondT').textContent=`${st.yr}년 · ${LVN[st.rg]}`; }
+$('sCond').onclick=()=>{ const b=$('condBox'); b.hidden=!b.hidden; $('sCond').setAttribute('aria-expanded',!b.hidden); };
+function toJobs(){ st.loc=parse($('q').value.trim()); renderLoc(); if(st.loc&&st.loc.sido) go('jobs'); }
+$('toRes').onclick=()=>{ if(!st.sel.size) return; run(); go('result'); };
 const CAP=[['서울',37.5665,126.978],['부산',35.1796,129.0756],['대구',35.8714,128.6014],['인천',37.4563,126.7052],['광주',35.1595,126.8526],['대전',36.3504,127.3845],['울산',35.5384,129.3114],['세종',36.48,127.289],['경기',37.2636,127.0286],['강원',37.8813,127.7298],['충북',36.6424,127.489],['충남',36.6588,126.6728],['전북',35.8242,127.148],['전남',34.8161,126.4629],['경북',36.576,128.5056],['경남',35.2383,128.6924],['제주',33.4996,126.5312]];
 $('myloc').onclick=()=>{
   const say=t=>{$('loc').innerHTML=`<span style="color:#f1d58f">${esc(t)}</span>`;};
@@ -636,11 +707,11 @@ $('myloc').onclick=()=>{
       q=[a.province||a.state||'',a.city||a.county||'',a.borough||a.city_district||a.district||'',a.suburb||a.town||a.village||''].filter(Boolean).join(' '); }catch(e){}
     if(!parse(q)?.sido){ let best=null,bd=1e9; CAP.forEach(c=>{const d=(c[1]-la)**2+(c[2]-lo)**2; if(d<bd){bd=d;best=c;}}); q=best[0]+' '+(q||''); }
     b.disabled=false; b.textContent='내 위치';
-    $('q').value=q.trim(); run();
+    $('q').value=q.trim(); toJobs();
   },err=>{ b.disabled=false; b.textContent='내 위치'; say(err.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 위치를 허용해 주세요.':'위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.'); },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
 };
-document.getElementById('f').addEventListener('submit',e=>{e.preventDefault(); run();});
-['yr','rg','ex'].forEach(id=>$(id).onchange=run);
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault(); $('q').blur(); toJobs();});
+['yr','rg','ex'].forEach(id=>$(id).onchange=()=>{ run(); summ(); });
 $('basis').onchange=()=>{st.ov={}; renderCost();};
 $('addRow').onclick=()=>{st.rows.push(['mech',1]); renderCost();};
 $('copyTxt').onclick=copyTxt;
@@ -650,7 +721,7 @@ const pCalc=()=>{const n=Math.max(1,+$('pCnt').value||1), f=+$('pPat').value, ne
 $('postBtn').onclick=()=>{$('postBox').hidden=!$('postBox').hidden; pCalc();};
 $('pAdd').onclick=()=>{const k=$('pRole').value, need=pCalc(); st.rows.push([k,need]); renderCost(); flash(`${RN[k]} ${need}명을 원가표에 넣었어요.`);};
 $('chips').innerHTML=SITES.map((s,i)=>`<button class="chip" type="button" data-s="${i}">${esc(s[0])}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('[data-s]'); if(!b) return; $('q').value=SITES[+b.dataset.s][1]; run();};
+$('chips').onclick=e=>{const b=e.target.closest('[data-s]'); if(!b) return; $('q').value=SITES[+b.dataset.s][1]; toJobs();};
 $('cards').onclick=e=>{const b=e.target.closest('[data-open]'); if(!b) return; const k=b.dataset.open; if(st.open===k){st.open=null; $('detail').hidden=true; renderCards(); return;} st.open=k; renderCards(); renderDetail(k); $('detail').scrollIntoView({behavior:'smooth',block:'start'});};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t)); ['cost','ai','hist','ref'].forEach(k=>$('tp-'+k).hidden=k!==t.dataset.t);});
 $('sumT').innerHTML='<thead><tr><th>직종</th><th>지역</th><th class="r">월급 범위</th><th>기준일</th><th>출처</th></tr></thead><tbody>'+SUM.map(s=>`<tr><td>${RN[s[0]]}</td><td>${s[1]}</td><td class="r num">${s[2]}~${s[3]}만원</td><td>${s[4]}</td><td><a href="${s[5]}" target="_blank" rel="noopener">${s[1]==='전국'?'고용24 공고 분석':'공고 10건 모음'}</a></td></tr>`).join('')+'</tbody>';
@@ -689,7 +760,7 @@ function renderHist(list){
   const L=$('histL');
   if(!list.length){ L.innerHTML='<li class="small">아직 저장한 조회가 없어요. 원가 계산 탭의 [이 조회 저장]을 눌러 보세요.</li>'; return; }
   L.innerHTML=list.map(h=>`<li><div><b>${esc(h.loc)}</b> <span class="small">${esc(h.q)} · ${esc(h.yr)}년 · ${esc(LVN[h.rg]||'')}</span><br><span class="small num">${(h.rows||[]).map(r=>`${esc(RN[r.k]||'')} ${r.med?man(r.med)+'만':'—'}`).join(' · ')} · 월 합계 ${won(h.total||0)}</span><br><span class="small">${new Date(h.ts).toLocaleString('ko-KR')}</span></div><div style="display:flex;gap:6px"><button class="btn" type="button" data-load="${esc(h.id)}">불러오기</button><button class="btn ghost" type="button" data-rm="${esc(h.id)}">삭제</button></div></li>`).join('');
-  L.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const h=list.find(x=>x.id===b.dataset.load); $('q').value=h.q; $('yr').value=h.yr; $('rg').value=h.rg; $('ex').checked=h.ex!==false; run(); window.scrollTo({top:0,behavior:'smooth'});});
+  L.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const h=list.find(x=>x.id===b.dataset.load); $('q').value=h.q; $('yr').value=h.yr; $('rg').value=h.rg; $('ex').checked=h.ex!==false; run(); go('result');});
   L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!db){ try{localStorage.setItem('wg_hist',JSON.stringify(lh().filter(x=>x.id!==b.dataset.rm)));}catch(e){} renderHist(lh()); return; } try{await db.collection('data/users/'+uid).doc(b.dataset.rm).delete();}catch(e){flash('삭제하지 못했어요.');}});
 }
 async function csv(){
@@ -707,7 +778,7 @@ async function csv(){
 $('csv').onclick=csv; $('save').onclick=save;
 
 try{const s=JSON.parse(localStorage.getItem('wg_q')||'null'); if(s){$('q').value=s.q||''; $('yr').value=s.yr||'2027'; $('rg').value=s.rg||'sido'; $('ex').checked=s.ex!==false;}}catch(e){}
-run();
+{ const v=location.hash.slice(1); if($('q').value.trim()){ st.loc=parse($('q').value.trim()); if(st.loc?.sido) run(); } show(VIEWS[v]?v:'start'); }
 $('q').addEventListener('focus',e=>{ if(e.target.value) e.target.select(); });
 
 const APP='https://soneyn21-crypto.github.io/soneyn/wage/', ART='https://claude.ai/artifact/NS31KHppzcJ4Z8qyU92Fhp';

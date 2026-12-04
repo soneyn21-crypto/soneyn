@@ -74,7 +74,9 @@ const UD=[
 
 // 기존 등급 번호 이동(유니크 추가): 영웅 이상 +1
 UD.forEach(u=>{if(u.g>=2)u.g++});
+['u16','u17','u18','u19','u20'].forEach(id=>{const u=UD.find(x=>x.id===id);u.g=2;u.dmg=Math.round(u.dmg*1.7)});
 // ── 새 유닛 98종 (A01~A70 일반~영웅, L01~L28 전설~히든) ──
+const REMAKE=[]; // 그림 다시 받을 유닛(지금은 게임에서 뺌)
 const NEWU=[
  ['A01','사과 다람쥐',0],['A02','포도알 새총 생쥐',0],['A03','귤 원반 거북',0],['A04','레몬 물총 오리',0],['A05','키위 볼링 고슴도치',0],
  ['A06','땅콩 대포 햄스터',0],['A07','솔방울 부엉이',0],['A08','밤송이 두더지',0],['A09','블루베리 청개구리',0],['A10','수박씨 펭귄',0],
@@ -110,10 +112,12 @@ NEWU.forEach(([id,n,g],i)=>{const role=ROLE_FIX[id]||roleGuess(n,i),rate={boss:.
  mul={boss:1.2,mob:.85,ctrl:.7,sup:.6}[role],sp=SP_BY[role][(i*7)%SP_BY[role].length],t=tagGuess(n);
  const u={id,n,g,t,role,dmg:Math.round(DPS[g]*mul/rate),rate:Math.round(rate*100)/100,sp,rng:RRNG[g]+(role==='boss'?40:role==='sup'?-15:0),p:'fx_star',d:''};
  if(sp==='aoe')u.r=40+g*4;if(sp==='chain')u.n2=3+(g>>1);if(sp==='multi')u.n2=3;if(sp==='freeze'||sp==='stun')u.ch=.2+g*.02;if(t==='sky')u.aa=1;if(g>=LEG)u.sm=1;
- UD.push(u)});
+ REMAKE.push(u)});
 // 기존 유닛 역할
 UD.forEach(u=>{if(u.role)return;u.role=['snipe','pen','single'].includes(u.sp)&&!u.pas?'boss':['aoe','chain','pierce','multi','burnAoe','poison','burn'].includes(u.sp)?'mob':['slow','freeze','stun','push','pool','under'].includes(u.sp)?'ctrl':u.pas?'sup':'boss';
  if(['bossDmg','bossStun','gem'].includes(u.pas))u.role='boss';if(['gDmg','gSpd','discount','coinKill','mergeMana','reveal'].includes(u.pas))u.role='sup'});
+// 흰 얼굴이 지워져 다시 받을 유닛: 지금은 뺌
+const BROKEN=['u17','u31','u34','u36','u38'];for(let i=UD.length-1;i>=0;i--)if(BROKEN.includes(UD[i].id))REMAKE.push(...UD.splice(i,1));
 const U={};UD.forEach(u=>{u.rng=u.rng||RRNG[u.g];U[u.id]=u});
 // ── 스킬: 등급별 개수 (일반1 희귀2 유니크3 영웅4 전설5 신화5+광역1 초월5+초월기2 히든 광역3+필살1) ──
 // k: proc(맞힐 때 확률) / aura(늘 켜짐) / act(게이지 차면 발동) / ult(3번째 발동마다 큰 기술)
@@ -136,7 +140,7 @@ const SIGN={storm:'장미 폭풍',beam:'달빛 광선',wave:'단풍 파도',thun
 const UNAME={L20:['청룡 승천','뇌운 강림'],L21:['백호 섬광참','금강 포효'],L22:['불사의 날개','염화 강림'],L23:['현무 결계','북해 해일'],L24:['황룡 광휘','중앙의 심판'],L25:['상서로운 빛','무지개 강림'],
  u46:['은하 유성우','고래의 노래'],u47:['거신의 주먹','과수원 대지진'],u48:['세 가지 소원','램프의 폭발'],
  L26:['꽥 충격파','오리 행진','고무 폭탄','대장 꽥!!!'],L27:['거품 폭탄','작살 난사','심해 소용돌이','냥 해일'],L28:['팥 폭탄','붕어 떼','김 모락모락','황금 붕어빵'],u49:['미러볼 광선','디스코 웨이브','거꾸로 스텝','피버 타임'],u50:['홍차 소나기','티백 폭탄','우유 거품','홍차 해일']};
-const UFX={L20:'sfx_20',L21:'sfx_17',L22:'sfx_09',L23:'sfx_08',L24:'sfx_15',L25:'sfx_11',u44:'sfx_10',L12:'sfx_10',L11:'sfx_05',L15:'sfx_01',L05:'sfx_01',L06:'sfx_03'};
+const UFX0={L20:'sfx_20',L21:'sfx_17',L22:'sfx_09',L23:'sfx_08',L24:'sfx_15',L25:'sfx_11',u44:'sfx_10',L12:'sfx_10',L11:'sfx_05',L15:'sfx_01',L05:'sfx_01',L06:'sfx_03'};
 function seedR(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;return()=>{h=(h*1103515245+12345)>>>0;return(h>>>8)/16777216}}
 function mk(k,e,p,n){return{k,e,p,n:n||SKN[e]}}
 function genSkills(u){const r=seedR(u.id),R=u.role,g=u.g,pre=u.n.split(' ')[0];
@@ -152,7 +156,7 @@ function genSkills(u){const r=seedR(u.id),R=u.role,g=u.g,pre=u.n.split(' ')[0];
  if(g>=5){const nm=UNAME[u.id]||[];L.push(mk('ult',ULT[R],8+(g-5)*4,nm[0]||pre+' '+SKN[ULT[R]]));L[L.length-1].t=g===5?'광역기':'초월기'}
  if(g===6){const nm=UNAME[u.id]||[];const o=ULT[other[Math.floor(r()*3)]];L.push(mk('ult',o,12,nm[1]||pre+' '+SKN[o]));L[L.length-1].t='초월기'}
  return L}
-UD.forEach(u=>{u.sks=genSkills(u);u.ufx=UFX[u.id];u.hasMana=u.sks.some(s=>s.k==='act'||s.k==='ult');
+UD.forEach(u=>{u.sks=genSkills(u);u.ufx=null;u.hasMana=u.sks.some(s=>s.k==='act'||s.k==='ult');
  u.bossB=0;u.critB=0;u.sks.forEach(s=>{if(s.e==='bossx')u.bossB+=s.p;if(s.e==='crit')u.critB+=s.p});
  if(!u.d)u.d=ROLE_N[u.role]+' · '+u.sks.map(s=>s.n).join(', ')});
 
@@ -169,10 +173,11 @@ const RECIPES=[
  {k:'L24',need:['L11','u43','L04'],c:1200},{k:'L25',need:['L13','L19','L05'],c:1200},
  {k:'L26',need:['A04','A45','u17'],c:500,hid:1},{k:'L27',need:['A39','A68','A62'],c:500,hid:1},{k:'L28',need:['A13','A47','A48'],c:500,hid:1}
 ];
+RECIPES.splice(0,RECIPES.length,...RECIPES.filter(r=>U[r.k]&&r.need.every(n=>U[n])));
 const MERGE_OK=[1,1,1,.5,0,0,0,0]; // 등급별 합성 성공률(영웅→전설 50%)
 const SUMMON_P=[73,21,4.6,1.2,.15,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
 const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
-const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u17','A39','A41'];
+const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u16','u17'];
 
 
 // 몬스터 특성: fly 비행(비행 유닛 아니면 60% 피해) dig 땅속(주기적 무적) regen 회복 armor 방어 split 분열 rage 분노 hop 점프 fog 주변 보호
@@ -298,21 +303,14 @@ const FD=[{n:'딸기',r:12},{n:'키위',r:15},{n:'레몬',r:19},{n:'귤',r:23},{
 const FCOIN=[0,1,2,3,5,7,10,14,20,28,40];
 const BOSSHIT=[0,.006,.009,.013,.018,.025,.034,.046,.062,.082,.11];
 
-/* 보스 38종 (B 시트) — 맵마다 4~5종이 돌아가며 나오고 100라운드째는 맵 대왕 */
-const BOSS={
- b11:{n:'메가 꽃괴물',sk:'web'},b39:{n:'거대 슬라임',sk:'shell'},b13:{n:'가시 덩굴괴물',sk:'web'},b19:{n:'빅 와이번',sk:'dive'},
- b07:{n:'암석 골렘',sk:'shell'},b10:{n:'고대 로봇',sk:'stun'},b22:{n:'거대 게왕',sk:'shell'},b01:{n:'화염 드래곤',sk:'dash'},
- b33:{n:'유령 군주',sk:'dive'},b34:{n:'저주받은 기사',sk:'dash'},b43:{n:'암흑 마녀',sk:'web'},
- b29:{n:'야마왕',sk:'dash'},b30:{n:'천둥 코끼리',sk:'stun'},b44:{n:'정령의 여왕',sk:'shell'},b03:{n:'번개 드래곤',sk:'stun'},
- b23:{n:'심해 앵글러',sk:'dive'},b18:{n:'메카 상어',sk:'dash'},b47:{n:'바다의 여제',sk:'web'},b06:{n:'바다의 해룡',sk:'dash'},
- b09:{n:'화산 골렘',sk:'shell'},b42:{n:'불의 여왕',sk:'stun'},b24:{n:'용암 거미왕',sk:'web'},b48:{n:'태양의 거신',sk:'stun'},
- b31:{n:'외계 지배자',sk:'web'},b32:{n:'거대 타이탄',sk:'shell'},b45:{n:'폭풍의 신',sk:'stun'},b46:{n:'바람의 신수',sk:'dash'},
- b14:{n:'사막 모래왕',sk:'dive'},b15:{n:'미라 군주',sk:'web'},b38:{n:'시계탑 거인',sk:'stun'},b40:{n:'무지개 용왕',sk:'dash'},
- b08:{n:'얼음 골렘',sk:'shell'},b20:{n:'하늘의 거인',sk:'stun'},b37:{n:'별의 수호자',sk:'shell'},b02:{n:'빙결 드래곤',sk:'stun'},
- b36:{n:'달의 여왕',sk:'stun'},b49:{n:'달의 거신',sk:'dive'},b50:{n:'혼돈의 군주',sk:'dash'}};
-const BOSS_MAP=[['b11','b39','b13','b19'],['b07','b10','b22','b01'],['b33','b34','b43'],['b29','b30','b44','b03'],['b23','b18','b47','b06'],
- ['b09','b42','b24','b48'],['b31','b32','b45','b46'],['b14','b15','b38','b40'],['b08','b20','b37','b02'],['b36','b49','b50']];
-for(const k in BOSS)BOSS[k].img=k;
+/* 보스: 몬스터 대장들 (맵마다 3종 돌아가며 + 100라운드째 맵 대왕) — 픽셀 보스 38종은 다시 그려 받을 때까지 뺌 */
+const BOSS={};const BOSS_MAP=[];
+const LORDS=[['sdragon','딸기 아기용 대왕','dash'],['boar','꿀꿀이 장군','dash'],['grape','포도유령 여왕','web'],['tmonkey','감귤몽키 두목','stun'],['wshark','수박상어 장군','dash'],['flame','불꽃정령 대마왕','stun'],['bfairy','블루베리요정 여왕','shell'],['lduck','레몬오리 선장','dive'],['pbear','북극곰 대장','shell'],['moon','달빛정령 황제','stun']];
+const SKS=['dash','stun','web','shell','dive'];const USEDB=new Set();
+LORDS.forEach(([k,n,sk],mi)=>{const lo=mi*100-60,hi=mi*100+100;const lordKeys=LORDS.map(x=>x[0]);
+ const cand=Object.keys(MT).filter(x=>!lordKeys.includes(x)&&!USEDB.has(x)&&x!=='cat'&&MT[x].u>=lo&&MT[x].u<=hi).sort((p,q)=>MT[q].sz-MT[p].sz).slice(0,3);cand.forEach(x=>USEDB.add(x));
+ const pool=cand.map((x,i)=>{BOSS['b_'+x]={n:MT[x].n+' 대장',sk:SKS[(mi+i)%5],img:x};return 'b_'+x});BOSS['L_'+k]={n,sk,img:k};BOSS_MAP.push([...pool,'L_'+k])});
+
 MAPS.forEach((m,i)=>{const p=BOSS_MAP[i];m.boss=BOSS[p[p.length-1]];m.pool=p.slice(0,-1).map(k=>BOSS[k])});
 // 탄 그림이 없는 유닛(공용 탄 사용)
 const NOPROJ_IDS=["A02", "A03", "A04", "A05", "A06", "A08", "A10", "A12", "A14", "A18", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31", "A32", "A33", "A34", "A35", "A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43", "A44", "A45", "A46", "A47", "A48", "A49", "A50", "A51", "A52", "A53", "A54", "A55", "A56", "A57", "A58", "A59", "A60", "A61", "A62", "A63", "A64", "A65", "A66", "A67", "A68", "A69", "L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08", "L09", "L10", "L11", "L22", "L13", "L21", "L14", "L25", "L17", "L20", "L19", "L24", "L23", "L15", "L26", "L27", "L28"];
@@ -341,3 +339,9 @@ const MISSIONS=[
 // 뽑기
 const GACHA={n:{name:'뽑기권',p:[48,28,13,7,4],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,22,30,30,15,2.5,.5],ic:'pd_05'}};
 const SHARD_DUP=[5,6,8,10,15,20,25,25];
+
+// 간식 테마: 기본 과일, 진주로 개방, 개방한 테마마다 늘 켜지는 보너스(사용 중이 아니어도 개방만 하면 적용)
+const THEMES={
+ fruit:{n:'과일',cost:0,names:['딸기','키위','레몬','귤','사과','오렌지','식빵','햄버거','피자','케이크','생일케이크'],buff:'기본 테마',bv:{}},
+ sea:{n:'바다 해산물',cost:1200,names:['새우','흰동가리','노랑둥이','블루탱','금붕어','무지개 물고기','복어','꽃게','문어','상어','고래'],buff:'모든 유닛 공격속도 +6% · 스킬 게이지 +10%',bv:{spd:.06,mana:.1}},
+ cook:{n:'오늘의 요리',cost:2500,names:['달걀','감자','양파','당근','버터','쌀밥','달걀프라이','김밥','볶음밥','피자','딸기 케이크'],buff:'모든 유닛 공격력 +8% · 간식 코인 +20%',bv:{dmg:.08,fruit:.2}}};

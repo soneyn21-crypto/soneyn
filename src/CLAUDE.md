@@ -202,3 +202,5 @@
 - 12/4 23시: 그림자 맞추기 pz_shadow(up.js 끝, puz): SHSETS 4묶음(바다·과일채소·목욕·반짝 아이콘)이 클리어마다 순환, 3~6개(lv), 화면에 맞는 격자 자동 선택, 아래 칸 그림을 끌어 그림자에 놓으면 색이 채워짐, 8초 멈추면 그림자 반짝 힌트. 스티커 놀이 stickers(art): 배경 4곳(마당·놀이방·거실·주방), 아래 스티커 칸에서 끌어 붙이기·옮기기·눌러서 통통·휴지통으로 떼기, SAVE.stb[배경]에 저장, 5개 붙이면 '다 했어요' 버튼→win. 시험 /tmp/shd.py W H.
 - 주의(12/4 23시): soneyn 저장소에 다른 작업(뚝딱 오피스, /office 폴더)이 같이 올라옴. 배포 전 꼭 `git fetch && git rebase origin/main` 후 push. site.py는 m/ 안의 안 쓰는 파일만 지우므로 office/는 건드리지 않음.
 - 같은 사이트(soneyn21-crypto.github.io)에 앱이 여럿: 게임 sw.js는 'nolite'로 시작하는 캐시만 지움(오피스 캐시 ttukttak-* 보호). 저장 키는 게임 pl-*/UKEY, 오피스 tt_* — 새 앱은 고유 접두어 쓸 것. gh-pages는 -f 금지(rebase 후 push).
+- 12/4 23시반: 이야기 극장 배경 — CBG.room/living/kitchen/yard를 그림(h_play/h_living/bgkit/h_yard)으로(cine.js CBGI, 장면 틀 .cnv 배경에도 깔고 K.shot마다 초기화). 가로로 낮은 화면(W>H*1.25, H<700)은 .cn.side: 장면을 높이 가득, 말상자는 오른쪽 옆. clinic·porch 등은 아직 코드 그림.
+- 12/4 23시: FIX_S01-S08.pdf(gpt/v8/s1~s8) → 솔이 foamb·cup·o8·gift·fall·bjoy·w1·w2 고해상도 교체.

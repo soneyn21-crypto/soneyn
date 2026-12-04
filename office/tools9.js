@@ -23,7 +23,7 @@ const MQ=matchMedia('(prefers-color-scheme: dark)');
 const getT=()=>{const t=LS.get('tt_theme','auto');return t==='light'||t==='dark'?t:'auto'};
 const eff=()=>{const t=getT();return t==='auto'?(MQ.matches?'dark':'light'):t};
 function applyTheme(){const t=getT(),root=document.documentElement;if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t;
- const e=eff();const cm=$('meta[name=color-scheme]');if(cm)cm.content=t==='auto'?'light dark':t;let m=$('meta[name=theme-color]');if(m)m.content=e==='dark'?'#11151b':'#ffffff';
+ const e=eff();const cm=$('meta[name=color-scheme]');if(cm)cm.content=t==='auto'?'light dark':'only '+t;let m=$('meta[name=theme-color]');if(m)m.content=e==='dark'?'#000000':'#ffffff';
  const b=$('#themeBtn');if(b){b.innerHTML=SV(e==='dark'?IC.moon:IC.sun);b.title=e==='dark'?'다크 모드 (누르면 화이트)':'화이트 모드 (누르면 다크)';b.setAttribute('aria-label',b.title)}
  $$('#thSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===t?'true':'false'))}
 function setTheme(t){document.documentElement.classList.add('th-anim');LS.set('tt_theme',t);applyTheme();setTimeout(()=>document.documentElement.classList.remove('th-anim'),350)}
@@ -31,7 +31,7 @@ MQ.addEventListener?.('change',applyTheme);
 
 /* ---------- 2. 스타일 ---------- */
 const css=`
-:root{--canvas:light-dark(#f2f4f7,#0b0e12);--bg:light-dark(#ffffff,#151a21);--panel:light-dark(#f5f7fa,#1c222b);--line:light-dark(#e5e8ec,#272e38);--ink:light-dark(#191f28,#e8ecf1);--mute:light-dark(#6b7684,#8d97a5);
+:root{--canvas:light-dark(#f6f7f9,#000000);--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f5f7,#1b1e23);--line:light-dark(#e3e6ea,#2a2e35);--ink:light-dark(#111111,#ffffff);--mute:light-dark(#5f6b78,#a3acb7);
  --sh1:light-dark(0 1px 2px rgba(17,24,39,.04),0 0 0 transparent);--sh2:light-dark(0 1px 2px rgba(17,24,39,.04),0 6px 24px rgba(17,24,39,.06),0 0 0 transparent);--sh3:light-dark(0 12px 40px rgba(17,24,39,.14),0 12px 40px rgba(0,0,0,.5));--r:16px}
 .th-anim,.th-anim *{transition:background-color .3s,border-color .3s,color .2s!important}
 body{background:var(--canvas);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}

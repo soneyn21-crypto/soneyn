@@ -855,6 +855,13 @@ addEventListener('load',()=>{const st=document.getElementById('stage');if(!st)re
 @media (orientation:portrait){.bin{width:min(26vw,24vh,220px);top:36%}.bin i{font-size:min(15vw,11vh,90px)}.sit{font-size:min(15vw,9vh,88px)!important}}
 html,body{overscroll-behavior:none}
 #wgive{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}#wgive span{background:#fff;border-radius:20px;padding:4px 12px;font-size:20px;box-shadow:0 3px 0 #e8c6d8;animation:wg .5s both}@keyframes wg{from{scale:.3;opacity:0}}
+.pztabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:100px 10px 6px}.pztab{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:4px solid #fff;border-radius:22px;padding:6px 8px;box-shadow:0 5px 0 #e2c08f;font:inherit;font-size:16px;color:#7a5230;min-width:70px}.pztab img{width:54px;height:54px;object-fit:cover;border-radius:14px}.pztab i{font-size:46px;font-style:normal;line-height:64px}.pztab.on{border-color:#ffb84d;box-shadow:0 5px 0 #e09a2a,0 0 0 4px #fff3c4}
+.pztabs+.lv{margin-top:8px!important}.pzhelp{background:#fff!important;color:#7a5230}.pzhelp.on{background:#d5f5dc!important}
+.pic{position:relative}.pic .pzst{position:absolute;left:14px;top:14px;font-style:normal;display:flex;gap:1px;background:rgba(255,255,255,.85);border-radius:12px;padding:0 6px}.pic .pzst i{color:#ddd;font-style:normal;font-size:20px}.pic .pzst i.on{color:#ffb800}.pic small{display:block;font-size:14px;color:#a07850}
+.pic.gold{background:linear-gradient(135deg,#fff3b0,#ffd25e,#fff3b0)!important;box-shadow:0 0 0 4px #ffcf3f,0 6px 0 #d49b14!important}.pic.newp img{filter:saturate(.9)}
+#board.alive{animation:pzalive 2.2s ease-in-out}#board.alive canvas.pc{filter:drop-shadow(0 0 0 transparent)}@keyframes pzalive{20%{transform:scale(1.06) rotate(-1.5deg)}40%{transform:scale(1.04) rotate(1.5deg)}60%{transform:scale(1.07) rotate(-1deg)}100%{transform:none}}
+.pzflash{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.8) 50%,transparent 70%);background-size:250% 100%;animation:pzfl 1.4s ease-in-out 2;pointer-events:none;z-index:50}@keyframes pzfl{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (orientation:portrait){.pztabs{flex-wrap:nowrap;gap:6px;margin-top:96px}.pztab{min-width:0;flex:1;max-width:84px;font-size:13px;padding:4px}.pztab img{width:44px;height:44px}.pztab i{font-size:36px;line-height:44px}#game .lv{gap:5px;margin:6px 0}#game .lv button{min-height:44px;font-size:16px;padding:0 10px}}
 </style>
 </head>
 <body>
@@ -1284,7 +1291,7 @@ ART.city=scene('#cdefff','#fff0f6','#9aa3b5',[['🚌',140,340,120],['🚗',310,3
 ART.zoo=scene('#ffe9b8','#fff6dc','#b9e08a',[['🦁',120,270,120],['🦒',300,250,130],['🐘',210,370,90],['🌴',50,180,90],['☀️',330,80,70]]);
 ART.sweet=scene('#ffd9ec','#fff0f8','#ffc2dc',[['🎂',200,280,160],['🍭',70,180,80],['🍩',330,170,80],['🧁',90,370,70],['🍓',320,360,60]]);
 ART.dinoland=scene('#ffe0b8','#fff4c9','#a6e28d',[['🦕',140,300,150],['🦖',310,310,100],['🌋',310,150,110],['🌴',50,200,80]]);
-const PICS=[['n0','솔이와 친구들'],['n1','솔이'],['n2','별이'],['n3','뒤뚱'],['n4','방울'],['n5','살랑'],['n6','숲속 친구들'],['sp0','레모네이드 가게'],['sp2','눈사람과 썰매'],['sp3','캠핑장의 밤'],['sp4','비밀 왕국'],['sp5','공룡 친구'],['sp6','새 교실'],['sp7','사탕 받는 날'],['sp9','해적선 모험'],...IMGN,['bunny','풍선 토끼'],['whale','아기 고래'],['dino','꼬마 공룡'],['bear','생일 곰돌이'],['space','우주'],['sea','바닷속'],['farm','농장'],['city','자동차 마을'],['zoo','동물원'],['sweet','케이크 나라'],['dinoland','공룡 나라']];let PZCUR=null,PZAUTO=null,PICI=0;
+const PICS=[['pz_friends','친구들 모여라'],['pz_car','붕붕 자동차'],['pz_town','붕이랑 시장'],['n0','솔이와 친구들'],['n1','솔이'],['n2','별이'],['n3','뒤뚱'],['n4','방울'],['n5','살랑'],['n6','숲속 친구들'],['sp0','레모네이드 가게'],['sp2','눈사람과 썰매'],['sp3','캠핑장의 밤'],['sp4','비밀 왕국'],['sp5','공룡 친구'],['sp6','새 교실'],['sp7','사탕 받는 날'],['sp9','해적선 모험'],...IMGN,['bunny','풍선 토끼'],['whale','아기 고래'],['dino','꼬마 공룡'],['bear','생일 곰돌이'],['space','우주'],['sea','바닷속'],['farm','농장'],['city','자동차 마을'],['zoo','동물원'],['sweet','케이크 나라'],['dinoland','공룡 나라']];let PZCUR=null,PZAUTO=null,PICI=0;
 const PLV=[[2,2],[3,2],[3,3],[4,3],[5,3],[5,4],[6,4],[6,5]];
 for(let i=PICS.length-1;i>=0;i--)if(!picUrl(PICS[i][0]))PICS.splice(i,1);
 let plv=0;try{plv=+localStorage.getItem('pz-lv')||0}catch(e){}
@@ -1292,10 +1299,16 @@ const getPh=()=>{try{return JSON.parse(localStorage.getItem('pz-ph')||'[]')}catc
 function square(url,S0=900){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=S0;const x=c.getContext('2d');const w=im.naturalWidth||S0,h=im.naturalHeight||S0,s=Math.min(w,h);x.fillStyle='#fff';x.fillRect(0,0,S0,S0);x.drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,S0,S0);res(c)};im.onerror=()=>res(null);im.src=url})}
 function puzzle(c){
   const sc=E('div','pscroll');
-  const draw=()=>{sc.innerHTML='';const lv=E('div','lv',null,sc);PLV.forEach((l,i)=>{const b=E('button',i===plv?'on':'',l[0]*l[1]+'조각',lv);b.onclick=()=>{S.tap();plv=i;try{localStorage.setItem('pz-lv',i)}catch(e){}draw()}});
-    E('div','pgpeek cbaby',HEAD(),sc);const g=E('div','pg',null,sc);PICS.forEach(([k,n],ix)=>{const b=E('button','pic',`<img src="${picUrl(k)}" alt=""><span>${n}</span>`,g);b.onclick=()=>{S.tap();PZCUR=ix;play(picUrl(k))}});
-    getPh().forEach(u=>{const b=E('button','pic',`<img src="${u}" alt=""><span>우리 사진</span>`,g);b.onclick=()=>{S.tap();PZCUR=null;play(u)}});
-    const a=E('button','pic','<div class="photo">📷</div><span>사진 넣기</span>',g);a.onclick=()=>{S.tap();$('file').click()}};
+  const PK=[['new','새 그림',k=>/^pz_/.test(k)],['fr','친구들',k=>/^n\d/.test(k)],['tale','이야기 극장',k=>/^sp\d/.test(k)],['etc','그림책',k=>!/^(pz_|n\d|sp\d)/.test(k)],['ph','우리 사진',null]];
+  const PR=()=>SAVE.pz||(SAVE.pz={});let pk=LS.get('pz-pack','new');
+  const draw=()=>{sc.innerHTML='';const tabs=E('div','pztabs',null,sc);PK.forEach(([id,n,f])=>{const one=id==='ph'?null:PICS.find(x=>f(x[0]));const im=id==='ph'?(getPh()[0]||''):one?picUrl(one[0]):'';const b=E('button','pztab'+(id===pk?' on':''),`${im?`<img src="${im}" alt="">`:'<i>📷</i>'}<span>${n}</span>`,tabs);b.onclick=()=>{S.tap();pk=id;LS.set('pz-pack',id);draw()}});
+    const lv=E('div','lv',null,sc);PLV.forEach((l,i)=>{const b=E('button',i===plv?'on':'',l[0]*l[1]+'조각',lv);b.onclick=()=>{S.tap();plv=i;try{localStorage.setItem('pz-lv',i)}catch(e){}draw()}});
+    const hp=E('button','pzhelp'+(SAVE.pzhelp===0?'':' on'),SAVE.pzhelp===0?'🙈 도우미 끔':'🤝 도우미 켬',lv);hp.onclick=()=>{S.tap();SAVE.pzhelp=SAVE.pzhelp===0?1:0;save();say(SAVE.pzhelp?'도우미가 도와줘요':'혼자서 해 볼까요?');draw()};
+    E('div','pgpeek cbaby',HEAD(),sc);const g=E('div','pg',null,sc);
+    if(pk==='ph'){getPh().forEach(u=>{const b=E('button','pic',`<img src="${u}" alt=""><span>우리 사진</span>`,g);b.onclick=()=>{S.tap();PZCUR=null;PZKEY=null;play(u)}});const a=E('button','pic','<div class="photo">📷</div><span>사진 넣기</span>',g);a.onclick=()=>{S.tap();$('file').click()};return}
+    const f=PK.find(x=>x[0]===pk)[2];PICS.forEach(([k,n],ix)=>{if(!f(k))return;const r=PR()[k]||{},mx=r.lv==null?-1:r.lv,gold=mx>=PLV.length-1;const stars=[0,1,2].map(i=>`<i class="${mx>=[1,3,5][i]?'on':''}">★</i>`).join('');
+      const b=E('button','pic'+(gold?' gold':'')+(mx<0?' newp':''),`<img src="${picUrl(k)}" alt=""><span>${n}</span><em class="pzst">${stars}</em>${mx>=0?`<small>${PLV[mx][0]*PLV[mx][1]}조각까지</small>`:'<small>처음 해 봐요</small>'}`,g);b.onclick=()=>{S.tap();PZCUR=ix;PZKEY=k;const nx=Math.min(PLV.length-1,mx+1);if(r.lv!=null&&plv<=mx&&nx>plv){}play(picUrl(k))}})};
+  let PZKEY=null,T0=0;
   $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{const cv=await square(r.result,700);if(!cv)return;const u=cv.toDataURL('image/jpeg',.82);const ph=getPh();ph.unshift(u);try{localStorage.setItem('pz-ph',JSON.stringify(ph.slice(0,8)))}catch(x){try{localStorage.setItem('pz-ph',JSON.stringify(ph.slice(0,3)))}catch(y){}}PZCUR=null;play(u)};r.readAsDataURL(f)};
   c.stops.push(()=>$('file').onchange=null);
   let src,C,Rr,ps=[],G={},drag=null,HE,VE;
@@ -1310,7 +1323,7 @@ function puzzle(c){
     ps=[];for(let r=0;r<Rr;r++)for(let k=0;k<C;k++){const el=E('canvas','pc');const p={el,c:k,r,done:false,x:0,y:0,s:1};ps.push(p);el.addEventListener('pointerdown',e=>down(e,p))}
     $('tr').innerHTML='';const hb=E('button','tb','👀',$('tr'));hb.onclick=()=>{S.tap();const g=$('ghostimg');g.style.display=g.style.display==='none'?'':'none'};
     const bb=E('button','tb','🖼️',$('tr'));bb.onclick=()=>{S.tap();open('puzzle')};
-    const tp=tip(`${C*Rr}조각 퍼즐을 맞춰요`);setTimeout(()=>tp.remove(),2500);lay();
+    const tp=tip(`${C*Rr}조각 퍼즐을 맞춰요`);setTimeout(()=>tp.remove(),2500);lay();T0=Date.now();if(SAVE.pzhelp===0)$('ghostimg').style.display='none';
   }
   function lay(){
     const Wd=W(),Hd=H(),T=160,P=12,land=Wd>Hd*1.05;let bs,bx,by,tr;
@@ -1332,12 +1345,15 @@ function puzzle(c){
   const up=e=>{if(!drag||e.pointerId!==drag.id)return;const p=drag.p;drag=null;p.el.classList.remove('drag');p.el.classList.add('fly');
     const tx=G.bx+p.c*G.pw,ty=G.by+p.r*G.ph,cx=p.x+G.pw*p.s/2,cy=p.y+G.ph*p.s/2;
     // 비슷한 칸 근처면 자동으로 쏙
-    if(Math.hypot(cx-(tx+G.pw/2),cy-(ty+G.ph/2))<Math.max(G.pw,G.ph)*1.05){p.done=true;p.x=tx;p.y=ty;p.s=1;p.el.classList.add('done');p.el.style.zIndex=1;set(p);S.ding();if(ps.every(q=>q.done))win('퍼즐 완성!',c)}
+    if(Math.hypot(cx-(tx+G.pw/2),cy-(ty+G.ph/2))<Math.max(G.pw,G.ph)*(SAVE.pzhelp===0?.6:1.05)){p.done=true;p.x=tx;p.y=ty;p.s=1;p.el.classList.add('done');p.el.style.zIndex=1;set(p);S.ding();if(ps.every(q=>q.done))pzDone()}
     else{S.boing();p.x=p.hx;p.y=p.hy;p.s=G.k;set(p)}};
+  function pzDone(){const ms=Date.now()-T0;let rec=false,msg='퍼즐 완성!';if(PZKEY){const r=PR()[PZKEY]||(PR()[PZKEY]={});r.lv=Math.max(r.lv==null?-1:r.lv,plv);r.best=r.best||{};if(!r.best[plv]||ms<r.best[plv]){rec=!!r.best[plv];r.best[plv]=ms}if(r.lv>=PLV.length-1&&!r.gold){r.gold=1;msg='금테 액자 완성!'}save()}
+    give('puzzle',1,'🧩');const bd=$('board');bd.classList.add('alive');const fl=E('div','pzflash',null,bd);S.cheer&&S.cheer();confetti&&confetti(120);say(rec?'우와, 새 기록이에요!':'그림이 살아 움직여요!');if(rec)msg+=' 새 기록!';
+    if(plv<PLV.length-1){plv++;try{localStorage.setItem('pz-lv',plv)}catch(e){}}c.after(()=>win(msg,c),2400)}
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
   let rt;const rs=()=>{if(!src||!$('board'))return;clearTimeout(rt);rt=setTimeout(lay,150)};addEventListener('resize',rs);
   c.stops.push(()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('resize',rs)});
-  if(PZAUTO!=null){PZCUR=PZAUTO;PZAUTO=null;play(picUrl(PICS[PZCUR][0]))}else draw();
+  if(PZAUTO!=null){PZCUR=PZAUTO;PZAUTO=null;PZKEY=PICS[PZCUR]?PICS[PZCUR][0]:null;play(picUrl(PICS[PZCUR][0]))}else draw();
 }
 
 // ---------- 목록 ----------

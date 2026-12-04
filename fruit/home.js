@@ -81,8 +81,8 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
  requestAnimationFrame(loop)}
 function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs()}
 function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);
- show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
- const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del('fd2_run');newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta();howPanel()}});bind(m)}
+ show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p><button class="b ${M.autoRec?'yel':'gray'}" id="ar" style="width:100%">✨ 출발할 때 추천 덱 자동 적용: ${M.autoRec?'켜짐':'꺼짐'}</button>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
+ const m={x:hide,ar:()=>{M.autoRec=!M.autoRec;saveMeta();startPanel()}};opts.forEach(o=>m['s'+o]=()=>{if(M.autoRec)applyRecommend(mapOf(o));store.del('fd2_run');newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta();howPanel()}});bind(m)}
 function howPanel(){paused=true;
  show(`<h2>이렇게 해요</h2>
  <div class="row"><img class="ic" src="${src('f4')}" alt=""><div class="t">아래 통에 간식 톡!<small>같은 간식이 닿으면 커지며 코인. 생일케이크 둘 = 잭팟. 보스가 있으면 합친 간식이 보스에게 날아가요</small></div></div>
@@ -118,15 +118,32 @@ function cardPanel(k,back){const u=U[k],own=M.un.includes(k),sh=M.sh[k]||0,rec=R
   lvup:()=>{if(sh<shardNeed(k)||M.pearl<lvCost(k))return;M.sh[k]=sh-shardNeed(k);M.pearl-=lvCost(k);M.lv[k]=ulv(k)+1;SFX.win();saveMeta();cardPanel(k,back)},
   dk:()=>{const d=M.deck[u.g];if(d.includes(k)){if(d.length>1)d.splice(d.indexOf(k),1)}else{if(d.length>=DECK_SLOTS[u.g])d.shift();d.push(k)}saveMeta();SFX.coin();deckPanel(u.g)}})}
 
+
+/* ---------- 추천 덱: 이번 맵에 맞는 가장 강한 조합 ---------- */
+function mapThreat(mi){const lo=mi*100+1,hi=mi*100+100;const ks=Object.keys(MT).filter(k=>MT[k].u<=hi&&MT[k].u>=Math.max(1,lo-150));const n=ks.length||1;
+ return{fly:ks.filter(k=>MT[k].fly).length/n,armor:ks.filter(k=>MT[k].armor).length/n,many:ks.filter(k=>MT[k].cnt||MT[k].split).length/n,hide:ks.filter(k=>MT[k].dig||MT[k].stealth).length/n}}
+function unitScore(k,th,tagB){const u=U[k];let s=u.dmg*u.rate*lvMul(k);if(u.sp==='multi')s*=u.n2||3;if(['aoe','chain','pierce','burnAoe','poison'].includes(u.sp))s*=1.45+th.many;
+ s*=({boss:1,mob:1.1,ctrl:.95,sup:.9})[u.role];if(u.aa||u.t==='sky')s*=1+th.fly*1.5;if(u.sp==='pen'||u.sks.some(x=>x.e==='armor'))s*=1+th.armor;if(u.sp==='under'||u.pas==='reveal')s*=1+th.hide*2;
+ s*=1+u.sks.length*.06;if(tagB&&u.t===tagB)s*=1.18;return s}
+function recommendDeck(mi){const th=mapThreat(mi),own=k=>M.un.includes(k);
+ const first=[0,1,2,3,4].map(g=>UD.filter(u=>u.g===g&&own(u.id)).map(u=>u.id).sort((a,b)=>unitScore(b,th)-unitScore(a,th)).slice(0,DECK_SLOTS[g]));
+ const tc={};first.flat().forEach(k=>tc[U[k].t]=(tc[U[k].t]||0)+1);const tag=Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0];
+ const deck=[0,1,2,3,4].map(g=>{const list=UD.filter(u=>u.g===g&&own(u.id)).map(u=>u.id).sort((a,b)=>unitScore(b,th,tag)-unitScore(a,th,tag));const pick=list.slice(0,DECK_SLOTS[g]);
+  if(pick.length>=2&&new Set(pick.map(k=>U[k].role)).size===1){const alt=list.find(k=>!pick.includes(k)&&U[k].role!==U[pick[0]].role);if(alt)pick[pick.length-1]=alt}
+  return pick.length?pick:M.deck[g]});
+ return{deck,tag,th}}
+function applyRecommend(mi){const r=recommendDeck(mi);M.deck=r.deck.map(d=>d.slice());saveMeta();SFX.win();
+ const tips=[];if(r.th.fly>.15)tips.push('비행 몹 대비 하늘 유닛');if(r.th.armor>.15)tips.push('단단한 몹 대비 관통');if(r.th.many>.15)tips.push('떼몹 대비 광역');if(r.th.hide>.1)tips.push('숨는 몹 대비');
+ return `${MAPS[mi].n} 맞춤 · ${TAGS[r.tag]?TAGS[r.tag].n+' 시너지 중심':''}${tips.length?' · '+tips.join(', '):''}`}
 /* ---------- 덱 ---------- */
-function deckPanel(g0){let g=g0||0;const draw=()=>{const list=UD.filter(u=>u.g===g).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))).map(u=>u.id);
- show(`<h2>덱 편성</h2><p class="sm">판에서 소환·합성은 덱에 넣은 유닛 중에서 나와요 · 카드를 눌러 자세히</p>
+function deckPanel(g0,msg){let g=g0||0;const nextMap=Math.min(M.maps,9);const draw=()=>{const list=UD.filter(u=>u.g===g).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))).map(u=>u.id);
+ show(`<h2>덱 편성</h2><button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">✨ 추천 덱 한 번에 넣기 <small style="font-size:12px;opacity:.85">(${MAPS[nextMap].n})</small></button>${msg?`<p class="sm" style="color:#e2557f">${msg}</p>`:'<p class="sm">추천 후에도 카드를 눌러 마음대로 바꿀 수 있어요</p>'}
  <div class="tabs">${[0,1,2,3,4].map(i=>`<button id="t${i}" class="${i===g?'on':''}" style="${i===g?'background:'+GC[i]:''}">${GN[i]} ${M.deck[i].length}/${DECK_SLOTS[i]}</button>`).join('')}</div>
  <div class="deckrow">${M.deck[g].map(k=>cardHTML(k,'sel','d')).join('')}</div>
  <div class="cgrid">${list.map(k=>cardHTML(k,M.deck[g].includes(k)?'sel':'')).join('')}</div>
  <p class="sm">덱 시너지: ${[...new Set([0,1,2,3,4].flatMap(i=>M.deck[i]).map(k=>TAGS[U[k].t].n))].join(' · ')}</p><button class="b mint" id="x">완료</button>`);
  fillCards(list,k=>cardPanel(k,'deck'));fillCards(M.deck[g],k=>cardPanel(k,'deck'),'d');
- const m={x:()=>{hide();home()}};[0,1,2,3,4].forEach(i=>m['t'+i]=()=>{g=i;draw()});bind(m)};draw()}
+ const m={x:()=>{hide();home()},rec:()=>{msg=applyRecommend(nextMap);draw()}};[0,1,2,3,4].forEach(i=>m['t'+i]=()=>{g=i;draw()});bind(m)};draw()}
 
 /* ---------- 뽑기 ---------- */
 function rollGacha(type){const p=GACHA[type].p;let r=Math.random()*p.reduce((a,b)=>a+b,0),g=0;for(;g<p.length;g++){if((r-=p[g])<0)break}g=Math.min(g,p.length-1);

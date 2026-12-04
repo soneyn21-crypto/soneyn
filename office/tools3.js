@@ -123,7 +123,7 @@ function fmRender(){const f=FORMS[fmCur];$$('#fmPick [data-f]').forEach(b=>b.cla
  fmItems=saved._items||Array.from({length:f.items?.rows||3},(_,i)=>f.items?f.items.cols.map(c=>c==='번호'?String(i+1):c==='수량'?'1':''):[]);
  $('#fmBody').innerHTML=`<h3>${f.n}</h3><div class="opts">${f.fields.map(x=>x.type==='select'?`<label class="f">${x.label}<select data-k="${x.key}">${x.opts.map(o=>`<option ${saved[x.key]===o?'selected':''}>${o}</option>`).join('')}</select></label>`:`<label class="f">${x.label}<input type="${x.type}" data-k="${x.key}" value="${esc(saved[x.key]??(x.type==='date'&&/date|from/.test(x.key)?ymd(today):''))}" style="width:${x.type==='text'?'200px':'auto'}"></label>`).join('')}</div>
  ${f.items?`<div class="scroll" style="max-height:none;margin:8px 0"><table><thead><tr>${f.items.cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody id="fmRows"></tbody></table></div><div class="row"><button class="btn" id="fmAdd" type="button">행 추가</button><b id="fmSum"></b></div>`:''}
- ${f.secs.map(s=>`<label class="f" style="margin-top:10px">${s[0]}<textarea data-k="${s[1]}" style="min-height:90px">${esc(saved[s[1]]??s[2])}</textarea></label>`).join('')}
+ ${f.secs.map(s=>`<label class="f" style="margin-top:10px">${s[0]}<textarea data-k="${s[1]}" style="min-height:90px" placeholder="${esc(s[2]?'예) '+s[2]:'')}">${esc(saved[s[1]]??'')}</textarea></label>`).join('')}
  <div class="opts"><label class="chk"><input type="checkbox" id="fmAp" ${f.noApprovalDefault?'':'checked'}> 결재란 (담당/부서장/대표이사)</label><button class="btn yel" id="fmRun" type="button">워드로 저장</button><button class="btn" id="fmClr" type="button">칸 비우기</button></div>`;
  fmRows();$('#fmBody').oninput=e=>{const k=e.target.dataset.k;if(k){const s=LS.get('tt_fm_'+f.id,{});s[k]=e.target.value;LS.set('tt_fm_'+f.id,s)}};
  $('#fmAdd')&&($('#fmAdd').onclick=()=>{fmItems.push(f.items.cols.map(c=>c==='번호'?String(fmItems.length+1):c==='수량'?'1':''));fmRows()});
@@ -199,11 +199,10 @@ const cc=$('#t-calc .calcs');if(cc){cc.insertAdjacentHTML('beforeend',`
 
 /* ======================= 제비뽑기·당번 ======================= */
 sec('lottery','제비뽑기 · 순서 · 조 나누기 · 당번표','이름만 적으면 공정하게 뽑아 드립니다. 청소 당번, 발표 순서, 회식 자리, 조 편성에 쓰세요.',
-`<label class="f">이름 (한 줄에 한 명 또는 쉼표로)<textarea id="ltN" style="min-height:110px">김민수
+`<label class="f">이름 (한 줄에 한 명 또는 쉼표로)<textarea id="ltN" style="min-height:110px" placeholder="예)
+김민수
 이서연
-박지훈
-최유진
-정하늘</textarea></label>
+박지훈"></textarea></label>
 <div class="opts"><button class="btn pri" id="ltOne" type="button">한 명 뽑기</button><label class="f">뽑을 인원<input type="number" id="ltK" value="2" min="1" style="width:90px"></label><button class="btn" id="ltSome" type="button">여러 명 뽑기</button><button class="btn" id="ltOrd" type="button">순서 정하기</button><label class="f">조 개수<input type="number" id="ltG" value="2" min="2" style="width:90px"></label><button class="btn" id="ltGrp" type="button">조 나누기</button></div>
 <div class="lotto" id="ltRes">누구일까요?</div><div id="ltList" style="margin-top:14px"></div>
 <h3 style="margin-top:26px">한 달 당번표</h3><div class="opts"><label class="f">월<input type="month" id="ltM"></label><label class="chk"><input type="checkbox" id="ltW" checked> 평일만 (공휴일 제외)</label><label class="chk"><input type="checkbox" id="ltS" checked> 순서 섞기</label><button class="btn" id="ltDuty" type="button">당번표 만들기</button></div><div id="ltDutyOut"></div>`);

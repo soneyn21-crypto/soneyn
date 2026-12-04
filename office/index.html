@@ -185,7 +185,7 @@ tr.add td{background:light-dark(#e7f6ee,#143323)}tr.del td{background:light-dark
   <div class="lst" id="pList"></div>
   <div class="opts">
     <label class="f">전체 회전<select id="pRot"><option value="0">그대로</option><option value="90">오른쪽 90°</option><option value="180">180°</option><option value="270">왼쪽 90°</option></select></label>
-    <label class="f">저장 이름<input id="pName" value="합본" style="width:180px"></label>
+    <label class="f">저장 이름<input id="pName" placeholder="합본" style="width:180px"></label>
     <button class="btn pri" id="pMerge" type="button">하나로 묶기</button>
     <button class="btn" id="pSplit" type="button">쪽마다 따로 저장</button>
   </div>
@@ -198,7 +198,7 @@ tr.add td{background:light-dark(#e7f6ee,#143323)}tr.del td{background:light-dark
   <p class="lead">규칙을 한 번 정하면 수십 개 파일 이름이 동시에 바뀝니다. 바뀐 파일은 하나의 묶음으로 내려받아요.</p>
   <div class="drop" data-for="rename"><b>이름 바꿀 파일 끌어다 놓기</b><span class="mute small">종류 상관없음</span></div>
   <div class="opts">
-    <label class="f" style="flex:1 1 320px">새 이름 규칙<input id="rPat" value="{원래이름}"></label>
+    <label class="f" style="flex:1 1 320px">새 이름 규칙<input id="rPat" placeholder="예) {현장} {주차} 주간보고서 — 비우면 원래 이름 그대로"></label>
     <label class="f">시작 번호<input type="number" id="rStart" value="1" style="width:100px"></label>
     <label class="f">찾을 말<input id="rFind" style="width:140px"></label>
     <label class="f">바꿀 말<input id="rRep" style="width:140px"></label>
@@ -220,7 +220,7 @@ tr.add td{background:light-dark(#e7f6ee,#143323)}tr.del td{background:light-dark
   <div class="row" style="margin-top:10px"><button class="btn" id="dSample" type="button">예시 양식·명단 받기</button></div>
   <div id="dInfo"></div>
   <div class="opts">
-    <label class="f" style="flex:1 1 320px">파일 이름 규칙<input id="dPat" value="{이름}_서류"></label>
+    <label class="f" style="flex:1 1 320px">파일 이름 규칙<input id="dPat" placeholder="예) {이름}_재직증명서 — 비우면 첫 열 값으로"></label>
     <button class="btn pri" id="dRun" type="button">서류 만들기</button>
   </div>
   <div id="dOut"></div>
@@ -247,7 +247,7 @@ td input{min-height:36px;width:100%;padding:4px 8px;font-size:14px;border-radius
     </div>
     <div data-pane="rc">
       <div class="drop" data-for="rc"><b>영수증 사진 끌어다 놓기</b><span class="mute small" id="rcNote">여러 장 한꺼번에 가능 · 한 장씩 읽어 표에 쌓아요</span></div>
-      <div class="opts"><label class="f">월 한도(원)<input type="number" id="rcBud" value="300000" step="10000" style="width:160px"></label><button class="btn" type="button" data-bud="300000">30만</button><button class="btn" type="button" data-bud="150000">15만</button><label class="f">저장 이름<input id="rcName" value="법인카드 사용내역" style="width:200px"></label></div>
+      <div class="opts"><label class="f">월 한도(원)<input type="number" id="rcBud" value="300000" step="10000" style="width:160px"></label><button class="btn" type="button" data-bud="300000">30만</button><button class="btn" type="button" data-bud="150000">15만</button><label class="f">저장 이름<input id="rcName" placeholder="법인카드 사용내역" style="width:200px"></label></div>
       <div class="big" id="rcBig"></div>
       <div class="scroll" id="rcTbl"></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="rcAdd" type="button">행 추가</button><button class="btn pri" id="rcSave" type="button">엑셀로 저장</button><button class="btn" id="rcClr" type="button">비우기</button></div>
@@ -358,12 +358,13 @@ async function save(name,data){
 }
 
 /* ---------- 도구 목록 · 이동 ---------- */
-const I={home:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',merge:'<path d="M5 4h6v6H5zM13 4h6v6h-6z"/><path d="M8 10v4h8v-4M12 14v6"/>',compare:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/><path d="M15 9h3M6 13h3"/>',split:'<path d="M9 4h6v6H9z"/><path d="M12 10v3M6 13h12M6 13v3M18 13v3M3 16h6v4H3zM15 16h6v4h-6z"/>',pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',rename:'<path d="M4 7h10M4 12h7M4 17h6"/><path d="M14 18l1-4 5-5 3 3-5 5z"/>',docgen:'<path d="M7 3h10v4H7z"/><path d="M5 7h14v14H5z"/><path d="M9 12h6M9 16h4"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',dedupe:'<path d="M4 6h10v10H4z"/><path d="M10 10h10v10H10z"/>',clean:'<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/>',lookup:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',pivot:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',convert:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',pdfstamp:'<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M5 20h14"/>',pdf2img:'<path d="M3 5h18v14H3z"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',photoboard:'<path d="M4 3h16v18H4z"/><path d="M7 6h4v4H7zM13 6h4v4h-4zM7 13h4v4H7zM13 13h4v4h-4z"/>',imgtool:'<path d="M4 4h16v16H4z"/><path d="M8 14l3-3 5 5M14 8h.01"/>',stampmaker:'<path d="M3 17c3-6 5-6 7-2s4 4 7-4"/><path d="M3 21h18"/>',formdoc:'<path d="M6 3h12v18H6z"/><path d="M13 6h3v3h-3zM9 12h7M9 15h7M9 18h4"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',shift:'<path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/><path d="M8 13h2M12 13h2M16 13h0M8 16h2M12 16h2"/>',todo:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/>',forms:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h4M8 13h8M8 17h8"/>',payslip:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lottery:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5 3"/>',memo:'<path d="M5 3h14v14l-4 4H5z"/><path d="M15 21v-4h4M8 8h8M8 12h5"/>',ocr:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 10h8M8 14h5"/>',imgedit:'<path d="M4 4h16v16H4z"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/>',diff:'<path d="M6 3v18M18 3v18"/><path d="M9 8h6M12 5v6M9 16h6"/>',label:'<path d="M3 7l4-4h14v14l-4 4H3z"/><path d="M7 9v6M10 9v6M12 9v6M15 9v6"/>',calc:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h1M12 11h1M15 11h0M9 15h1M12 15h1M9 18h1M12 18h1M15 14v4"/>'};
+const I={home:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',merge:'<path d="M5 4h6v6H5zM13 4h6v6h-6z"/><path d="M8 10v4h8v-4M12 14v6"/>',compare:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/><path d="M15 9h3M6 13h3"/>',split:'<path d="M9 4h6v6H9z"/><path d="M12 10v3M6 13h12M6 13v3M18 13v3M3 16h6v4H3zM15 16h6v4h-6z"/>',pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',rename:'<path d="M4 7h10M4 12h7M4 17h6"/><path d="M14 18l1-4 5-5 3 3-5 5z"/>',docgen:'<path d="M7 3h10v4H7z"/><path d="M5 7h14v14H5z"/><path d="M9 12h6M9 16h4"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',dedupe:'<path d="M4 6h10v10H4z"/><path d="M10 10h10v10H10z"/>',clean:'<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/>',lookup:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',pivot:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',convert:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',pdfstamp:'<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M5 20h14"/>',pdf2img:'<path d="M3 5h18v14H3z"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',photoboard:'<path d="M4 3h16v18H4z"/><path d="M7 6h4v4H7zM13 6h4v4h-4zM7 13h4v4H7zM13 13h4v4h-4z"/>',imgtool:'<path d="M4 4h16v16H4z"/><path d="M8 14l3-3 5 5M14 8h.01"/>',stampmaker:'<path d="M3 17c3-6 5-6 7-2s4 4 7-4"/><path d="M3 21h18"/>',formdoc:'<path d="M6 3h12v18H6z"/><path d="M13 6h3v3h-3zM9 12h7M9 15h7M9 18h4"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',shift:'<path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/><path d="M8 13h2M12 13h2M16 13h0M8 16h2M12 16h2"/>',todo:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/>',forms:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h4M8 13h8M8 17h8"/>',payslip:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lottery:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5 3"/>',memo:'<path d="M5 3h14v14l-4 4H5z"/><path d="M15 21v-4h4M8 8h8M8 12h5"/>',ocr:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 10h8M8 14h5"/>',imgedit:'<path d="M4 4h16v16H4z"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/>',diff:'<path d="M6 3v18M18 3v18"/><path d="M9 8h6M12 5v6M9 16h6"/>',label:'<path d="M3 7l4-4h14v14l-4 4H3z"/><path d="M7 9v6M10 9v6M12 9v6M15 9v6"/>',viewer:'<path d="M3 5h18v14H3zM3 10h18M9 5v14"/>',calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',calc:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h1M12 11h1M15 11h0M9 15h1M12 15h1M9 18h1M12 18h1M15 14v4"/>'};
 const TOOLS=[
  {id:'home',n:'스마트 드롭',g:'시작',k:'홈 처음 드롭 파일 전체',d:'무엇이든 던지면 할 일 추천'},
  {id:'merge',n:'엑셀 합치기',g:'엑셀',k:'합치기 병합 취합 모으기 통합 excel xlsx csv',d:'여러 파일을 한 장으로'},
  {id:'compare',n:'엑셀 비교',g:'엑셀',k:'비교 차이 변경 수정 전후 대조 diff',d:'바뀐 칸만 색칠'},
  {id:'split',n:'엑셀 나누기',g:'엑셀',k:'나누기 분리 쪼개기 현장별 부서별',d:'열 값마다 파일로'},
+ {id:'viewer',n:'엑셀 뷰어·검색',g:'엑셀',k:'엑셀 열기 보기 검색 찾기 필터 정렬 폰 뷰어',d:'폰에서도 엑셀 열어 검색·정렬'},
  {id:'dedupe',n:'중복 찾기·제거',g:'엑셀',k:'중복 제거 겹치는 같은 행',d:'겹치는 행 표시·삭제'},
  {id:'clean',n:'데이터 정리',g:'엑셀',k:'정리 공백 전화번호 날짜 사업자번호 형식 통일 빈행',d:'전화·날짜·번호 형식 통일'},
  {id:'lookup',n:'짝 맞춰 붙이기',g:'엑셀',k:'vlookup 브이룩업 매칭 조회 붙이기 대조',d:'VLOOKUP 없이 열 가져오기'},
@@ -389,10 +390,13 @@ const TOOLS=[
  {id:'pay',n:'급여·4대보험·퇴직금',g:'인사·급여',k:'급여 월급 시급 최저임금 4대보험 국민연금 건강보험 퇴직금 주휴수당 연장 야간',d:'공제액·수당·퇴직금'},
  {id:'payslip',n:'급여명세서 일괄',g:'인사·급여',k:'급여명세서 임금명세서 월급 명세 일괄 개인별',d:'급여대장 → 개인별 명세서'},
  {id:'shift',n:'교대 근무표',g:'인사·급여',k:'근무표 교대 3교대 2교대 주야비 당비 스케줄 로스터',d:'패턴만 고르면 한 달 근무표'},
+ {id:'calculator',n:'계산기',g:'업무관리',k:'계산기 사칙연산 더하기 곱하기 퍼센트',d:'기록 남는 계산기'},
  {id:'lottery',n:'제비뽑기·당번',g:'업무관리',k:'제비뽑기 랜덤 추첨 당번 순서 조 나누기 사다리',d:'뽑기·순서·조 나누기·당번표'},
  {id:'memo',n:'메모장',g:'업무관리',k:'메모 노트 기록 적어두기',d:'자동 저장되는 메모'},
  {id:'todo',n:'기한 관리판',g:'업무관리',k:'할일 기한 마감 dday 알림 법정점검 계약 만료 갱신',d:'마감 임박 순 빨간불'},
  {id:'ai',n:'AI 비서',g:'AI',k:'영수증 지출 카드 메모 보고서 회의록 공지 체크리스트 공고문 요약 번역 맞춤법 수식 표사진 ai',d:'영수증·메모·문서·수식'}
+,
+ {id:'settings',n:'설정·백업',g:'설정',k:'설정 글자 크기 백업 복원 초기화 회사 정보 앱 설치',d:'글자 크기·데이터 백업'}
 ];
 let g='';$('#nav').innerHTML=TOOLS.map(t=>{const h=(t.g!==g?`<div class="grp">${t.g}</div>`:'');g=t.g;return h+`<a href="#${t.id}" data-id="${t.id}"><svg viewBox="0 0 24 24">${I[t.id]}</svg>${t.n}</a>`}).join('');
 function show(){const id=(location.hash||'#home').slice(1);const t=TOOLS.find(x=>x.id===id)?id:'home';$$('section.tool').forEach(s=>s.hidden=s.id!=='t-'+t);$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.id===t));if(a11y)a11y=false;else window.scrollTo(0,0);$$('#nav a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'))}
@@ -536,11 +540,11 @@ $('#rRun').onclick=async()=>{if(!rFiles.length)return toast('파일을 넣어 �
 /* ---------- 서류 일괄 생성 ---------- */
 let dTpl=null,dTags=[],dList=null;
 HANDLERS.dTpl=async fs=>{const f=fs[0];if(extOf(f.name)!=='docx')return toast('워드(.docx) 양식을 넣어 주세요. 한글(.hwp)은 워드로 저장해 주세요.');if(!libOK('PizZip'))return;try{const buf=await f.arrayBuffer();const z=new PizZip(buf);let txt='';Object.keys(z.files).filter(n=>/^word\/(document|header\d*|footer\d*)\.xml$/.test(n)).forEach(n=>{txt+=z.file(n).asText().replace(/<w:p[ >][\s\S]*?<\/w:p>/g,m=>m.replace(/<[^>]+>/g,'')+'\n')});dTags=[...new Set([...txt.matchAll(/\{([^{}\n]{1,40})\}/g)].map(m=>m[1].trim()))];dTpl={f,buf};$('#dT').textContent=f.name;dInfo()}catch(e){toast('양식을 읽지 못했어요')}};
-HANDLERS.dList=async fs=>{try{const f=fs[0];const wb=await readWB(f);const{h,rows}=aoa(wb.Sheets[wb.SheetNames[0]]);dList={f,h,rows};$('#dL').textContent=`${f.name} · ${rows.length}명`;if($('#dPat').value==='{이름}_서류'&&!h.includes('이름')&&h[0])$('#dPat').value=`{${h[0]}}_서류`;dInfo()}catch(e){toast('명단을 읽지 못했어요')}};
+HANDLERS.dList=async fs=>{try{const f=fs[0];const wb=await readWB(f);const{h,rows}=aoa(wb.Sheets[wb.SheetNames[0]]);dList={f,h,rows};$('#dL').textContent=`${f.name} · ${rows.length}명`;$('#dPat').placeholder=`예) {${h.includes('이름')?'이름':h[0]}}_서류 — 비우면 첫 열 값으로`;dInfo()}catch(e){toast('명단을 읽지 못했어요')}};
 function dInfo(){if(!dTpl&&!dList)return;const h=dList?dList.h:[];const miss=dTags.filter(t=>dList&&!h.includes(t));
  $('#dInfo').innerHTML=`<div class="msg">${dTpl?`양식의 빈칸: ${dTags.length?dTags.map(t=>`<b style="${miss.includes(t)?'color:var(--red)':''}">{${esc(t)}}</b>`).join(' '):'<span class="err">{ } 빈칸을 찾지 못했어요</span>'}`:'양식을 넣어 주세요.'}${dList?`<br>명단의 제목: ${h.map(x=>esc(x)).join(', ')}`:''}${miss.length?`<br><span style="color:var(--red)">빨간 빈칸은 명단에 같은 제목이 없어 비워집니다.</span>`:''}</div>`+(dList?preview(h,dList.rows,5):'')}
 $('#dRun').onclick=async()=>{if(!dTpl||!dList)return toast('양식과 명단을 모두 넣어 주세요');if(!libOK('PizZip','docxtemplater','JSZip'))return;const DT=window.docxtemplater;const zip=new JSZip();const used=new Set();let ok=0;try{
- for(const r of dList.rows){const o={};dList.h.forEach((k,i)=>o[k]=String(r[i]??''));const doc=new DT(new PizZip(dTpl.buf),{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});doc.render(o);let n=safeName($('#dPat').value.replace(/\{([^{}]+)\}/g,(_,k)=>o[k.trim()]??''));while(used.has(n))n+='_';used.add(n);zip.file(n+'.docx',doc.getZip().generate({type:'uint8array'}));ok++}
+ for(const r of dList.rows){const o={};dList.h.forEach((k,i)=>o[k]=String(r[i]??''));const doc=new DT(new PizZip(dTpl.buf),{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});doc.render(o);let n=safeName(($('#dPat').value||`{${dList.h[0]}}`).replace(/\{([^{}]+)\}/g,(_,k)=>o[k.trim()]??''));while(used.has(n))n+='_';used.add(n);zip.file(n+'.docx',doc.getZip().generate({type:'uint8array'}));ok++}
  const blob=await zip.generateAsync({type:'blob'});$('#dOut').innerHTML=`<div class="big"><div class="hl"><b>${ok}</b>장 완성</div></div><button class="btn yel" id="dSave" type="button">묶음(zip)으로 저장</button>`;$('#dSave').onclick=()=>save(`${safeName(baseName(dTpl.f.name))}_${ok}건.zip`,blob)}catch(e){console.error(e);$('#dOut').innerHTML='<div class="msg err">양식의 { } 표시가 깨져 있어요. 워드에서 빈칸을 한 번에 다시 입력해 보세요(예: {이름}).</div>'}};
 $('#dSample').onclick=async()=>{if(!libOK('JSZip','XLSX'))return;const P=t=>`<w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:eastAsia="맑은 고딕"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
  const T=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="480"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="44"/></w:rPr><w:t>재 직 증 명 서</w:t></w:r></w:p>`;
@@ -650,5 +654,6 @@ window.TT={TOOLS,ICONS:I,getHomeFiles:()=>homeFiles,setHomeFiles:f=>smart(f),$,$
 <script src="tools2.js"></script>
 <script src="tools3.js"></script>
 <script src="tools4.js"></script>
+<script src="tools5.js"></script>
 </body>
 </html>

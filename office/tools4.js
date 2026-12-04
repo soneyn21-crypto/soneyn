@@ -72,9 +72,9 @@ $('#dfRun').onclick=()=>{let A=$('#dfA').value,B=$('#dfB').value;if(!A&&!B)retur
 const LP={'3x7':{n:'21칸 (3×7)',c:3,r:7,w:63.5,h:38.1,t:15.1,l:7.2,gx:2.5,gy:0},'2x7':{n:'14칸 (2×7)',c:2,r:7,w:99.1,h:38.1,t:15.1,l:4.65,gx:2.5,gy:0},'3x8':{n:'24칸 (3×8)',c:3,r:8,w:64,h:33.9,t:13.1,l:7,gx:2,gy:0},'4x10':{n:'40칸 (4×10)',c:4,r:10,w:48.5,h:25.4,t:21.5,l:8,gx:0,gy:0},'2x4':{n:'8칸 (2×4)',c:2,r:4,w:99.1,h:67.7,t:13.1,l:4.65,gx:2.5,gy:0},'1x1':{n:'A4 한 장 1칸 (안내문)',c:1,r:1,w:190,h:277,t:10,l:10,gx:0,gy:0}};
 sec('label','라벨 · 바코드 인쇄','주소 라벨, 파일철 라벨, 자산·비품 관리 라벨을 A4 라벨지에 맞춰 PDF로 만듭니다. 줄마다 라벨 하나, 한 라벨 안에서 줄을 바꾸려면 " / "를 쓰세요. 엑셀 명단을 넣어도 됩니다.',
 `<div class="row" style="align-items:start;gap:22px"><div style="flex:1 1 320px">
-<label class="f">라벨 내용<textarea id="lbT" style="min-height:180px">비품-001 / 노트북 / 관리팀
-비품-002 / 모니터 / 관리팀
-비품-003 / 프린터 / 시설팀</textarea></label><div class="row" style="margin-top:8px"><button class="btn" type="button" id="lbX">엑셀에서 불러오기</button></div>
+<label class="f">라벨 내용<textarea id="lbT" style="min-height:180px" placeholder="예)
+비품-001 / 노트북 / 관리팀
+비품-002 / 모니터 / 관리팀"></textarea></label><div class="row" style="margin-top:8px"><button class="btn" type="button" id="lbX">엑셀에서 불러오기</button></div>
 <div class="opts"><label class="f">라벨지<select id="lbP">${Object.entries(LP).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label><label class="f">글자 크기<input type="number" id="lbF" value="11" min="6" max="60" style="width:90px"></label><label class="f">코드<select id="lbC"><option value="">없음</option><option value="qr">QR (첫 줄 내용)</option><option value="bar">바코드 (첫 줄 내용)</option></select></label></div>
 <div class="opts"><label class="f">같은 라벨 반복<input type="number" id="lbRep" value="1" min="1" max="100" style="width:90px"></label><label class="f">시작 칸 (쓰다 남은 라벨지)<input type="number" id="lbS" value="1" min="1" style="width:90px"></label><label class="chk"><input type="checkbox" id="lbB"> 테두리 선 (확인용)</label></div>
 <div class="opts"><label class="f">위치 보정 가로(mm)<input type="number" id="lbDx" value="0" step="0.5" style="width:90px"></label><label class="f">세로(mm)<input type="number" id="lbDy" value="0" step="0.5" style="width:90px"></label></div>

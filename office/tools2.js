@@ -204,7 +204,7 @@ $('#p2Txt').onclick=async()=>{if(!p2.doc)return toast('PDF를 넣어 주세요')
 let pb=[];
 sec('photoboard','사진대지 만들기','현장·작업 사진을 넣고 설명만 적으면 A4 사진대지 PDF가 됩니다. 작업 전·후 비교 양식도 있어요.',
 `${drop('photoboard','사진 끌어다 놓기','여러 장 한꺼번에 · 순서는 아래에서 바꿀 수 있어요','data-multi data-accept="image/*"')}
-<div class="opts"><label class="f" style="flex:1 1 240px">제목<input id="pbT" value="현장 사진대지"></label><label class="f">현장명<input id="pbS" placeholder="예) 안성 코스모스로지스" style="width:220px"></label><label class="f">일자<input type="date" id="pbD"></label><label class="f">배치<select id="pbL"><option value="2">한 쪽에 2장 (크게)</option><option value="4" selected>한 쪽에 4장</option><option value="6">한 쪽에 6장</option><option value="ba">작업 전·후 비교 (3쌍)</option></select></label></div>
+<div class="opts"><label class="f" style="flex:1 1 240px">제목<input id="pbT" placeholder="현장 사진대지"></label><label class="f">현장명<input id="pbS" placeholder="예) 안성 코스모스로지스" style="width:220px"></label><label class="f">일자<input type="date" id="pbD"></label><label class="f">배치<select id="pbL"><option value="2">한 쪽에 2장 (크게)</option><option value="4" selected>한 쪽에 4장</option><option value="6">한 쪽에 6장</option><option value="ba">작업 전·후 비교 (3쌍)</option></select></label></div>
 <div class="lst" id="pbList"></div><div class="row"><button class="btn yel" id="pbRun" type="button">사진대지 PDF 만들기</button></div><div id="pbOut"></div>`);
 $('#pbD').value=ymd(today);
 HANDLERS.photoboard=fs=>{T.go('photoboard');fs.filter(f=>kind(f)==='img').forEach(f=>pb.push({f,cap:baseName(f.name),url:URL.createObjectURL(f)}));renderPb()};
@@ -217,7 +217,7 @@ $('#pbRun').onclick=async()=>{if(!pb.length)return toast('사진을 넣어 주�
  const L=$('#pbL').value,ba=L==='ba';const per=ba?6:+L;const cols=L==='2'?1:2,rowsN=ba?3:per/cols;const W=1240,H=1754,M=70;const doc=await PDFLib.PDFDocument.create();const pages=Math.ceil(pb.length/per);
  const d=pdate($('#pbD').value);const dTxt=d?`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`:'';
  for(let pi=0;pi<pages;pi++){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#101418';
-  x.font='700 46px "Noto Sans KR",sans-serif';x.textAlign='center';x.fillText($('#pbT').value||'사진대지',W/2,M+40);
+  x.font='700 46px "Noto Sans KR",sans-serif';x.textAlign='center';x.fillText($('#pbT').value||'현장 사진대지',W/2,M+40);
   const ty=M+80;x.lineWidth=2;x.strokeStyle='#101418';x.strokeRect(M,ty,W-2*M,56);x.beginPath();x.moveTo(W/2,ty);x.lineTo(W/2,ty+56);[M+150,W/2+150].forEach(px=>{x.moveTo(px,ty);x.lineTo(px,ty+56)});x.stroke();
   x.fillStyle='#f2f4f6';x.fillRect(M+1,ty+1,148,54);x.fillRect(W/2+1,ty+1,148,54);x.fillStyle='#101418';x.font='700 24px "Noto Sans KR",sans-serif';x.fillText('현 장 명',M+75,ty+37);x.fillText('일    자',W/2+75,ty+37);x.font='400 24px "Noto Sans KR",sans-serif';x.textAlign='left';x.fillText($('#pbS').value||'',M+170,ty+37);x.fillText(dTxt,W/2+170,ty+37);
   const top=ty+80,bottom=H-M-30,gw=(W-2*M),gh=bottom-top;const cw=gw/cols,chh=gh/rowsN;const capH=L==='6'?64:74;
@@ -311,8 +311,8 @@ sec('qr','QR코드 만들기','홈페이지·와이파이·연락처·안내문 
 <label class="f" style="margin-top:10px">아래에 적을 글 (선택)<input id="qrCap" placeholder="예) 홈페이지 바로가기"></label>
 <div class="row" style="margin-top:14px"><button class="btn yel" id="qrSave" type="button">PNG 저장</button></div></div>
 <div style="flex:0 1 340px;text-align:center"><canvas id="qrCv" width="600" height="680" style="width:100%;max-width:320px;border:1px solid var(--line);border-radius:12px;background:#fff"></canvas></div></div>`);
-const QRF={url:[['qU','주소나 글','https://']],wifi:[['qS','와이파이 이름',''],['qP','비밀번호','']],tel:[['qT','전화번호','']],card:[['qN','이름',''],['qO','회사',''],['qT2','전화',''],['qE','이메일','']]};
-function qrForm(){const k=$('#qrK').value;$('#qrF').innerHTML=QRF[k].map(f=>`<label class="f">${f[1]}<input id="${f[0]}" value="${esc(f[2])}"></label>`).join('');$('#qrF').oninput=drawQr;drawQr()}
+const QRF={url:[['qU','주소나 글','']],wifi:[['qS','와이파이 이름',''],['qP','비밀번호','']],tel:[['qT','전화번호','']],card:[['qN','이름',''],['qO','회사',''],['qT2','전화',''],['qE','이메일','']]};
+function qrForm(){const k=$('#qrK').value;$('#qrF').innerHTML=QRF[k].map(f=>`<label class="f">${f[1]}<input id="${f[0]}" placeholder="${{qU:'예) https://www.회사홈페이지.com',qS:'예) Office_WiFi',qT:'예) 02-1234-5678',qN:'예) 홍길동'}[f[0]]||''}"></label>`).join('');$('#qrF').oninput=drawQr;drawQr()}
 function qrText(){const v=id=>($('#'+id)?.value||'').trim();const k=$('#qrK').value;const e=s=>s.replace(/([\\;,:"])/g,'\\$1');if(k==='url')return v('qU');if(k==='wifi')return v('qS')?`WIFI:T:WPA;S:${e(v('qS'))};P:${e(v('qP'))};;`:'';if(k==='tel')return v('qT')?`tel:${v('qT').replace(/[^\d+]/g,'')}`:'';return v('qN')?`MECARD:N:${e(v('qN'))};ORG:${e(v('qO'))};TEL:${v('qT2').replace(/[^\d+]/g,'')};EMAIL:${e(v('qE'))};;`:''}
 async function drawQr(){const c=$('#qrCv'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const t=qrText();if(!t||t==='https://'){x.fillStyle='#9aa6b2';x.font='400 26px "Noto Sans KR"';x.textAlign='center';x.fillText('내용을 입력하면 QR이 나타나요',300,320);return}
  try{await loadScript(QRJS)}catch(e){toast('QR 도구를 불러오지 못했어요');return}const bytes=new TextEncoder().encode(t);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));const q=qrcode(0,'M');q.addData(bin,'Byte');q.make();const n=q.getModuleCount(),size=520,cell=size/n,off=40;x.fillStyle='#101418';for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))x.fillRect(off+cc*cell,off+r*cell,Math.ceil(cell),Math.ceil(cell));
@@ -349,9 +349,10 @@ function calcRt(){const s=pdate($('#rtS').value),e=pdate($('#rtE').value);if(!s|
 const PRE=[['주주야야비비','3조 2교대 (주주야야비비)'],['당비','2조 격일 (당직·비번)'],['주야비','3조 (주야비)'],['주주야야비비비비','4조 2교대'],['당비비','3조 격일 (당비비)'],['일','일근 (평일 근무)']];
 sec('shift','교대 근무표 만들기','근무 패턴과 이름만 넣으면 한 달 근무표가 나옵니다. 사람마다 시작 위치를 엇갈리게 자동 배치하고, 날마다 주간·야간 인원이 맞는지 아래에 세어 드려요.',
 `<div class="opts"><label class="f">월<input type="month" id="shM"></label><label class="f">패턴<select id="shP">${PRE.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}<option value="custom">직접 입력</option></select></label><label class="f" id="shCW" hidden>패턴 글자<input id="shC" placeholder="예) 주주야야휴휴" style="width:180px"></label><label class="f">패턴 기준일<input type="date" id="shB"></label><label class="chk"><input type="checkbox" id="shHol" checked> 일근은 주말·공휴일 휴무</label></div>
-<label class="f">근무자 (한 줄에 한 명, 이름 뒤에 숫자를 붙이면 시작 위치)<textarea id="shN" style="min-height:110px">홍길동
+<label class="f">근무자 (한 줄에 한 명, 이름 뒤에 숫자를 붙이면 시작 위치)<textarea id="shN" style="min-height:110px" placeholder="예)
+홍길동
 김철수
-이영희</textarea></label>
+이영희"></textarea></label>
 <div class="row" style="margin-top:10px"><button class="btn yel" id="shSave" type="button">엑셀로 저장</button></div>
 <div class="scroll" id="shOut" style="margin-top:14px;max-height:none"></div>`);
 $('#shM').value=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;$('#shB').value=`${today.getFullYear()}-${pad(today.getMonth()+1)}-01`;

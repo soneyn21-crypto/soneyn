@@ -1376,7 +1376,7 @@ const GAMES=[
 ['learn','s_color','색깔 정리','🧺',c=>sorter(c,SORTS.color)],['learn','s_kind','끼리끼리 모으기','📦',c=>sorter(c,SORTS.kind)],['learn','s_home','어디에 살까','🏡',c=>sorter(c,SORTS.home)],
 ['life','hospital','병원놀이','🩺',hospital2],['ride','rescue','출동! 구조대','🚨',rescue],['ride','fire','소방차 출동','🚒',fire2],['cook','icecream','아이스크림 가게','🍦',icecream],['play','whack','까꿍 놀이','🙈',whack],['music','simon','리듬 따라 하기','🎶',simon],['ani','hide','숨바꼭질','🌳',hide],['play','seek','친구 찾기 대탐험','🔍',seek2],['learn','link','선 잇기','〰️',link],['learn','trace','따라 그리기','✍️',trace],['play','smash','화면 쾅쾅','🔨',smash]
 ,
-['puz','pz_rot','돌려 맞추기','🔄',rotpz],['puz','pz_swap','자리 바꾸기','🔀',swappz],['puz','pz_half','반쪽 찾기','🌗',c=>quiz(c,QZ.half)]
+['puz','pz_rot','돌려 맞추기','🔄',rotpz],['puz','pz_swap','자리 바꾸기','🔀',swappz],['puz','pz_shadow','그림자 맞추기','🌑',pz_shadow],['art','stickers','스티커 놀이','⭐',stickers],['puz','pz_half','반쪽 찾기','🌗',c=>quiz(c,QZ.half)]
 ,
 ['tale','t_lemon','황금 레모네이드','🍋',ep_lemon],['tale','t_capsule','타임캡슐 대소동','🧰',ep_capsule],['tale','t_snow','눈 언덕 썰매','⛄',ep_snow],['tale','t_toy','화해의 날','✈️',ep_toy],['tale','t_puppy','강아지 뭉치','🐕',ep_puppy],['tale','t_castle','비밀 왕국 만들기','🏰',ep_castle],['tale','t_ghost','유령의 집','👻',ep_ghost],['tale','t_camp','아기 곰 캠핑','⛺',ep_camp],['tale','t_school','새 학교 첫날','🏫',ep_school],['tale','t_dino','공룡 시간 여행','🦖',ep_dino],
 ].map(([cat,id,name,icon,run])=>({cat:CMAP[id]||cat,id,name,icon,run}));

@@ -198,3 +198,4 @@
 - 새 시트 gpt/v6/redo2.png(4배 redo2_4.png, /tmp/w6cut.py, 바탕 옅은 알파 70 이하 제거): 세균 4·자물쇠 열림·트로피 은/동(utr_s/utr_b 미사용)·별 2(미사용)·강아지 목욕 4컷(dog0~3)·솔이 옛 포즈 30개 교체(left는 right 뒤집기, up·down은 옛 그림 남음). 도망 세균 germx*는 초록 하나로 통일.
 - 설거지 dish2(up.js 끝): gpt/v6/sink.png 4컷(sink0~3, 칸 그대로 잘라 정렬 유지). 수세미 끌어 문지르기(sink0→1 캔버스 지우기) → 수도꼭지 눌러 물 틀고 손가락으로 헹굼(물줄기가 손가락 따라감, sink1→2) → 수건 문지르기(sink2→3) → 반짝·축하. 진행 막대 .dbar, 두 그림이 다른 칸만 진행률에 셈. 시험 /tmp/dsh.py W H.
 - 12/4 22시: FIX_S01-S03.pdf(gpt/v7/s1~s3.png, 1024 투명) → 솔이 foamb·cup·o8 고해상도로 교체.
+- 12/4 22시반: gpt/v7/w1.png(설거지·빨래·청소 단계 그림, 고양이·돼지·곰 목욕 4컷, 솔이 위/아래 가리킴)·w2.png(강아지 목욕 4컷 v2, 솔이 싱크대 4컷=미사용) → 4배 선명화 후 /tmp/cut_w1.py(알파 흐림 4.5) → /tmp/reg_w.py로 SP 44개(plate·pot·mug·spoon·shirt·socks·floor 0~3, cat·pig·bear·dog 0~3; 동물은 0더러움 1샤워 2거품 3깨끗) + SOLP up/down. 시트 한 칸이 작아(130px쯤) 가장자리가 조금 거침. 빨래·청소의 창문·분무기 등은 옛 그림.

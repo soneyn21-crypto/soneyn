@@ -69,6 +69,12 @@ pre,.scroll{overflow-x:auto}
 .go3in{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:10px;padding-bottom:10px;max-width:900px}
 .go3in .btn{min-width:160px}
 #selCnt{font-weight:600}
+.cands{margin-top:10px;background:#fff;color:#141a26;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.cands p{margin:0;padding:12px 16px 6px;font-size:13px;color:#5b6476;font-weight:600}
+.cand{display:block;width:100%;text-align:left;border:0;border-top:1px solid #eceef3;background:#fff;color:#141a26;padding:12px 16px;min-height:52px;font-size:16px}
+.cand:hover,.cand:focus-visible{background:#f3f5fa}
+.cand small{display:block;font-size:12.5px;color:#6b7385;margin-top:2px}
+.cands .wait{padding:14px 16px;font-size:14px;color:#5b6476}
 @media(max-width:600px){.tile{padding:12px 10px 12px 40px}.tile::before{left:11px}.tile b{font-size:14.5px}.tile span{font-size:12px}.cards{grid-template-columns:1fr 1fr!important;gap:10px;padding-top:14px}.card{padding:14px 12px 12px;gap:4px}.card .role-sub{display:none}.card h3{font-size:15px}.big{font-size:26px}.big small{font-size:13px}.card .meta{font-size:12.5px}.card .tag:not(.w){display:none}.card .btn{height:36px;font-size:13px}.smp{display:block}.card .meta{white-space:normal}}
 .sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0 4px}
 .sc{display:inline-flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:4px 14px;font-size:14px}
@@ -135,6 +141,7 @@ pre,.scroll{overflow-x:auto}
     <input id="q" autocomplete="off" enterkeyhint="search" placeholder="예: 서울 강동구 고덕비즈밸리로2가길 6" aria-label="건물명 또는 주소">
     <div class="sfb"><button class="btn big ghost2" id="myloc" type="button">내 위치</button><button class="btn big pri" id="go">다음</button></div>
   </form>
+  <div class="cands" id="cands" hidden></div>
   <div class="loc" id="loc"></div>
   <p class="cl">자주 보는 현장</p>
   <div class="chips" id="chips"></div>
@@ -583,7 +590,7 @@ function legal(role){
 }
 function run(){
   st.yr=$('yr').value; st.rg=$('rg').value; st.ex=$('ex').checked;
-  st.loc=parse($('q').value.trim());
+  if(!st.loc?.sido) st.loc=parse($('q').value.trim());
   st.rates={...RATES[st.yr]};
   renderLoc();
   if(!st.loc||!st.loc.sido){ $('cards').innerHTML=`<div class="empty">${st.loc?'주소에서 시·도를 찾지 못했어요. 시·도나 시·군·구를 함께 입력하거나, 건물명이면 위의 [주소 추정]을 눌러 주세요.':'건물명이나 주소를 입력하고 시세 조회를 눌러 주세요.'}</div>`; $('detail').hidden=true; $('notice').textContent=''; return; }
@@ -693,7 +700,47 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]'); if(
 $('back').onclick=()=>{ history.length>1?history.back():go('start'); };
 function summ(){ const l=st.loc; $('sLoc').innerHTML=`위치 <b>${esc(l.sido)} ${esc(l.sgg||'')}</b>`; $('sJob').innerHTML=`직종 <b>${st.sel.size}개</b>`; $('sCondT').textContent=`${st.yr}년 · ${LVN[st.rg]}`; }
 $('sCond').onclick=()=>{ const b=$('condBox'); b.hidden=!b.hidden; $('sCond').setAttribute('aria-expanded',!b.hidden); };
-function toJobs(){ st.loc=parse($('q').value.trim()); renderLoc(); if(st.loc&&st.loc.sido) go('jobs'); }
+const SGG={서울:'종로구 중구 용산구 성동구 광진구 동대문구 중랑구 성북구 강북구 도봉구 노원구 은평구 서대문구 마포구 양천구 강서구 구로구 금천구 영등포구 동작구 관악구 서초구 강남구 송파구 강동구',부산:'중구 서구 동구 영도구 부산진구 동래구 남구 북구 해운대구 사하구 금정구 강서구 연제구 수영구 사상구 기장군',대구:'중구 동구 서구 남구 북구 수성구 달서구 달성군 군위군',인천:'중구 동구 미추홀구 연수구 남동구 부평구 계양구 서구 제물포구 영종구 검단구 서해구 강화군 옹진군',광주:'동구 서구 남구 북구 광산구',대전:'동구 중구 서구 유성구 대덕구',울산:'중구 남구 동구 북구 울주군',세종:'',경기:'수원시 성남시 의정부시 안양시 부천시 광명시 평택시 동두천시 안산시 고양시 과천시 구리시 남양주시 오산시 시흥시 군포시 의왕시 하남시 용인시 파주시 이천시 안성시 김포시 화성시 광주시 양주시 포천시 여주시 연천군 가평군 양평군',강원:'춘천시 원주시 강릉시 동해시 태백시 속초시 삼척시 홍천군 횡성군 영월군 평창군 정선군 철원군 화천군 양구군 인제군 고성군 양양군',충북:'청주시 충주시 제천시 보은군 옥천군 영동군 증평군 진천군 괴산군 음성군 단양군',충남:'천안시 공주시 보령시 아산시 서산시 논산시 계룡시 당진시 금산군 부여군 서천군 청양군 홍성군 예산군 태안군',전북:'전주시 군산시 익산시 정읍시 남원시 김제시 완주군 진안군 무주군 장수군 임실군 순창군 고창군 부안군',전남:'목포시 여수시 순천시 나주시 광양시 담양군 곡성군 구례군 고흥군 보성군 화순군 장흥군 강진군 해남군 영암군 무안군 함평군 영광군 장성군 완도군 진도군 신안군',경북:'포항시 경주시 김천시 안동시 구미시 영주시 영천시 상주시 문경시 경산시 의성군 청송군 영양군 영덕군 청도군 고령군 성주군 칠곡군 예천군 봉화군 울진군 울릉군',경남:'창원시 진주시 통영시 사천시 김해시 밀양시 거제시 양산시 의령군 함안군 창녕군 고성군 남해군 하동군 산청군 함양군 거창군 합천군',제주:'제주시 서귀포시'};
+const ENT=[]; for(const [sd,l] of Object.entries(SGG)){ ENT.push({sido:sd,sgg:'',base:sd}); l.split(' ').filter(Boolean).forEach(g=>ENT.push({sido:sd,sgg:g,base:g.length>2?g.slice(0,-1):g})); }
+const FULL={서울:'서울특별시',부산:'부산광역시',대구:'대구광역시',인천:'인천광역시',광주:'광주광역시',대전:'대전광역시',울산:'울산광역시',세종:'세종특별자치시',경기:'경기도',강원:'강원특별자치도',충북:'충청북도',충남:'충청남도',전북:'전북특별자치도',전남:'전라남도',경북:'경상북도',경남:'경상남도',제주:'제주특별자치도'};
+const lab=e=>e.sgg?`${e.sido} ${e.sgg}`:`${FULL[e.sido]} 전체`;
+function sidoOf(q){ if(/전남광주/.test(q)) return /[가-힣]+구(\s|$)/.test(q.replace(/전남광주[가-힣]*/,''))?'광주':'전남'; for(const s of SIDO){ if(s[1].some(x=>q.includes(x))) return s[0]; } if(/(^|\s)(서울|부산|대구|인천|대전|울산|세종|제주)/.test(q)) return RegExp.$2; return null; }
+function offline(q){
+  const toks=q.replace(/[,()]/g,' ').split(/\s+/).filter(t=>t.length>=2); if(!toks.length) return [];
+  const p={sido:sidoOf(q)}; let c=ENT.filter(e=>e.sgg&&toks.some(t=>t===e.sgg||t===e.base||(t.length>=2&&e.base.startsWith(t)&&!/[로길동읍면리]$/.test(t))));
+  if(p?.sido){ const f=c.filter(e=>e.sido===p.sido); c=f.length?f:[ENT.find(e=>e.sido===p.sido&&!e.sgg)]; }
+  else c=c.concat(ENT.filter(e=>!e.sgg&&toks.some(t=>t===e.sido)));
+  const seen=new Set(); return c.filter(e=>{const k=lab(e); if(seen.has(k)) return false; seen.add(k); return true;}).slice(0,12);
+}
+function choose(e,addr){ st.loc={q:$('q').value.trim(),sido:e.sido,sgg:e.sgg||'',reg:REG[e.sido]}; $('cands').hidden=true; renderLoc(); try{localStorage.setItem('wg_loc',JSON.stringify(st.loc))}catch(x){} go('jobs'); }
+function showCands(list,title){
+  const C=$('cands'); C.hidden=false;
+  C.innerHTML=`<p>${esc(title)}</p>`+list.map((e,i)=>`<button class="cand" type="button" data-i="${i}">${esc(lab(e))}${e.addr?`<small>${esc(e.addr)}</small>`:''}</button>`).join('');
+  C.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(list[+b.dataset.i]));
+}
+let liveT=null;
+$('q').addEventListener('input',()=>{ clearTimeout(liveT); liveT=setTimeout(()=>{ const q=$('q').value.trim(); $('loc').innerHTML=''; if(q.length<2){ $('cands').hidden=true; return; } const c=offline(q); if(c.length) showCands(c,'이 중에서 고르거나, 전체 주소를 넣고 다음을 누르세요'); else $('cands').hidden=true; },150); });
+async function online(q){
+  const C=$('cands'); C.hidden=false; C.innerHTML='<div class="wait">주소를 찾는 중이에요…</div>';
+  let list=[];
+  if(!window.claude){
+    try{ let j=[]; for(const qq of [...new Set([q,q.replace(/[\s,]*(산\s*)?\d[\d-]*(번지)?\s*$/,'').trim()])].filter(Boolean)){ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&addressdetails=1&limit=10&q=${encodeURIComponent(qq)}`); j=await r.json(); if(j.length) break; }
+      j.forEach(x=>{ const a=x.address||{}; const pp=parse([a.province||a.state||'',a.city||a.county||'',a.borough||a.city_district||''].join(' ')); if(pp?.sido) list.push({sido:pp.sido,sgg:pp.sgg||'',addr:x.display_name.split(',').slice(0,4).join(',')}); }); }catch(e){}
+  } else if(sample){
+    try{ const r=await sample.json(`한국 주소 일부 "${q}"에 해당할 수 있는 실제 지역을 아는 대로 JSON 배열로만 답하세요. 형식: [{"sido":"서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주","sgg":"시·군·구 이름","addr":"대표 주소"}]. 같은 이름이 여러 지역에 있으면 모두 넣고, 모르면 []만 답하세요. 지어내지 마세요.`,{modelTier:'quick'}); if(Array.isArray(r)) r.forEach(x=>{ if(x&&REG[x.sido]) list.push({sido:x.sido,sgg:String(x.sgg||''),addr:'Claude 추정 · '+String(x.addr||'')}); }); }catch(e){}
+  }
+  const seen=new Set(); list=list.filter(e=>{const k=lab(e); if(seen.has(k)) return false; seen.add(k); return true;});
+  if(list.length===1&&!window.claude) return choose(list[0]);
+  if(list.length) return showCands(list,'어느 곳인가요? 골라 주세요');
+  C.innerHTML='<div class="wait">주소를 찾지 못했어요. 시·군·구 이름(예: 김포시, 강동구)을 함께 넣어 주세요.</div>';
+}
+function toJobs(){
+  const q=$('q').value.trim(); if(!q){ $('q').focus(); return; }
+  const c=offline(q), p={sido:sidoOf(q),sgg:(q.match(/[가-힣]{1,6}(시|군|구)(?=[\s,]|$)/g)||[]).find(x=>!SIDO.some(s=>x.startsWith(s[0])))||''};
+  if(c.length===1) return choose(c[0]);
+  if(c.length>1){ const exact=p?.sido&&p.sgg&&c.find(e=>e.sido===p.sido&&e.sgg===p.sgg); if(exact) return choose(exact); return showCands(c,'같은 이름이 여러 곳 있어요. 골라 주세요'); }
+  online(q);
+}
 $('toRes').onclick=()=>{ if(!st.sel.size) return; run(); go('result'); };
 const CAP=[['서울',37.5665,126.978],['부산',35.1796,129.0756],['대구',35.8714,128.6014],['인천',37.4563,126.7052],['광주',35.1595,126.8526],['대전',36.3504,127.3845],['울산',35.5384,129.3114],['세종',36.48,127.289],['경기',37.2636,127.0286],['강원',37.8813,127.7298],['충북',36.6424,127.489],['충남',36.6588,126.6728],['전북',35.8242,127.148],['전남',34.8161,126.4629],['경북',36.576,128.5056],['경남',35.2383,128.6924],['제주',33.4996,126.5312]];
 $('myloc').onclick=()=>{
@@ -760,7 +807,7 @@ function renderHist(list){
   const L=$('histL');
   if(!list.length){ L.innerHTML='<li class="small">아직 저장한 조회가 없어요. 원가 계산 탭의 [이 조회 저장]을 눌러 보세요.</li>'; return; }
   L.innerHTML=list.map(h=>`<li><div><b>${esc(h.loc)}</b> <span class="small">${esc(h.q)} · ${esc(h.yr)}년 · ${esc(LVN[h.rg]||'')}</span><br><span class="small num">${(h.rows||[]).map(r=>`${esc(RN[r.k]||'')} ${r.med?man(r.med)+'만':'—'}`).join(' · ')} · 월 합계 ${won(h.total||0)}</span><br><span class="small">${new Date(h.ts).toLocaleString('ko-KR')}</span></div><div style="display:flex;gap:6px"><button class="btn" type="button" data-load="${esc(h.id)}">불러오기</button><button class="btn ghost" type="button" data-rm="${esc(h.id)}">삭제</button></div></li>`).join('');
-  L.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const h=list.find(x=>x.id===b.dataset.load); $('q').value=h.q; $('yr').value=h.yr; $('rg').value=h.rg; $('ex').checked=h.ex!==false; run(); go('result');});
+  L.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const h=list.find(x=>x.id===b.dataset.load); $('q').value=h.q; $('yr').value=h.yr; $('rg').value=h.rg; $('ex').checked=h.ex!==false; st.loc=parse(h.loc)||parse(h.q); run(); go('result');});
   L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!db){ try{localStorage.setItem('wg_hist',JSON.stringify(lh().filter(x=>x.id!==b.dataset.rm)));}catch(e){} renderHist(lh()); return; } try{await db.collection('data/users/'+uid).doc(b.dataset.rm).delete();}catch(e){flash('삭제하지 못했어요.');}});
 }
 async function csv(){
@@ -777,8 +824,8 @@ async function csv(){
 }
 $('csv').onclick=csv; $('save').onclick=save;
 
-try{const s=JSON.parse(localStorage.getItem('wg_q')||'null'); if(s){$('q').value=s.q||''; $('yr').value=s.yr||'2027'; $('rg').value=s.rg||'sido'; $('ex').checked=s.ex!==false;}}catch(e){}
-{ const v=location.hash.slice(1); if($('q').value.trim()){ st.loc=parse($('q').value.trim()); if(st.loc?.sido) run(); } show(VIEWS[v]?v:'start'); }
+try{const s=JSON.parse(localStorage.getItem('wg_q')||'null'); if(s){$('q').value=s.q||''; $('yr').value=s.yr||'2027'; $('rg').value=s.rg||'sido'; $('ex').checked=s.ex!==false;} const l=JSON.parse(localStorage.getItem('wg_loc')||'null'); if(l&&REG[l.sido]) st.loc=l;}catch(e){}
+{ const v=location.hash.slice(1); if(st.loc?.sido) run(); show(VIEWS[v]?v:'start'); }
 $('q').addEventListener('focus',e=>{ if(e.target.value) e.target.select(); });
 
 const APP='https://soneyn21-crypto.github.io/soneyn/wage/', ART='https://claude.ai/artifact/NS31KHppzcJ4Z8qyU92Fhp';

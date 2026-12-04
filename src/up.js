@@ -208,7 +208,7 @@ function lunch2(c){if(!SP.jl0)return lunch(c);E('div','kitchen');setTip('곰돌�
 `;document.head.appendChild(s)}
 function guard_v2(c){const L=lv('guard',4),need=4+Math.min(3,L),set=sbar(Array(need).fill('🦈'));set(0);E('div','gsea');setTip('물고기 친구들이 놀고 있어요');
   [['sd_sand',50,60],['sd_rock1',10,26],['sd_kelp',90,16],['sd_coral1',24,18],['sd_reef',70,26]].forEach(([k,x,w])=>{if(!SP[k])return;const m=E('img','f3dc',null,stage,{left:x+'%',bottom:'-1%',width:w+'%'});m.src=SP[k];m.alt=''});
-  const fish=[],K=['fsh_clown','fsh_tang','fsh_butterfly','fsh_goldfish','sea2_rainbow','fs_puff','sea2_angler'].map(k=>SP[k]?k:'fs_lion').slice(0,5+Math.min(2,L)),hb=E('div','ghearts','💗💗💗');
+  const fish=[],K=['fsh_clown','fsh_tang','fsh_butterfly','fsh_goldfish','sea2_rainbow','fs2_puff','fs2_stripe','sea2_angler'].map(k=>SP[k]?k:'fs_lion').slice(0,5+Math.min(2,L)),hb=E('div','ghearts','💗💗💗');
   K.forEach((k,i)=>{const e=E('div','gfish',`<img src="${SP[k]}" alt="">`);fish.push({e,x:14+i*(72/(K.length-1)),y:R(34,70),vx:(i%2?1:-1)*R(4,7),ph:R(0,6),sc:0})});
   let sharks=[],wave=0,t=0,fin=false,hearts=3,left=0;const pos=o=>{o.e.style.left=o.x+'%';o.e.style.top=o.y+'%'};
   const ban=tx=>{const b=E('div','gban',tx,document.body);c.stops.push(()=>b.remove());c.after(()=>b.remove(),1300)};
@@ -658,7 +658,7 @@ function guard(c){const L=window.__gL??lv('guard',4);E('div','gsea');gpal(c);set
   [['sd_sand',50,60],['sd_rock1',10,26],['sd_kelp',90,16],['sd_coral1',24,18],['sd_reef',70,26]].forEach(([k,x,w])=>{if(!SP[k])return;const m=E('img','f3dc',null,stage,{left:x+'%',bottom:'-1%',width:w+'%'});m.src=SP[k];m.alt=''});
   const PLAN=['shark','trash','jelly','rescue',...(L>=1?['ink']:[]),...(L>=2?['shark2']:[]),'boss'],ICON={shark:'🦈',shark2:'🦈',trash:'🥫',jelly:'🪼',rescue:'🐢',ink:'🐙',boss:'👑'};
   const set=sbar(PLAN.map(k=>ICON[k]));set(0);SAVE.fdex=SAVE.fdex||[];
-  const fish=[],K=shuf(['fsh_clown','fsh_tang','fsh_butterfly','fsh_goldfish','sea2_rainbow','fs_puff','sea2_angler','fs_lion','fs_ray']).filter(k=>SP[k]).slice(0,6);
+  const fish=[],K=shuf(['fsh_clown','fsh_tang','fsh_butterfly','fsh_goldfish','sea2_rainbow','fs2_puff','sea2_angler','fs2_stripe']).filter(k=>SP[k]).slice(0,6);
   const addFish=(html,x,y,extra)=>{const e=E('div','gfish',html);const f=Object.assign({e,x,y,vx:(Math.random()<.5?1:-1)*R(4,7),ph:R(0,6),sc:0},extra||{});fish.push(f);return f};
   K.forEach((k,i)=>addFish(`<img src="${SP[k]}" alt="">`,14+i*(72/Math.max(1,K.length-1)),R(36,70)));
   let wave=0,t=0,fin=false,sharks=[],things=[],busy=false;

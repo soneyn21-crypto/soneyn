@@ -5,7 +5,7 @@
 ## 폴더 주인 (남의 폴더는 절대 수정·삭제하지 말 것)
 - 맨 위(index.html, m/, sw.js, manifest.webmanifest, icon-*.png, apple-touch-icon.png, .nojekyll, src/) = 솔이랑 놀자(유아 게임). 만드는 곳: /home/claude 작업 폴더 → site.py가 여기로 복사.
 - office/ = 뚝딱 오피스(사무 도구).
-- fruit/ = 냠냠 싹싹 디펜스(아내용 퍼즐 디펜스). 원본: /home/claude/fruit → fruit/로 복사. 그림은 솔이 게임 SP 소품·세균·음식 그림을 a/에 webp로 뽑아 씀.
+- fruit/ = 냠냠 바다 디펜스(아내용 퍼즐 디펜스). 원본: /home/claude/fruit → fruit/로 복사. 그림은 솔이 게임 SP 바다 생물·세균·음식 그림을 a/에 webp로 뽑아 씀.
 - wage/ = 시설 인건비 시세 조사기. 원본: /home/claude/wage/index.html (Claude 아티팩트와 같은 파일) → wage/index.html로 복사.
 - 새 앱은 반드시 새 폴더(예: /새이름/)에 만들고 아래 '앱 목록'에 한 줄 추가.
 
@@ -23,4 +23,4 @@
 - / : 솔이랑 놀자 (승아·세아 유아 놀이 게임)
 - /office/ : 뚝딱 오피스
 - /wage/ : 시설 인건비 시세 조사기
-- /fruit/ : 냠냠 싹싹 디펜스
+- /fruit/ : 냠냠 바다 디펜스

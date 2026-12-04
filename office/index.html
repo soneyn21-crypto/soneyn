@@ -44,6 +44,17 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-in"><i>뚝</i><b>뚝딱 오피스</b><span>사무 일을 뚝딱</span></div></div>
+<style>#splash{display:none}
+@media (display-mode: standalone),(display-mode: fullscreen){#splash{display:grid;position:fixed;inset:0;z-index:9999;place-items:center;background:#11151b;color:#fff;transition:opacity .35s ease,visibility .35s}}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-in{display:grid;justify-items:center;gap:18px;animation:spIn .5s cubic-bezier(.2,.8,.2,1)}
+#splash i{width:min(42vw,190px);height:min(42vw,190px);border-radius:28%;display:grid;place-items:center;font:900 min(24vw,108px)/1 "Noto Sans KR",system-ui,sans-serif;font-style:normal;color:#191f28;background:linear-gradient(145deg,#ffe57a,#ffcc1f);box-shadow:0 18px 50px rgba(255,204,31,.35)}
+#splash b{font:800 min(11vw,48px)/1.1 "Noto Sans KR",system-ui,sans-serif;letter-spacing:-.03em;margin-top:8px}
+#splash span{font:500 min(4.6vw,19px) "Noto Sans KR",system-ui,sans-serif;color:#9aa6b2}
+@keyframes spIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}</style>
+<script>(function(){var t0=Date.now();function go(){var s=document.getElementById("splash");if(!s)return;setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},400)},Math.max(0,900-(Date.now()-t0)))}if(document.readyState==="complete")go();else addEventListener("load",go)})()</script>
+
 
 <style>
 .top{display:flex;align-items:center;gap:14px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
@@ -660,6 +671,7 @@ window.TT={TOOLS,ICONS:I,getHomeFiles:()=>homeFiles,setHomeFiles:f=>smart(f),$,$
 <script src="tools6.js"></script>
 <script src="tools7.js"></script>
 <script src="tools8.js"></script>
+<script src="tools10.js"></script>
 <script src="tools9.js"></script>
 </body>
 </html>

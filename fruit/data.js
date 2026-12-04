@@ -3,11 +3,11 @@ const GN=['일반','희귀','유니크','영웅','전설','신화','초월','히
 const GC=['#8f9cab','#3d9bff','#22b573','#a35cff','#ffb000','#ff4fa0','#22c4d6','#ff6a3d'];
 const LEG=4,HID=7; // 전설 등급 번호, 히든 등급 번호
 const TAGS={
- fruit:{n:'과일',ic:'f0',c:'#ff6b8a',th:[2,4,6],d:['공격력 +10%','공격력 +25%','공격력 +45%'],v:[.1,.25,.45]},
- magic:{n:'마법',ic:'fx_star',c:'#a35cff',th:[2,4,6],d:['스킬 충전 +25%','스킬 충전 +50%','스킬 충전 +100%'],v:[.25,.5,1]},
- mecha:{n:'메카',ic:'u_ic2_gear',c:'#3d9bff',th:[2,4,6],d:['공격속도 +10%','공격속도 +20%','공격속도 +35%'],v:[.1,.2,.35]},
- wild:{n:'야생',ic:'u_jd_bear',c:'#f0a000',th:[2,4,6],d:['치명타 확률 +8%','치명타 확률 +15%','치명타 확률 +25%'],v:[.08,.15,.25]},
- sky:{n:'하늘',ic:'fx_puff',c:'#22b8a0',th:[2,3,4],d:['비행 몬스터 피해 +50%','비행 몬스터 피해 +100%','비행 피해 +200%, 모두 비행 감소 무시'],v:[.5,1,2]}
+ fruit:{n:'과일',ic:'ic_tag_fruit',c:'#ff6b8a',th:[2,4,6],d:['공격력 +10%','공격력 +25%','공격력 +45%'],v:[.1,.25,.45]},
+ magic:{n:'마법',ic:'ic_tag_magic',c:'#a35cff',th:[2,4,6],d:['스킬 충전 +25%','스킬 충전 +50%','스킬 충전 +100%'],v:[.25,.5,1]},
+ mecha:{n:'메카',ic:'ic_tag_mecha',c:'#3d9bff',th:[2,4,6],d:['공격속도 +10%','공격속도 +20%','공격속도 +35%'],v:[.1,.2,.35]},
+ wild:{n:'야생',ic:'ic_tag_wild',c:'#f0a000',th:[2,4,6],d:['치명타 확률 +8%','치명타 확률 +15%','치명타 확률 +25%'],v:[.08,.15,.25]},
+ sky:{n:'하늘',ic:'ic_tag_sky',c:'#22b8a0',th:[2,3,4],d:['비행 몬스터 피해 +50%','비행 몬스터 피해 +100%','비행 피해 +200%, 모두 비행 감소 무시'],v:[.5,1,2]}
 };
 // sp: 기본 공격 방식 / pas: 패시브 / sk: 스킬(전설 이상, 마나 100 차면 자동 발동)
 const UD=[
@@ -119,6 +119,26 @@ UD.forEach(u=>{if(u.role)return;u.role=['snipe','pen','single'].includes(u.sp)&&
 // 흰 얼굴이 지워져 다시 받을 유닛: 지금은 뺌
 const BROKEN=['u17','u31','u34','u36','u38'];for(let i=UD.length-1;i>=0;i--)if(BROKEN.includes(UD[i].id))REMAKE.push(...UD.splice(i,1));
 const U={};UD.forEach(u=>{u.rng=u.rng||RRNG[u.g];U[u.id]=u});
+// 근거리·중거리·원거리 (생김새·무기로 판단): 가까울수록 공격력 높고 사거리 짧음
+const RC_N={melee:'근거리',mid:'중거리',ranged:'원거리'};
+function rangeOf(u){const n=u.n;if(u.sp==='snipe'||/궁수|저격|활|개틀링|건슬링거|부메랑|새총|종이비행기|비둘기|앵무새|천사|고래|부엉이|무녀|샤먼|지니|구미호|해태|크라켄|불사조/.test(n))return'ranged';
+ if(/검|펜서|닌자|방패|기사|망치|드릴|사마귀|고릴라|판다|쿵푸|골렘|탱크|라이온|호두|냄비|수박바|두더지|원숭이|곰돌이|거신|여우$/.test(n))return'melee';return'mid'}
+UD.forEach(u=>{u.rc=rangeOf(u);if(u.rc==='melee'){u.dmg=Math.round(u.dmg*1.45);u.rng=Math.min(u.rng,140)}else if(u.rc==='mid'){u.dmg=Math.round(u.dmg*1.15);u.rng=Math.max(170,Math.min(u.rng,215))}else{u.rng=Math.max(u.rng,250)}});
+// 유닛 조합표: 판 위에 모두 있으면 시너지 버프
+const COMBOS=[
+ {id:'c1',n:'과일 삼총사',need:['u01','u02','u03'],d:'모든 유닛 공격력 +10%',b:{gd:.1}},
+ {id:'c2',n:'바나나 형제',need:['u05','u21'],d:'모든 유닛 공격속도 +8%',b:{gs:.08}},
+ {id:'c3',n:'밴드 결성',need:['u10','u22'],d:'스킬 게이지 +15%',b:{mana:.15}},
+ {id:'c4',n:'여우 자매',need:['u19','u32','u41','u51'],min:2,d:'치명타 확률 +8% (넷 중 둘)',b:{crit:.08}},
+ {id:'c5',n:'용의 피',need:['u23','u43'],d:'보스 피해 +20%',b:{boss:.2}},
+ {id:'c6',n:'주방 콤비',need:['u09','u18','u27'],min:2,d:'처치 코인 +1 (셋 중 둘)',b:{coin:1}},
+ {id:'c7',n:'곤충 기사단',need:['u24','u26'],d:'모든 유닛 공격력 +12%',b:{gd:.12}},
+ {id:'c8',n:'하늘 순찰대',need:['u08','u30','u52'],min:2,d:'비행 몹 피해 +30% (셋 중 둘)',b:{air:.3}},
+ {id:'c9',n:'메카 공장',need:['u29','u35','u37'],min:2,d:'모든 유닛 공격속도 +10% (셋 중 둘)',b:{gs:.1}},
+ {id:'c10',n:'티타임',need:['u48','u50'],d:'모든 적 10% 느리게',b:{slow:.1}},
+ {id:'c11',n:'곰돌이 친구들',need:['u13','u15'],d:'모든 유닛 공격력 +8%',b:{gd:.08}},
+ {id:'c12',n:'달빛 수호자',need:['u32','u39'],d:'스킬 게이지 +20%',b:{mana:.2}}].map(c=>({...c,need:c.need.filter(k=>U[k])})).filter(c=>c.need.length>=2);
+
 // ── 스킬: 등급별 개수 (일반1 희귀2 유니크3 영웅4 전설5 신화5+광역1 초월5+초월기2 히든 광역3+필살1) ──
 // k: proc(맞힐 때 확률) / aura(늘 켜짐) / act(게이지 차면 발동) / ult(3번째 발동마다 큰 기술)
 const PROC={boss:['bossx','exec','crit','armor'],mob:['splash','chain','burn','multi'],ctrl:['frost','stun','slow','poison'],sup:['coin','crit','mana','splash']};

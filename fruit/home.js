@@ -9,11 +9,11 @@ function installApp(){if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{
  show(`<h2>앱으로 설치하기</h2>${inapp?'<p>지금은 메신저 안의 브라우저예요.<br>오른쪽 아래(또는 위) <b>⋮ 메뉴 → 다른 브라우저로 열기</b>를 누른 다음 설치해 주세요.</p>':''}
  ${ios?'<p><b>Safari</b>에서 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요.</p>':'<p><b>Chrome·삼성 인터넷</b>에서 메뉴(⋮) → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요.</p>'}
  <p class="sm">설치하면 주소창 없이 꽉 찬 화면으로, 인터넷이 약해도 빨리 열려요</p><button class="b mint" id="x">알겠어요</button>`);bind({x:hide})}
-function show(html){CLOSE=null;ov.innerHTML='<div class="pn"><button class="xb" id="xb" aria-label="닫기">✕</button>'+html+'</div>';ov.classList.add('on');document.getElementById('xb').style.display='none';ov.querySelectorAll('h2').forEach(e=>{if(e.children.length)return;const t=e.textContent;e.innerHTML='<span class="jl" data-t="'+t.replace(/"/g,'&quot;')+'">'+t+'</span>'})}
+function show(html){CLOSE=null;SHOWT=performance.now();ov.innerHTML='<div class="pn"><button class="xb" id="xb" aria-label="닫기">✕</button>'+html+'</div>';ov.classList.add('on');document.getElementById('xb').style.display='none';ov.querySelectorAll('h2').forEach(e=>{if(e.children.length)return;const t=e.textContent;e.innerHTML='<span class="jl" data-t="'+t.replace(/"/g,'&quot;')+'">'+t+'</span>'})}
 function hide(){CLOSE=null;ov.classList.remove('on');ov.innerHTML=''}
 function bind(map){for(const id in map){const el=document.getElementById(id);if(el)el.onclick=()=>{au();SFX.click();map[id]()}}
  const c=map.x||map.ok||map.go||map.n||map.h;if(c){CLOSE=()=>{au();c()};const xb=document.getElementById('xb');if(xb){xb.style.display='';xb.onclick=CLOSE}}}
-ov.addEventListener('click',e=>{if(e.target===ov&&CLOSE)CLOSE()});
+let SHOWT=0;ov.addEventListener('click',e=>{if(e.target===ov&&CLOSE&&performance.now()-SHOWT>450)CLOSE()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(ov.classList.contains('on')){if(CLOSE)CLOSE()}else if(state==='play'&&!paused)pausePanel()}});
 function ucv(k,px0){const im0=IM['us_'+k];if(im0&&!im0.width&&!im0.complete){const ph=document.createElement('canvas');const sz=Math.max(64,px0*1.5)*2;ph.width=ph.height=sz;im0.addEventListener('load',()=>{const n=ucv(k,px0);ph.getContext('2d').drawImage(n,0,0,sz,sz)},{once:true});return ph}
  const px=Math.max(64,px0*1.5);const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');g.imageSmoothingQuality='high';
@@ -32,16 +32,16 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  HOME.innerHTML=`<div class="top">${curHTML()}</div><div class="logo jl" data-t="냠냠 디펜스">냠냠 디펜스</div><button class="who" id="h_who">${PROF==='주형'?'🐻':'🐰'} ${PROF} · 바꾸기</button><div class="sm">최고 라운드 ${M.best} · 정복한 맵 ${M.maps}/10</div>
  <div class="stage" id="stage"></div>
  <div class="menu">
-  <button class="mb" id="h_deck"><img src="${src('u_rw_crown')}" alt="">덱·카드</button>
+  <button class="mb" id="h_deck"><img src="${src('ic_m_deck')}" alt="">덱·카드</button>
   <button class="mb" id="h_gacha"><span class="mcap"></span>뽑기${M.tk.n+M.tk.g?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_shop"><img src="${src('u_rw_gift')}" alt="">상점${M.free!==today()?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_codex"><img src="${src('u_utrophy')}" alt="">도감</button>
+  <button class="mb" id="h_shop"><img src="${src('ic_m_shop')}" alt="">상점${M.free!==today()?'<span class="dot"></span>':''}</button>
+  <button class="mb" id="h_codex"><img src="${src('ic_m_codex')}" alt="">도감</button>
   <button class="mb" id="h_quest"><img src="${src('u_ustar3')}" alt="">퀘스트${qdot?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_mini"><img src="${src('f5')}" alt="">미니게임${M.mini.n<3?'<span class="dot"></span>':''}</button>
+  <button class="mb" id="h_mini"><img src="${src('ic_m_mini')}" alt="">미니게임${M.mini.n<3?'<span class="dot"></span>':''}</button>
   <button class="mb" id="h_deco"><img src="${src('d_sd_coral1')}" alt="">꾸미기</button>
-  <button class="mb" id="h_tower"><img src="${src('u_utrophy')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
-  <button class="mb" id="h_theme"><img src="${src('f5')}" alt="">간식 테마</button>
-  <button class="mb" id="h_how2"><img src="${src('u_ustar0')}" alt="">방법</button>
+  <button class="mb" id="h_tower"><img src="${src('ic_m_tower')}" alt="">보스 탑${(towerTickets(),M.tt)>0?'<span class="dot"></span>':''}</button>
+  <button class="mb" id="h_theme"><img src="${src('ic_m_theme')}" alt="">간식 테마</button>
+  <button class="mb" id="h_how2"><img src="${src('ic_m_how')}" alt="">방법</button>
  </div>
  ${run?`<button class="go" id="h_cont" style="background:#3cc7a8;box-shadow:0 6px 0 #229a80">이어하기<small>라운드 ${run.r} · ${MAPS[mapOf(run.r)].n}</small></button>`:''}
  <button class="go" id="h_go">출발!<small>${run?'새로 시작하면 이어하기 기록은 사라져요':'과일 서리꾼을 막으러 가요'}</small></button>
@@ -118,7 +118,7 @@ function cardPanel(k,back){const u=U[k],own=M.un.includes(k),sh=M.sh[k]||0,rec=R
  const dps=Math.round(u.dmg*u.rate*lvMul(k));
  show(`<div class="cardbig g${u.g}" style="--gc:${GC[u.g]};--hc:hsl(${u.hue},80%,55%)"><span id="big"></span></div>
  <h2 style="color:${GC[u.g]};margin:4px 0">${secret?'???':u.n}</h2>
- <div class="chips"><span style="background:${GC[u.g]}">${GN[u.g]}</span><span>${ROLE_N[u.role]}</span><span>${TAGS[u.t].n}</span>${u.aa?'<span>비행 OK</span>':''}${own?`<span>Lv${ulv(k)}</span>`:'<span>미보유</span>'}</div>
+ <div class="chips"><span style="background:${GC[u.g]}">${GN[u.g]}</span><span>${RC_N[u.rc]}</span><span>${ROLE_N[u.role]}</span><span>${TAGS[u.t].n}</span>${u.aa?'<span>비행 OK</span>':''}${own?`<span>Lv${ulv(k)}</span>`:'<span>미보유</span>'}</div>
  <div class="stats"><div>공격력<b>${fmt(u.dmg*lvMul(k))}</b></div><div>공격속도<b>초당 ${u.rate}회</b></div><div>사거리<b>${u.rng}</b></div><div>초당 피해<b>${fmt(dps)}</b></div></div>
  <div class="sks">${secret?'<p class="sm">비밀 조합으로 불러내면 공개돼요</p>':u.sks.map(skLine).join('')}</div>
  ${rec&&!secret?`<p class="sm">만드는 법: ${rec.need.map(n=>U[n].n).join(' + ')} (판 위에서 조합)</p>`:''}
@@ -319,7 +319,7 @@ function decoPanel(){const draw=()=>{show(`<h2>기지 꾸미기</h2><p class="sm
 
 /* ---------- 전투 중 창 ---------- */
 function unitInfo(i){const c=G.cells[i];if(!c)return;const u=U[c.k];paused=true;const same=G.cells.filter(o=>o&&o.k===c.k).length;
- show(`<span id="big"></span><h2 style="color:${GC[u.g]}">${u.n}</h2><div class="chips"><span style="background:${GC[u.g]}">${GN[u.g]}</span><span>${ROLE_N[u.role]}</span><span>${TAGS[u.t].n}</span><span>Lv${ulv(c.k)}</span></div>
+ show(`<span id="big"></span><h2 style="color:${GC[u.g]}">${u.n}</h2><div class="chips"><span style="background:${GC[u.g]}">${GN[u.g]}</span><span>${RC_N[u.rc]}</span><span>${ROLE_N[u.role]}</span><span>${TAGS[u.t].n}</span><span>Lv${ulv(c.k)}</span></div>
  <p class="sm">공격력 ${fmt(unitDmg(i))} · 초당 ${unitRate(i).toFixed(2)}회 · 같은 유닛 ${same}마리${u.hasMana?' · 게이지 '+Math.round(c.mana)+'%':''}</p>
  <div class="sks">${u.sks.map(skLine).join('')}</div>
  <p class="sm">${u.g<LEG?'같은 유닛끼리 끌어서 겹치면 합성 ('+(u.g===LEG-1?'성공 50%':'성공 100%')+')':'조합 재료로 쓰여요'}</p>
@@ -334,7 +334,7 @@ function recipePanel(){paused=true;const draw=()=>{const vis=RECIPES.filter(r=>!
   <p class="sm" style="margin:2px 0 4px">${secret?'무언가 일어날 것 같아요…':U[r.k].d}${!recipeOK(r)?' (상점에서 개방 필요)':''}</p><button class="b yel" id="c${ri}" ${ok?'':'disabled'}>${secret?'비밀 조합 시도':'만들기'} · 코인 ${r.c}</button></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);
  vis.forEach((r,ri)=>{r.need.forEach(n=>slot('r'+ri+'_'+n,ucv(n,23)));if(!(r.hid&&!M.found.includes(r.k)))slot('r'+ri,ucv(r.k,23))});
  const m={ok:()=>{hide();paused=false}};vis.forEach((r,ri)=>m['c'+ri]=()=>{craft(r);hide();paused=false});bind(m)};draw()}
-function synPanel(){paused=true;calcBuffs();show(`<h2>계열 시너지</h2><p class="sm">판 위의 서로 다른 유닛 수로 발동해요</p>${Object.keys(TAGS).map(t=>{const s=G.B.syn[t],T2=TAGS[t];return`<div class="row" style="${s.l?'outline:3px solid '+T2.c:''}"><img class="ic" src="${src(T2.ic)}" alt=""><div class="t">${T2.n} ${s.n}종 ${s.l?'· 단계 '+s.l:''}<small>${T2.th.map((n,i)=>`<span style="${s.l>i?'color:'+T2.c:''}">${n}종 ${T2.d[i]}</span>`).join(' / ')}</small></div></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);bind({ok:()=>{hide();paused=false}})}
+function synPanel(){paused=true;calcBuffs();const ids=new Set(G.cells.filter(c=>c).map(c=>c.k));show(`<h2>시너지</h2><p class="sm" style="margin-top:0"><b>유닛 조합표</b> · 판 위에 모이면 발동</p>${COMBOS.map(c=>{const n=c.need.filter(k=>ids.has(k)).length,on=n>=(c.min||c.need.length);return`<div class="row" style="${on?'outline:3px solid #ffd23f':''}"><div class="t">${on?'✅ ':''}${c.n} <small>${c.need.map(k=>`<span style="${ids.has(k)?'color:#22a06b':''}">${U[k].n}</span>`).join(' + ')} · ${c.d}</small></div></div>`}).join('')}<p class="sm"><b>계열 시너지</b></p><p class="sm">판 위의 서로 다른 유닛 수로 발동해요</p>${Object.keys(TAGS).map(t=>{const s=G.B.syn[t],T2=TAGS[t];return`<div class="row" style="${s.l?'outline:3px solid '+T2.c:''}"><img class="ic" src="${src(T2.ic)}" alt=""><div class="t">${T2.n} ${s.n}종 ${s.l?'· 단계 '+s.l:''}<small>${T2.th.map((n,i)=>`<span style="${s.l>i?'color:'+T2.c:''}">${n}종 ${T2.d[i]}</span>`).join(' / ')}</small></div></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);bind({ok:()=>{hide();paused=false}})}
 function pausePanel(){paused=true;saveRun();saveMeta();
  show(`<h2>잠깐 멈췄어요</h2><p>라운드 ${G.r} · 처치 ${fmt(G.kills)}<br><span class="sm">화면을 벗어나도 여기서 그대로 기다려요</span></p><button class="b mint" id="go" style="font-size:22px;padding:14px 40px">▶ 계속하기</button><br><button class="b gray" id="how">방법</button><button class="b gray" id="snd">소리 ${M.mute?'켜기':'끄기'}</button><br><button class="b" id="gohome">홈으로 (저장됨)</button><button class="b gray" id="quit">포기하고 정산</button>`);
  bind({go:resume,how:()=>{howPanel()},snd:()=>{M.mute=!M.mute;saveMeta();bgmMute();pausePanel()},gohome:()=>{saveRun();saveMeta();home()},quit:()=>endRun(false)})}

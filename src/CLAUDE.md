@@ -182,3 +182,4 @@
   [블록 쌓기] blocks rocket(완성 후 발사) / [쾅쾅 놀이] smash balloon
   [이야기 극장] t_lemon t_capsule t_snow t_toy t_puppy t_castle t_ghost t_camp t_school t_dino
 - give(종류,개수,그림): SAVE.inv 저장 + 축하 화면 #wgive에 '그림 +개수' 표시. 연결: 농장 수확(crop_*), 낚시(fish_*), 바다 지킴이 구한 친구(friend). 방울=튜브 상어(FR.bang 새 그림, 바다 길잡이 gpal도 방울). 확인창 '계속 놀기/나가기', overscroll-behavior:none.
+- 12/4 17시: 바다 지킴이 피드백 반영 — 쓰레기=큰 초록 재활용 통(.gbin, 잡으면 뚜껑 열림)+손가락 시범(.gdemo), 쓰레기는 물속에 떠 있음(y≤66). 먹이=통을 잡고 흔들면 먹이가 솔솔(.gjar2, 물고기마다 2개 먹으면 '냠냠!'), 먹물=6% 남을 때까지, landOnly 나갈 때 screen.orientation.unlock. 그림체 기준표 솔이랑놀자_그림체_기준.png, 요청 목록 그림_요청_v5.txt(사용자에게 줌). R.pdf(gpt/v3) 새 그림은 R11 놀이공원 맵뿐.

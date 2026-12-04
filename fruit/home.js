@@ -7,12 +7,12 @@ function bind(map){for(const id in map){const el=document.getElementById(id);if(
  const c=map.x||map.ok||map.go||map.n||map.h;if(c){CLOSE=()=>{au();c()};const xb=document.getElementById('xb');if(xb){xb.style.display='';xb.onclick=CLOSE}}}
 ov.addEventListener('click',e=>{if(e.target===ov&&CLOSE)CLOSE()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(ov.classList.contains('on')){if(CLOSE)CLOSE()}else if(state==='play'&&!paused)pausePanel()}});
-function ucv(k,px){const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');
+function ucv(k,px0){const px=Math.max(64,px0*1.5);const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');g.imageSmoothingQuality='high';
  if(UART.has(k)){const i=IM['us_'+k];if(i&&i.width){const cw=i.width/4,ch=i.height/2;g.drawImage(i,2*cw,0,cw,ch,0,0,px*2,px*2)}}
  else{const u=U[k],s=px*2;const gr=g.createRadialGradient(s*.4,s*.35,s*.05,s/2,s/2,s*.5);gr.addColorStop(0,'#fff');gr.addColorStop(1,GC[u.g]);g.beginPath();g.arc(s/2,s/2,s*.44,0,7);g.fillStyle=gr;g.fill();g.lineWidth=s*.05;g.strokeStyle='#fff';g.stroke();
   g.font=Math.round(s*.26)+'px Jua';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.strokeStyle='rgba(60,30,50,.5)';g.lineWidth=s*.06;const t=u.n.replace(/\s/g,'').slice(0,2);g.strokeText(t,s/2,s/2);g.fillText(t,s/2,s/2)}
  return c}
-function mcv(k,px){const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');const i=IM['ms_'+k];
+function mcv(k,px0){const px=Math.max(64,px0*1.5);const c=document.createElement('canvas');c.width=c.height=px*2;const g=c.getContext('2d');g.imageSmoothingQuality='high';const i=IM['ms_'+k];
  if(i&&i.width){const cw=i.width/3;g.drawImage(i,0,cw,cw,cw,0,0,px*2,px*2)}else{const j=IM['m_'+k];if(j&&j.width)g.drawImage(j,0,0,px*2,px*2)}return c}
 function slot(id,el){const s=document.getElementById(id);if(s){s.innerHTML='';s.appendChild(el)}}
 const curHTML=()=>`<div class="cur"><img src="${src('u_rw_coin')}" alt="">진주 ${fmt(M.pearl)}</div><div class="cur"><img src="${src('u_ic2_drop')}" alt="">보석 ${fmt(M.gem)}</div><div class="cur"><img src="${src('pd_04')}" alt="">뽑기 ${M.tk.n}</div><div class="cur"><img src="${src('pd_05')}" alt="">고급 ${M.tk.g}</div><div class="cur"><img src="${src('d_sd_shell')}" alt="">조개 ${fmt(M.shell)}</div>`;
@@ -37,9 +37,9 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  <div style="display:flex;gap:8px;margin-top:6px"><button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">소리 ${M.mute?'켜기':'끄기'}</button></div>`;
  const st=document.getElementById('stage');const r=st.getBoundingClientRect();
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
- const show2=[...M.deck[4],...M.deck[3],M.deck[2][0]].filter(Boolean).slice(0,5);show2.forEach((k,i)=>{const c=ucv(k,Math.min(46,r.height*.32));c.style.left=(3+i*18)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
+ const show2=['m:axolotl','u22','m:ladybug','u21','m:flame'];show2.forEach((k,i)=>{const c=k.startsWith('m:')?mcv(k.slice(2),Math.min(46,r.height*.32)):ucv(k,Math.min(46,r.height*.32));c.style.left=(3+i*18)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play();if(G)G.cnt=1.5},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
+ bind({h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
 }
 function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs()}
 function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);
@@ -146,17 +146,53 @@ function questPanel(){questDay();const draw=()=>{
  const m={x:()=>{hide();home()}};QUESTS.forEach(q=>m['q_'+q.id]=()=>{for(const k in q.r)M[k]+=q.r[k];M.q.c[q.id]=1;saveMeta();SFX.coin();draw()});ACH.forEach(a=>m['a_'+a.r]=()=>{M.gem+=a.gem;M.ach.push(a.r);saveMeta();SFX.win();draw()});bind(m)};draw()}
 
 /* ---------- 미니게임: 짝맞추기 ---------- */
-function miniPanel(){questDay();if(M.mini.n>=3){show(`<h2>조개 짝맞추기</h2><p>오늘은 다 했어요! 내일 또 만나요</p><button class="b mint" id="x">닫기</button>`);bind({x:()=>{hide();home()}});return}
- const pool=UD.filter(u=>UART.has(u.id)).sort(()=>Math.random()-.5).slice(0,8).map(u=>u.id);const deck=[...pool,...pool].sort(()=>Math.random()-.5);
+function miniPanel(){questDay();
+ show(`<h2>미니게임</h2><p class="sm">보상은 하루 3번까지 · 오늘 ${M.mini.n}/3 (다 써도 연습은 가능)</p>
+ <div class="row"><img class="ic" src="${src('d_sd_shell')}" alt=""><div class="t">조개 짝맞추기<small>같은 친구 둘을 찾아요</small></div><button class="b" id="m1">하기</button></div>
+ <div class="row"><img class="ic" src="${src('f6')}" alt=""><div class="t">간식 테트리스<small>줄을 지울수록 조개·진주! 최고 ${M.tetBest||0}줄</small></div><button class="b yel" id="m2">하기</button></div>
+ <button class="b mint" id="x">닫기</button>`);bind({x:()=>{hide();home()},m1:memoryGame,m2:tetrisGame})}
+function memoryGame(){
+ const pool=UD.filter(u=>UART.has(u.id)&&u.id[0]==='u').sort(()=>Math.random()-.5).slice(0,8).map(u=>u.id);const deck=[...pool,...pool].sort(()=>Math.random()-.5);
  let open=[],done=new Set(),moves=0,t0=performance.now(),lock=false;
  show(`<h2>조개 짝맞추기</h2><p class="sm">같은 친구 둘을 찾아요 · 오늘 ${M.mini.n}/3번</p><div class="mini">${deck.map((k,i)=>`<button id="g${i}"><span id="gv${i}"></span></button>`).join('')}</div><p class="sm" id="mm">뒤집은 횟수 0</p><button class="b gray" id="x">그만하기</button>`);
  deck.forEach((k,i)=>{slot('gv'+i,ucv(k,30));const b=document.getElementById('g'+i);b.onclick=()=>{au();if(lock||done.has(i)||open.includes(i))return;b.classList.add('up');open.push(i);SFX.drop();
   if(open.length===2){moves++;document.getElementById('mm').textContent='뒤집은 횟수 '+moves;const[a,c]=open;if(deck[a]===deck[c]){done.add(a);done.add(c);open=[];SFX.pop(3);
-   if(done.size===16){const sec=(performance.now()-t0)/1000,rw=Math.max(15,Math.round(60-moves*1.5-sec*.3));M.shell+=rw;M.pearl+=rw;M.mini.n++;qadd('minis',1);saveMeta();SFX.win();
+   if(done.size===16){const sec=(performance.now()-t0)/1000,rw=M.mini.n<3?Math.max(15,Math.round(60-moves*1.5-sec*.3)):0;M.shell+=rw;M.pearl+=rw;M.mini.n++;qadd('minis',1);saveMeta();SFX.win();
     setTimeout(()=>{show(`<h2>성공!</h2><p>${moves}번 만에 다 찾았어요</p><p>조개 +${rw} · 진주 +${rw}</p><button class="b mint" id="x">좋아요</button>`);bind({x:()=>{hide();home()}})},500)}}
    else{lock=true;setTimeout(()=>{document.getElementById('g'+a).classList.remove('up');document.getElementById('g'+c).classList.remove('up');open=[];lock=false},700)}}}});
  bind({x:()=>{hide();home()}})}
 
+
+/* ---------- 간식 테트리스 ---------- */
+function tetrisGame(){const CW2=10,RH=18,SZ=22;const bd=Array.from({length:RH},()=>Array(CW2).fill(-1));
+ const SH=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[1,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[1,1],[2,1]],[[2,0],[0,1],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]]];
+ const COL=['#7ab8ff','#ffd23f','#c48cff','#4aa3ff','#ffa94d','#6fe3c0','#ff6b8a'],FR=[2,3,5,1,3,1,0];
+ let cur,nx=Math.floor(Math.random()*7),lines=0,score=0,over=false,dropT=0,spd=.8,last=performance.now(),raf;
+ show(`<h2>간식 테트리스</h2><p class="sm" id="ts">줄 0 · 점수 0</p><canvas id="tc" width="${CW2*SZ*2}" height="${RH*SZ*2}" style="width:${CW2*SZ}px;height:${RH*SZ}px;border-radius:14px;background:#fff6e6;box-shadow:inset 0 0 0 3px #ffd9a8;touch-action:none"></canvas>
+ <div class="tpad"><button class="b gray" id="tl">◀</button><button class="b sky" id="tr2">↻</button><button class="b gray" id="tR">▶</button><button class="b" id="td">▼</button><button class="b yel" id="tD">⤓</button></div><button class="b mint" id="x">그만하기</button>`);
+ const cv2=document.getElementById('tc'),g=cv2.getContext('2d');g.scale(2,2);
+ const spawn=()=>{cur={t:nx,c:SH[nx].map(p=>p.slice()),x:3,y:0};nx=Math.floor(Math.random()*7);if(hit(cur.c,cur.x,cur.y))end()};
+ const hit=(c,x,y)=>c.some(([a,b])=>{const X=a+x,Y=b+y;return X<0||X>=CW2||Y>=RH||(Y>=0&&bd[Y][X]>=0)});
+ const rot=()=>{if(cur.t===1)return;const c=cur.c.map(([a,b])=>[2-b,a]);for(const k of [0,-1,1,-2,2])if(!hit(c,cur.x+k,cur.y)){cur.c=c;cur.x+=k;SFX.drop();return}};
+ const mv=d=>{if(!hit(cur.c,cur.x+d,cur.y)){cur.x+=d}};
+ const lock=()=>{cur.c.forEach(([a,b])=>{if(b+cur.y>=0)bd[b+cur.y][a+cur.x]=cur.t});let n=0;for(let y=RH-1;y>=0;y--){if(bd[y].every(v=>v>=0)){bd.splice(y,1);bd.unshift(Array(CW2).fill(-1));n++;y++}}
+  if(n){lines+=n;score+=[0,100,300,500,800][n];SFX.pop(3+n*2);spd=Math.max(.15,.8-lines*.025)}else SFX.drop();document.getElementById('ts').textContent='줄 '+lines+' · 점수 '+score;spawn()};
+ const down=()=>{if(!hit(cur.c,cur.x,cur.y+1))cur.y++;else lock()};
+ const hard=()=>{while(!hit(cur.c,cur.x,cur.y+1))cur.y++;lock()};
+ const cell=(x,y,t,a)=>{const X=x*SZ,Y=y*SZ;g.globalAlpha=a||1;g.fillStyle=COL[t];g.beginPath();g.roundRect(X+1,Y+1,SZ-2,SZ-2,6);g.fill();g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.roundRect(X+4,Y+3,SZ-10,6,3);g.fill();
+  const im=IM['f'+FR[t]];if(im&&im.width)g.drawImage(im,X+4,Y+4,SZ-8,SZ-8);g.globalAlpha=1};
+ const draw=()=>{g.clearRect(0,0,CW2*SZ,RH*SZ);for(let y=0;y<RH;y++)for(let x=0;x<CW2;x++)if(bd[y][x]>=0)cell(x,y,bd[y][x]);
+  if(cur){let gy=cur.y;while(!hit(cur.c,cur.x,gy+1))gy++;cur.c.forEach(([a,b])=>cell(a+cur.x,b+gy,cur.t,.22));cur.c.forEach(([a,b])=>{if(b+cur.y>=0)cell(a+cur.x,b+cur.y,cur.t)})}};
+ const loop=t=>{if(over||!document.getElementById('tc'))return;const dt=(t-last)/1000;last=t;dropT+=dt;if(dropT>spd){dropT=0;down()}draw();raf=requestAnimationFrame(loop)};
+ const key=e=>{if(over)return;const k=e.key;if(k==='ArrowLeft')mv(-1);else if(k==='ArrowRight')mv(1);else if(k==='ArrowUp')rot();else if(k==='ArrowDown')down();else if(k===' ')hard();else return;e.preventDefault();draw()};
+ addEventListener('keydown',key);
+ let tx0=null,ty0=null,moved=false;cv2.addEventListener('pointerdown',e=>{tx0=e.clientX;ty0=e.clientY;moved=false});
+ cv2.addEventListener('pointermove',e=>{if(tx0==null)return;const dx=e.clientX-tx0,dy=e.clientY-ty0;if(Math.abs(dx)>SZ){mv(dx>0?1:-1);tx0=e.clientX;moved=true}if(dy>SZ){down();ty0=e.clientY;moved=true}});
+ cv2.addEventListener('pointerup',e=>{if(!moved&&tx0!=null)rot();if(e.clientY-ty0>SZ*3)hard();tx0=null;draw()});
+ const end=()=>{over=true;removeEventListener('keydown',key);const rw=M.mini.n<3?Math.min(80,lines*3+Math.floor(score/200)):0;M.shell+=rw;M.pearl+=rw;if(lines>(M.tetBest||0))M.tetBest=lines;M.mini.n++;qadd('minis',1);saveMeta();SFX.win();
+  setTimeout(()=>{show(`<h2>끝!</h2><p>${lines}줄 · ${score}점</p><p>${rw?'조개 +'+rw+' · 진주 +'+rw:'오늘 보상은 다 받았어요 (연습 모드)'}</p><button class="b yel" id="again">한 판 더</button><button class="b mint" id="x">닫기</button>`);bind({again:tetrisGame,x:()=>{hide();home()}})},400)};
+ bind({x:()=>{over=true;removeEventListener('keydown',key);hide();home()},tl:()=>{mv(-1);draw()},tR:()=>{mv(1);draw()},tr2:()=>{rot();draw()},td:()=>{down();draw()},tD:()=>{hard();draw()}});
+ spawn();raf=requestAnimationFrame(loop)}
 /* ---------- 꾸미기 ---------- */
 function decoPanel(){const draw=()=>{show(`<h2>기지 꾸미기</h2><p class="sm">꾸미기 소품은 홈에 놓이고, 하나하나 작은 영구 효과가 있어요</p><div style="display:flex;justify-content:center">${curHTML().split('</div>')[2]}</div></div>
  ${DECO.map(d=>{const own=M.deco.includes(d.id);return`<div class="row"><img class="ic" src="${src(d.img)}" alt=""><div class="t">${d.n}<small>${d.d}</small></div><button class="b ${own?'gray':'yel'}" id="d_${d.id}" ${own||M.shell<d.c?'disabled':''}>${own?'보유':'조개 '+d.c}</button></div>`}).join('')}<button class="b mint" id="x">닫기</button>`);
@@ -192,8 +228,8 @@ function endRun(win){if(state!=='play')return;state='over';paused=true;store.del
  <div class="row"><img class="ic" src="${src('u_rw_coin')}" alt=""><div class="t">진주 +${fmt(pearl)}<small>깬 라운드 ${cl}</small></div></div>${G.st.gems?`<div class="row"><img class="ic" src="${src('u_ic2_drop')}" alt=""><div class="t">보석 +${G.st.gems}</div></div>`:''}
  ${G.st.tk||G.st.gtk?`<div class="row"><img class="ic" src="${src('pd_04')}" alt=""><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}<small>홈의 뽑기에서 새 유닛을!</small></div></div>`:''}<p class="sm">뽑기로 유닛을 모으고, 카드에서 강화·덱을 바꿔 다시 도전해요</p><button class="b" id="h">홈으로</button>`);slot('big',ucv(M.deck[4][0]||'u31',50));bind({h:home})}
 
-function contPrompt(run){show(`<h2>하던 판이 있어요</h2><p>라운드 <b>${run.r}</b> · ${MAPS[mapOf(run.r)].n}</p><button class="b mint" id="y" style="font-size:22px;padding:14px 40px">▶ 이어하기</button><br><button class="b gray" id="n">나중에</button>`);bind({y:()=>{loadRun(store.get('fd2_run'));play();paused=false;G.cnt=1.5},n:home})}
-function resume(){hide();paused=false;if(G)G.cnt=1.5}
+function contPrompt(run){show(`<h2>하던 판이 있어요</h2><p>라운드 <b>${run.r}</b> · ${MAPS[mapOf(run.r)].n}</p><button class="b mint" id="y" style="font-size:22px;padding:14px 40px">▶ 이어하기</button><br><button class="b gray" id="n">나중에</button>`);bind({y:()=>{loadRun(store.get('fd2_run'));play();paused=false},n:home})}
+function resume(){hide();paused=false}
 /* ---------- 시작 ---------- */
 addEventListener('resize',()=>{fit();if(state==='home')home()});
 fit();

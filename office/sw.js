@@ -1,5 +1,5 @@
 // 뚝딱 오피스 서비스 워커
-const C='ttukttak-v3';
+const C='ttukttak-v4';
 const CORE=['./','index.html','tools2.js','tools3.js','tools4.js','tools5.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('ttukttak-')&&k!==C).map(k=>caches.delete(k))))])));

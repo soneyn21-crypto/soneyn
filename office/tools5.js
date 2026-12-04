@@ -191,3 +191,58 @@ const toastEl=$('#toast');new MutationObserver(()=>{if(toastEl.hidden||!/넣어 
 /* 5) 폰 머리줄 간결하게 */
 const hs=document.createElement('style');hs.textContent='@media(max-width:600px){.kbd span{display:none!important}#openPal::before{content:"🔍";font-size:18px}#openPal{padding:0 12px}.logo{font-size:18px}.logo i{width:28px;height:28px}}';document.head.appendChild(hs);
 }
+
+/* ===== 쉬운 설명 + 예시 (홈 목록·검색·각 도구 화면) ===== */
+{
+const T=window.TT;const {$,$$,esc,TOOLS,ICONS}=T;
+const D={
+merge:['여러 엑셀 파일을 하나로 이어 붙여요','현장 3곳에서 받은 구매리스트 엑셀 3개 → 한 파일로 모으기'],
+compare:['같은 엑셀의 수정 전·후를 비교해 바뀐 칸만 찾아요','거래처가 다시 보낸 견적서에서 어떤 금액이 바뀌었는지 확인'],
+split:['엑셀 하나를 항목별로 여러 파일로 쪼개요','전 직원 명단을 현장별로 나눠 현장마다 따로 보내기'],
+viewer:['엑셀 프로그램 없이 엑셀을 열어 보고 검색해요','폰으로 거래처 연락처 엑셀을 열어 "코스모스" 검색'],
+dedupe:['엑셀에서 똑같이 두 번 들어간 줄을 찾아 지워요','명단에 같은 사람이 두 번 들어갔는지 확인'],
+clean:['제각각 적힌 전화번호·날짜 모양을 한 가지로 맞춰요','01012345678, 010.1234.5678 → 모두 010-1234-5678'],
+lookup:['다른 엑셀에서 같은 사람·품목을 찾아 값을 옆에 붙여요 (VLOOKUP 대신)','직원 명단 옆에 급여대장의 기본급을 이름으로 찾아 붙이기'],
+pivot:['엑셀을 항목별로 묶어 합계·건수를 내요','카드 사용내역에서 현장별 사용 금액 합계 내기'],
+convert:['엑셀 형식을 바꾸거나, 복사한 표를 엑셀로 만들어요','홈페이지·한글에서 복사한 표를 붙여 넣어 엑셀 파일로 저장'],
+ocr:['사진 속 글자를 읽어 복사할 수 있는 글자로 바꿔요','종이 영수증 사진 → 날짜·가게·금액이 들어간 엑셀'],
+pdf:['PDF와 사진을 순서대로 묶어 PDF 하나로 만들어요','견적서 PDF + 사업자등록증 사진 → 제출용 PDF 한 파일'],
+pdfstamp:['PDF에 도장을 찍고 쪽번호·"대외비" 글씨를 넣어요','계약서 PDF 마지막 쪽에 회사 직인 찍어서 보내기'],
+pdf2img:['PDF를 사진(JPG)으로 바꾸거나, PDF 안의 글자를 뽑아요','PDF 공문을 카톡으로 보내기 좋게 사진으로 바꾸기'],
+photoboard:['현장 사진을 A4 보고서 양식(사진대지)으로 만들어요','작업 전·후 사진 6장 → 설명 달린 사진대지 PDF'],
+imgtool:['사진 용량을 한꺼번에 줄이거나 형식을 바꿔요','메일 첨부 용량 초과일 때 사진 20장 용량 줄이기'],
+imgedit:['사진에서 얼굴·차량번호 등을 가리거나 필요한 부분만 잘라요','게시판에 올릴 사진의 차량번호 모자이크'],
+stampmaker:['도장 사진의 흰 배경을 지워 깔끔한 직인 이미지로 만들어요','종이에 찍은 도장 사진 → 문서에 붙일 투명 도장'],
+rename:['여러 파일 이름을 규칙대로 한꺼번에 바꿔요','현장 주간보고 파일 3개 → "코스모스로지스 12월 1주차 주간보고서"'],
+docgen:['명단 엑셀의 사람 수만큼 같은 서류를 자동으로 만들어요','직원 30명의 재직증명서를 한 번에 만들기'],
+forms:['자주 쓰는 회사 서식 14종을 칸만 채워 워드로 만들어요','휴가 신청서, 견적서, 거래명세서, 경위서, 회의록'],
+formdoc:['결재란 달린 공문·품의서·지출결의서를 워드로 만들어요','소모품 구매 지출결의서 — 합계·한글 금액 자동'],
+diff:['두 글을 비교해 바뀐 부분을 색으로 보여 줘요','계약서 수정본에서 무엇이 바뀌었는지 확인'],
+label:['라벨지(스티커)에 찍을 내용을 칸에 맞춰 PDF로 만들어요','비품 관리 번호 라벨, 파일철 라벨, 주소 라벨 인쇄'],
+text:['글자 수를 세고, 줄 정리·개인정보 가리기를 해요','dkssud → 안녕 (한영 잘못 친 글 고치기), 전화번호 가리기'],
+qr:['홈페이지·와이파이 등을 QR코드 그림으로 만들어요','게시판에 붙일 회사 홈페이지 QR, 방문객용 와이파이 QR'],
+calc:['근무일수·몇 주차·연차·부가세를 바로 계산해요','이번 달 근무일 며칠? 입사 2년 차 연차는 며칠?'],
+pay:['월급의 4대보험 공제, 수당, 퇴직금을 계산해요','월급 260만 원이면 4대보험은 얼마 빠질까?'],
+payslip:['급여대장 엑셀로 직원별 급여명세서를 한 번에 만들어요','직원 15명 이번 달 임금명세서 한 파일로'],
+shift:['교대 근무 패턴만 고르면 한 달 근무표를 만들어요','3명이 주주야야비비로 돌 때 12월 근무표'],
+lottery:['이름 중에서 공정하게 뽑거나 순서·조를 정해요','청소 당번 뽑기, 발표 순서, 2개 조로 나누기'],
+memo:['적는 즉시 저장되는 메모장이에요','통화하며 받아 적기, 자주 쓰는 계좌·주소 모아 두기'],
+todo:['마감일을 적어 두면 급한 순서로 알려 줘요','계약 만료일, 자격증 갱신, 법정점검 일정 챙기기'],
+calculator:['기록이 남는 계산기예요 (부가세 버튼 포함)','견적 금액 합산하고 부가세 붙이기'],
+settings:['글자 크기를 바꾸고 기록을 백업해요','글씨가 작을 때 "크게", 폰 바꾸기 전 백업'],
+ai:['영수증·메모·긴 문서를 AI가 정리해 줘요 (Claude에서만)','메모 몇 줄 → 주간보고 문장, 공고문 → 체크리스트'],
+home:['파일을 넣으면 할 수 있는 일을 골라 줘요','']
+};
+const NM={home:'홈 · 파일 넣기',dedupe:'중복 줄 찾기',clean:'전화번호·날짜 정리',lookup:'다른 엑셀 값 가져오기',pivot:'항목별 합계 내기',convert:'엑셀 형식 바꾸기',pdf2img:'PDF를 사진·글자로',imgtool:'사진 용량 줄이기',stampmaker:'도장·서명 만들기',forms:'회사 서식 모음',text:'글자 수·글 정리',todo:'마감일 관리',viewer:'엑셀 열어 보기·검색',pdf:'PDF 합치기·나누기',calc:'날짜·연차·부가세 계산'};
+TOOLS.forEach(t=>{const x=D[t.id];if(NM[t.id]){t.k+=' '+t.n;t.n=NM[t.id]}if(x){t.d=x[0];t.ex=x[1];t.k+=' '+x[0]+' '+x[1]}});
+$$('#nav a[data-id]').forEach(a=>{const t=TOOLS.find(x=>x.id===a.dataset.id);if(!t)return;const svg=a.querySelector('svg');const extra=a.querySelector('span');a.textContent='';if(svg)a.appendChild(svg);a.appendChild(document.createTextNode(t.n));if(extra)a.appendChild(extra)});
+// 홈 전체 도구 목록 다시 그리기
+{let gg='',out='';TOOLS.filter(t=>t.id!=='home').forEach(t=>{if(t.g!==gg){if(gg)out+='</div>';out+=`<h3 class="allg">${esc(t.g)}</h3><div class="allt">`;gg=t.g}out+=`<a href="#${t.id}"><svg viewBox="0 0 24 24">${ICONS[t.id]||''}</svg><span><b>${esc(t.n)}</b><small class="dd">${esc(t.d||'')}</small>${t.ex?`<small class="ee">예) ${esc(t.ex)}</small>`:''}</span></a>`});$('#allTools').innerHTML=out+'</div>'}
+const s=document.createElement('style');s.textContent='.allt{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.allt a{align-items:flex-start}.allt svg{margin-top:2px}.allt small.dd{display:block;color:var(--ink);font-size:14px;margin-top:2px;line-height:1.45}.allt small.ee{display:block;color:var(--mute);font-size:13px;margin-top:4px;line-height:1.45}.why-box{display:flex;gap:12px;align-items:flex-start;margin:-4px 0 16px;padding:14px 16px;border-radius:14px;background:light-dark(#fff8d6,#2e2a14);border:1.5px solid light-dark(#f2dc7a,#5a4f1e)}.why-box b{display:block;font-size:16px;margin-bottom:2px}.why-box span{font-size:14.5px;color:var(--mute)}.pal li button small.pd{display:block;margin:2px 0 0;font-size:13px;color:var(--mute)}';document.head.appendChild(s);
+// 각 도구 화면: 제목 바로 아래 "이럴 때 써요" 상자
+TOOLS.forEach(t=>{if(t.id==='home')return;const sec=$('#t-'+t.id);if(!sec)return;const lead=sec.querySelector('.lead');if(!lead||sec.querySelector('.why-box'))return;const b=document.createElement('div');b.className='why-box';b.innerHTML=`<span style="font-size:22px;line-height:1">💡</span><div><b>${esc(t.d)}</b>${t.ex?`<span>예) ${esc(t.ex)}</span>`:''}</div>`;lead.before(b)});
+// 검색창 결과에 설명 붙이기
+const pl=$('#palList');new MutationObserver(()=>{pl.querySelectorAll('li button[data-id]').forEach(b=>{if(b.querySelector('.pd'))return;const t=TOOLS.find(x=>x.id===b.dataset.id);if(t&&t.d){const sm=document.createElement('small');sm.className='pd';sm.textContent=t.d;b.appendChild(sm)}})}).observe(pl,{childList:true});
+}
+/* 제목을 메뉴 이름과 통일 */
+{const T=window.TT;T.TOOLS.forEach(t=>{const h=document.querySelector('#t-'+t.id+' h2');if(!h||t.id==='home')return;const tn=[...h.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=t.n+' '});const q=document.querySelector('.mnav [data-q=todo]');if(q)q.lastChild.textContent='마감일'}

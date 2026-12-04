@@ -5,7 +5,7 @@ let S=1,OX=0,OY=0,DPR=1;
 const PT=432,JL=20,JR=380,JT=470,DY=452,DANGER=496;let JB=676;
 const BAR=[{id:'sum',x:8,y:715,w:98,h:41},{id:'all',x:112,y:715,w:50,h:41},{id:'upg',x:168,y:715,w:48,h:41},{id:'myth',x:222,y:715,w:48,h:41},{id:'syn',x:276,y:715,w:38,h:41},{id:'spd',x:320,y:715,w:32,h:41},{id:'pau',x:358,y:715,w:36,h:41}];
 function fit(){const sa=document.getElementById('sa'),cs=sa?getComputedStyle(sa):null,st=cs?parseFloat(cs.paddingTop)||0:0,sb=cs?parseFloat(cs.paddingBottom)||0:0;
- const w=innerWidth,h=innerHeight-st-sb;DPR=Math.min(devicePixelRatio||1,4);H=Math.round(Math.max(760,Math.min(900,W*h/w)));EX=H-760;JB=676+EX;BAR.forEach(b=>b.y=715+EX);
+ const w=innerWidth,h=innerHeight-st-sb;DPR=Math.min(devicePixelRatio||1,3);H=Math.round(Math.max(760,Math.min(900,W*h/w)));EX=H-760;JB=676+EX;BAR.forEach(b=>b.y=715+EX);
  S=Math.min(w/W,h/H);cv.width=Math.round(w*DPR);cv.height=Math.round(innerHeight*DPR);cv.style.width=w+'px';cv.style.height=innerHeight+'px';OX=(w-W*S)/2;OY=st+(h-H*S)/2;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high'}
 
 /* ---------- 그림 ---------- */
@@ -453,7 +453,7 @@ function drawUnit(c,x,y,sc,i){const u=U[c.k],g=u.g;
   const br=Math.sin(T*3.2+x*.07),sy=atk?(p>.8?.9:1.08):1+br*.035,sx=atk?(p>.8?1.1:.95):1-br*.03;
   const cw=im.width/4,ch=im.height/2,sz=s*pulse;
   cx.save();cx.translate(x+ox,y+28+bob+oy);cx.scale((c.flip?-1:1)*sx,sy);
-  if(g>=3){cx.shadowColor=g>LEG?'hsl('+((T*90)%360)+',90%,65%)':GC[g];cx.shadowBlur=(g>LEG?14:9)+Math.sin(T*4)*3}
+  if(g>=LEG){cx.shadowColor=g>LEG?'hsl('+((T*90)%360)+',90%,65%)':GC[g];cx.shadowBlur=(g>LEG?14:9)+Math.sin(T*4)*3}
   cx.drawImage(im,(atk?1:0)*cw,0,cw,ch,-sz/2,-sz,sz,sz);
   if(c.at>.36){cx.globalCompositeOperation='lighter';cx.globalAlpha=(c.at-.36)*8;cx.drawImage(im,cw,0,cw,ch,-sz/2,-sz,sz,sz);cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
   cx.restore();

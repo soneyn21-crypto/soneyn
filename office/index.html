@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뚝딱 오피스</title>
+<meta name="theme-color" content="#ffd84a">
+<meta name="description" content="엑셀 합치기·비교, PDF 직인, 사진대지, 서식, 급여명세서, 근무표까지 — 설치 없이 쓰는 사무 만능 도구">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 일 잘하는 동료처럼 담백하고 빠르게. 설명은 짧게, 결과는 크게.
+   IDEA: 책상 위 '서류 수신함(인트레이)' — 아무 파일이나 넣으면 다음 할 일을 꺼내 준다.
+   PICTURE: 첫 화면의 큰 노란 수신함 드롭존, 각 도구는 작업 결과(표·숫자)가 그림.
+   COLOUR and TYPE: 흰 바탕, 먹색 #101418, 노랑 #ffd84a는 핵심 한 곳에만, 슬레이트 보조. Manrope + Noto Sans KR.
+   LAYOUT: 좌측 도구 목록(모바일은 가로 스크롤), 우측 작업대. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6672,#9aa6b2);--line:light-dark(#e3e7eb,#262d35);--panel:light-dark(#f5f7f9,#171d24);--yel:#ffd84a;--yink:#101418;--red:light-dark(#c62828,#ff7b7b);--grn:light-dark(#1b7f4b,#6fd59c);--chg:light-dark(#fff4c2,#4a3f12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{word-break:keep-all;overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Manrope",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Manrope","Noto Sans KR",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}.mute{color:var(--mute)}.small{font-size:13.5px}
+button,select,input,textarea{font:inherit;color:inherit}
+a.btn{color:inherit}.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.yel{background:var(--yel);color:var(--yink);border-color:var(--yel)}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--panel);font-weight:700;position:sticky;top:0}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:800 21px "Manrope","Noto Sans KR";text-decoration:none;color:inherit}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--yel);display:grid;place-items:center;font-style:normal;color:var(--yink);font-size:17px}
+.kbd{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;color:var(--mute);font-size:14px}
+.kbd b{font:700 12px Manrope;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--bg)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav.side{padding:22px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav.side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:9px;text-decoration:none;color:inherit;font-weight:500;font-size:15px;min-height:44px}
+nav.side a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.side a:hover{background:var(--panel)}nav.side a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.side .grp{font-size:12px;color:var(--mute);margin:14px 12px 4px}
+main{padding:clamp(20px,3.5vw,44px) max(4vw,16px) 80px}
+section.tool[hidden]{display:none}
+.lead{color:var(--mute);margin:8px 0 22px;max-width:62ch}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav.side{position:static;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;max-height:none}nav.side a{flex:none}nav.side .grp{display:none}.kbd span{display:none}}
+</style>
+<header class="top">
+  <a class="logo" href="#home"><i>뚝</i>뚝딱 오피스</a>
+  <span class="mute small" style="display:none" id="tagline"></span>
+  <button class="kbd" id="openPal" type="button" aria-label="도구 찾기"><span>무엇을 할까요?</span> <b>Ctrl K</b></button>
+</header>
+
+<div class="wrap">
+<nav class="side" id="nav" aria-label="도구"></nav>
+<main>
+
+<style>
+.tray{position:relative;border-radius:22px;background:var(--yel);color:var(--yink);padding:clamp(26px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:330px;transition:transform .15s}
+.tray.over{transform:scale(1.01);outline:4px dashed var(--yink);outline-offset:-14px}
+.tray h1{font-size:clamp(30px,3.9vw,44px);font-weight:800;line-height:1.08}
+.tray p{font-size:17px;max-width:40ch}
+.tray .btn{border-color:var(--yink);background:var(--yink);color:var(--yel)}
+.tray svg.art{width:100%;height:auto;max-height:280px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.chips span{font-size:13px;padding:4px 10px;border-radius:99px;border:1.5px solid rgba(16,20,24,.35)}
+.sugg{margin-top:26px;display:grid;gap:14px}
+.fileline{display:flex;flex-wrap:wrap;gap:8px}.fileline span{font-size:13.5px;padding:5px 11px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.act{text-align:left;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;min-height:44px}
+.act:hover{border-color:var(--ink)}.act b{display:block;font-size:16px}.act small{color:var(--mute);font-size:13.5px}
+.allg{margin:26px 0 10px;font-size:15px;color:var(--mute)}
+.allt{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.allt a{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;border:1.5px solid var(--line);text-decoration:none;color:inherit;min-height:44px}
+.allt a:hover{border-color:var(--ink)}.allt svg{width:26px;height:26px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.allt b{display:block;font-size:15px}.allt small{color:var(--mute);font-size:13px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:38px;padding-top:26px;border-top:1px solid var(--line)}
+.why b{display:block;font:800 17px Manrope,"Noto Sans KR";margin-bottom:4px}
+@media(max-width:600px){.tray{grid-template-columns:1fr}.tray svg.art{max-height:170px;order:-1}}
+</style>
+<section class="tool" id="t-home">
+  <div class="tray" id="tray">
+    <div>
+      <h1>파일을 여기에 던져 주세요.<br>할 일은 제가 찾을게요.</h1>
+      <p>엑셀·PDF·사진·워드 무엇이든 끌어다 놓으면, 지금 할 수 있는 작업을 바로 골라 드립니다.</p>
+      <div class="row" style="margin-top:18px"><button class="btn" type="button" id="homePick">파일 고르기</button><input type="file" id="homeIn" multiple hidden></div>
+      <div class="chips"><span>설치 없음</span><span>매크로 없음</span><span>파일은 내 PC 밖으로 안 나감</span></div>
+    </div>
+    <svg class="art" viewBox="0 0 360 260" aria-hidden="true">
+      <ellipse cx="180" cy="236" rx="150" ry="12" fill="rgba(16,20,24,.18)"/>
+      <g transform="rotate(-8 120 100)"><rect x="70" y="40" width="110" height="140" rx="8" fill="#fff" stroke="#101418" stroke-width="3"/><rect x="70" y="40" width="110" height="26" rx="8" fill="#1b7f4b"/><path d="M86 86h78M86 104h78M86 122h52M86 140h66" stroke="#101418" stroke-width="3" stroke-linecap="round" opacity=".55"/><text x="125" y="59" fill="#fff" font-family="Manrope" font-weight="800" font-size="13" text-anchor="middle">XLSX</text></g>
+      <g transform="rotate(7 240 90)"><rect x="190" y="30" width="110" height="140" rx="8" fill="#fff" stroke="#101418" stroke-width="3"/><rect x="190" y="30" width="110" height="26" rx="8" fill="#c62828"/><path d="M206 78h78M206 96h78M206 114h40" stroke="#101418" stroke-width="3" stroke-linecap="round" opacity=".55"/><text x="245" y="49" fill="#fff" font-family="Manrope" font-weight="800" font-size="13" text-anchor="middle">PDF</text></g>
+      <path d="M40 150h280l-20 80H60z" fill="#101418"/><path d="M40 150h280l-8 18H48z" fill="#2a323b"/>
+      <path d="M120 186h120" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="sugg" id="sugg" hidden>
+    <h3>이 파일로 할 수 있는 일</h3>
+    <div class="fileline" id="sfiles"></div>
+    <div class="acts" id="sacts"></div>
+  </div>
+  <h2 style="margin-top:44px;font-size:26px">전체 도구</h2>
+  <p class="mute small" style="margin:6px 0 0">어디서든 <b>Ctrl K</b>를 누르고 "연차", "직인", "중복"처럼 하고 싶은 일을 치면 바로 갑니다.</p>
+  <div id="allTools"></div>
+</section>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:var(--panel);transition:border-color .15s}
+.drop.over,.drop:hover{border-color:var(--ink)}.drop b{display:block}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.big div{padding:14px 16px;border-radius:12px;background:var(--panel)}
+.big b{display:block;font:800 clamp(26px,3vw,36px)/1.1 Manrope;font-variant-numeric:tabular-nums}
+.big .hl{background:var(--yel);color:var(--yink)}
+.opts{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin:16px 0}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}.chk input{min-height:auto;width:18px;height:18px}
+.lst{display:grid;gap:6px;margin:14px 0}
+.it{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.it .nm{flex:1 1 200px;overflow-wrap:anywhere;font-size:14.5px}.it input{min-height:38px;width:120px}
+.ib{min-width:40px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+td.chg{background:var(--chg)}td.chg s{display:block;color:var(--mute);font-size:12px}
+tr.add td{background:light-dark(#e7f6ee,#143323)}tr.del td{background:light-dark(#fdeaea,#3a1818);text-decoration:line-through}
+.msg{margin:12px 0;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:14.5px}.msg.err{color:var(--red)}
+</style>
+
+<section class="tool" id="t-merge" hidden>
+  <h2>엑셀 여러 개를 한 장으로</h2>
+  <p class="lead">각 파일의 머리글(제목 행)을 맞춰 아래로 이어 붙입니다. 열 순서가 달라도 같은 제목끼리 모이고, 어느 파일에서 왔는지 표시해 드려요.</p>
+  <div class="drop" data-for="merge"><b>엑셀·CSV 파일 끌어다 놓기</b><span class="mute small">여러 개 한꺼번에 가능</span></div>
+  <div class="lst" id="mList"></div>
+  <div class="opts">
+    <label class="f">제목 행 번호<input type="number" id="mHead" value="1" min="1" style="width:110px"></label>
+    <label class="chk"><input type="checkbox" id="mAll" checked> 모든 시트 합치기</label>
+    <label class="chk"><input type="checkbox" id="mSrc" checked> 출처(파일·시트) 열 추가</label>
+    <button class="btn pri" id="mRun" type="button">합치기</button>
+  </div>
+  <div id="mOut"></div>
+</section>
+
+<section class="tool" id="t-compare" hidden>
+  <h2>두 엑셀, 바뀐 칸만 찾기</h2>
+  <p class="lead">수정 전·후 파일을 넣으면 달라진 칸은 노랑, 새로 생긴 행은 초록, 사라진 행은 빨강으로 보여 줍니다. 기준 열(사번·품번 등)을 고르면 행 순서가 바뀌어도 정확히 짝을 맞춰요.</p>
+  <div class="row" style="align-items:stretch">
+    <div class="drop" data-for="cmpA" style="flex:1 1 240px"><b>① 수정 전 파일</b><span class="mute small" id="cA">아직 없음</span></div>
+    <div class="drop" data-for="cmpB" style="flex:1 1 240px"><b>② 수정 후 파일</b><span class="mute small" id="cB">아직 없음</span></div>
+  </div>
+  <div class="opts">
+    <label class="f">수정 전 시트<select id="cSA"></select></label>
+    <label class="f">수정 후 시트<select id="cSB"></select></label>
+    <label class="f">기준 열 (선택)<select id="cKey"><option value="">행 순서대로 비교</option></select></label>
+    <button class="btn pri" id="cRun" type="button">비교하기</button>
+  </div>
+  <div id="cOut"></div>
+</section>
+
+<section class="tool" id="t-split" hidden>
+  <h2>엑셀 하나를 여러 파일로</h2>
+  <p class="lead">고른 열의 값(현장명·부서·담당자 등)마다 파일을 따로 만들어 묶어 드립니다. 현장별로 나눠 보내야 할 때 씁니다.</p>
+  <div class="drop" data-for="split"><b>엑셀·CSV 파일 끌어다 놓기</b><span class="mute small" id="sName">아직 없음</span></div>
+  <div class="opts">
+    <label class="f">시트<select id="sSheet"></select></label>
+    <label class="f">나눌 기준 열<select id="sCol"></select></label>
+    <button class="btn pri" id="sRun" type="button">나누기</button>
+  </div>
+  <div id="sOut"></div>
+</section>
+
+<section class="tool" id="t-pdf" hidden>
+  <h2>PDF 작업실</h2>
+  <p class="lead">PDF와 사진을 섞어 넣어도 됩니다. 순서를 바꾸고, 필요한 쪽만 고르고, 돌려서 한 파일로 묶어요. 사진은 A4 한 쪽에 맞춰 들어갑니다.</p>
+  <div class="drop" data-for="pdf"><b>PDF·사진 끌어다 놓기</b><span class="mute small">스캔본, 휴대폰 사진, 영수증 사진 모두 가능</span></div>
+  <div class="lst" id="pList"></div>
+  <div class="opts">
+    <label class="f">전체 회전<select id="pRot"><option value="0">그대로</option><option value="90">오른쪽 90°</option><option value="180">180°</option><option value="270">왼쪽 90°</option></select></label>
+    <label class="f">저장 이름<input id="pName" value="합본" style="width:180px"></label>
+    <button class="btn pri" id="pMerge" type="button">하나로 묶기</button>
+    <button class="btn" id="pSplit" type="button">쪽마다 따로 저장</button>
+  </div>
+  <p class="mute small">쪽 칸에 1-3,5처럼 적으면 그 쪽만 들어갑니다. 비워 두면 전부.</p>
+  <div id="pOut"></div>
+</section>
+
+<section class="tool" id="t-rename" hidden>
+  <h2>파일 이름 한 번에 바꾸기</h2>
+  <p class="lead">규칙을 한 번 정하면 수십 개 파일 이름이 동시에 바뀝니다. 바뀐 파일은 하나의 묶음으로 내려받아요.</p>
+  <div class="drop" data-for="rename"><b>이름 바꿀 파일 끌어다 놓기</b><span class="mute small">종류 상관없음</span></div>
+  <div class="opts">
+    <label class="f" style="flex:1 1 320px">새 이름 규칙<input id="rPat" value="{원래이름}"></label>
+    <label class="f">시작 번호<input type="number" id="rStart" value="1" style="width:100px"></label>
+    <label class="f">찾을 말<input id="rFind" style="width:140px"></label>
+    <label class="f">바꿀 말<input id="rRep" style="width:140px"></label>
+  </div>
+  <div class="row" style="gap:6px;margin-bottom:10px"><span class="mute small" style="align-self:center">자주 쓰는 규칙</span><button class="btn yel" type="button" data-pre="{현장} {주차} 주간보고서" style="min-height:38px;padding:0 12px">현장 주간보고서</button><button class="btn" type="button" data-pre="{오늘}_{원래이름}" style="min-height:38px;padding:0 12px">날짜_원래이름</button><button class="btn" type="button" data-pre="{순번3}_{원래이름}" style="min-height:38px;padding:0 12px">001_원래이름</button></div>
+  <div class="row" id="rTok" style="gap:6px"></div>
+  <label class="f" style="margin-top:12px">{현장} 찾는 규칙 <span class="mute small">— "표시이름=파일명에 들어있는 말/다른 말" 을 쉼표로</span><input id="rSites" value="코스모스로지스=코스모스/cosmos, KD로직스=KD/케이디, 오산 리치냉장=리치/오산"></label>
+  <div id="rOut" style="margin-top:16px"></div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="rRun" type="button">바꾼 이름으로 저장</button></div>
+</section>
+
+<section class="tool" id="t-docgen" hidden>
+  <h2>명단 하나로 서류 수십 장</h2>
+  <p class="lead">워드 양식에 {이름}, {입사일}처럼 엑셀 제목과 같은 칸을 적어 두면, 명단의 사람 수만큼 서류를 만들어 묶어 드립니다. 증명서·안내문·계약서·수료증에 씁니다.</p>
+  <div class="row" style="align-items:stretch">
+    <div class="drop" data-for="dTpl" style="flex:1 1 240px"><b>① 워드 양식 (.docx)</b><span class="mute small" id="dT">아직 없음</span></div>
+    <div class="drop" data-for="dList" style="flex:1 1 240px"><b>② 명단 엑셀</b><span class="mute small" id="dL">아직 없음</span></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="dSample" type="button">예시 양식·명단 받기</button></div>
+  <div id="dInfo"></div>
+  <div class="opts">
+    <label class="f" style="flex:1 1 320px">파일 이름 규칙<input id="dPat" value="{이름}_서류"></label>
+    <button class="btn pri" id="dRun" type="button">서류 만들기</button>
+  </div>
+  <div id="dOut"></div>
+</section>
+
+<style>
+.aiTabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.aiTabs button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.aiTabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{white-space:pre-wrap;padding:18px;border-radius:12px;background:var(--panel);min-height:120px;font-size:15px;line-height:1.75}
+.mic{display:inline-flex;align-items:center;gap:8px}.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.cl{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:6px}.cl label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--panel)}.cl input{min-height:auto;width:18px;height:18px;margin-top:4px}
+td input{min-height:36px;width:100%;padding:4px 8px;font-size:14px;border-radius:7px}
+</style>
+<section class="tool" id="t-ai" hidden>
+  <h2>AI 비서</h2>
+  <p class="lead">사진·메모·긴 문서를 정리된 표와 문장으로 바꿉니다. 내용은 사실 그대로 정리하고 없는 말은 지어내지 않도록 지시해 두었어요.</p>
+  <div class="msg" id="aiOff">AI 기능은 Claude 안에서 이 페이지를 열었을 때 켜집니다. 다른 도구는 그대로 쓰실 수 있어요.</div>
+  <div id="aiOn" hidden>
+    <div class="aiTabs" role="tablist">
+      <button role="tab" aria-selected="true" data-ai="rc" type="button">영수증 → 지출표</button>
+      <button role="tab" aria-selected="false" data-ai="memo" type="button">메모 → 보고 문장</button>
+      <button role="tab" aria-selected="false" data-ai="doc" type="button">긴 문서 → 체크리스트</button>
+    </div>
+    <div data-pane="rc">
+      <div class="drop" data-for="rc"><b>영수증 사진 끌어다 놓기</b><span class="mute small" id="rcNote">여러 장 한꺼번에 가능 · 한 장씩 읽어 표에 쌓아요</span></div>
+      <div class="opts"><label class="f">월 한도(원)<input type="number" id="rcBud" value="300000" step="10000" style="width:160px"></label><button class="btn" type="button" data-bud="300000">30만</button><button class="btn" type="button" data-bud="150000">15만</button><label class="f">저장 이름<input id="rcName" value="법인카드 사용내역" style="width:200px"></label></div>
+      <div class="big" id="rcBig"></div>
+      <div class="scroll" id="rcTbl"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="rcAdd" type="button">행 추가</button><button class="btn pri" id="rcSave" type="button">엑셀로 저장</button><button class="btn" id="rcClr" type="button">비우기</button></div>
+    </div>
+    <div data-pane="memo" hidden>
+      <div class="opts">
+        <label class="f">만들 문서<select id="mmType"></select></label>
+        <button class="btn mic" id="mic" type="button" hidden>🎙 말로 입력</button>
+      </div>
+      <textarea id="mmIn" placeholder="예) 월요일 코스모스 소화기 압력 점검 이상 없음, 화요일 KD 승강기 정기검사 합격, 수요일 오산 냉동창고 출입문 레일 교체 견적 2곳 받음…"></textarea>
+      <div class="row" style="margin:12px 0"><button class="btn pri" id="mmRun" type="button">정리하기</button><button class="btn" id="mmCopy" type="button">복사</button></div>
+      <div class="out" id="mmOut" aria-live="polite"></div>
+    </div>
+    <div data-pane="doc" hidden>
+      <p class="mute small">공고문·과업지시서·공문·안내문 내용을 붙여 넣으세요. 마감, 해야 할 일, 준비물, 주의사항으로 나눠 체크리스트를 만듭니다.</p>
+      <textarea id="dcIn" placeholder="문서 내용을 붙여 넣기"></textarea>
+      <div class="row" style="margin:12px 0"><button class="btn pri" id="dcRun" type="button">체크리스트 만들기</button><button class="btn" id="dcCopy" type="button">텍스트로 복사</button></div>
+      <div id="dcOut"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.calcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.card{padding:22px;border-radius:16px;border:1.5px solid var(--line)}
+.card .res{font:800 clamp(28px,3.4vw,40px)/1.1 Manrope,"Noto Sans KR";margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.card .res.hl{display:inline-block;background:var(--yel);color:var(--yink);padding:4px 12px;border-radius:8px}
+</style>
+<section class="tool" id="t-calc" hidden>
+  <h2>사무 계산기</h2>
+  <p class="lead">매번 달력 펴고 세던 것들. 공휴일은 2026~2027년 기준으로 들어 있고, 임시공휴일은 직접 추가할 수 있어요.</p>
+  <div class="calcs">
+    <div class="card">
+      <h3>근무일수 · D-day</h3>
+      <div class="opts"><label class="f">시작일<input type="date" id="wS"></label><label class="f">종료일<input type="date" id="wE"></label></div>
+      <label class="chk"><input type="checkbox" id="wSat"> 토요일도 근무일</label>
+      <label class="f">추가 휴일 (쉼표로)<input id="wAdd" placeholder="2026-05-01, 2026-12-31"></label>
+      <div class="res hl" id="wRes">–</div><p class="mute small" id="wSub"></p>
+    </div>
+    <div class="card">
+      <h3>몇 월 몇 주차?</h3>
+      <div class="opts"><label class="f">날짜<input type="date" id="kD"></label></div>
+      <div class="res" id="kRes">–</div><p class="mute small" id="kSub"></p>
+      <p class="mute small">목요일이 속한 달을 기준으로 셉니다(주간보고 관행).</p>
+    </div>
+    <div class="card">
+      <h3>연차 계산</h3>
+      <div class="opts"><label class="f">입사일<input type="date" id="lH"></label><label class="f">비례분 처리<select id="lR"><option value="ceil">올림</option><option value="round">반올림</option><option value="raw">소수 그대로</option></select></label></div>
+      <div class="scroll" id="lTbl" style="max-height:none"></div>
+      <p class="mute small">회계연도 방식: 입사 다음 해 1월 1일에 입사한 해 근무일 비율만큼(15일 기준) 부여, 그다음 해부터 15일, 근속 3년부터 2년마다 1일 가산(최대 25일). 1년 미만 기간엔 매월 개근 시 1일(최대 11일). 참고용이니 취업규칙을 함께 확인하세요.</p>
+    </div>
+    <div class="card">
+      <h3>부가세 · 한글 금액</h3>
+      <div class="opts"><label class="f">금액(원)<input type="number" id="vA" value="300000" style="width:170px"></label><label class="f">입력한 금액은<select id="vM"><option value="sup">공급가액</option><option value="tot">합계(부가세 포함)</option></select></label></div>
+      <table><tbody id="vTbl"></tbody></table>
+      <p style="margin-top:12px"><b id="vKo"></b> <button class="btn" id="vCopy" type="button" style="min-height:36px;padding:0 12px;margin-left:6px">복사</button></p>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<style>
+.pal{position:fixed;inset:0;background:rgba(16,20,24,.45);display:grid;place-items:start center;padding-top:12vh;z-index:20}
+.pal[hidden]{display:none}
+.pal div{width:min(560px,92vw);background:var(--bg);border-radius:16px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pal input{width:100%;border:0;font-size:18px;min-height:52px}.pal ul{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto}
+.pal li button{width:100%;text-align:left;padding:12px 14px;border:0;background:none;border-radius:10px;cursor:pointer;min-height:44px}.pal li button:hover,.pal li button.on{background:var(--panel)}
+.pal small{color:var(--mute);margin-left:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw}
+.toast[hidden]{display:none}
+</style>
+<div class="pal" id="pal" hidden><div><input id="palIn" placeholder="예) 합치기, pdf, 연차, 영수증, 이름 바꾸기" autocomplete="off"><ul id="palList"></ul></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docxtemplater@3.47.1/build/docxtemplater.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const ymd=(d,sep='-')=>d.getFullYear()+sep+pad(d.getMonth()+1)+sep+pad(d.getDate());
+const pdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=new Date();
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const safeName=s=>String(s).replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim().slice(0,120)||'이름없음';
+const baseName=n=>n.replace(/\.[^.]+$/,''),extOf=n=>(/\.([^.]+)$/.exec(n)||['',''])[1].toLowerCase();
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200)}
+function libOK(...names){const miss=names.filter(n=>!window[n]);if(miss.length){toast('도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');return false}return true}
+
+/* ---------- 플랫폼 기능 ---------- */
+let dl=null,ai=null,aiImg=false,dict=null;
+const C=window.claude;
+if(C&&C.use){
+  C.use('downloads').then(x=>{dl=x}).catch(()=>{});
+  C.use('sample').then(async x=>{ai=x;if(!ai)return;$('#aiOff').hidden=true;$('#aiOn').hidden=false;try{const l=await ai.limits();aiImg=!!(l&&l.images)}catch(e){aiImg=false}if(!aiImg)$('#rcNote').textContent='이 화면에서는 사진 읽기를 쓸 수 없어요. 직접 입력은 가능합니다.'}).catch(()=>{});
+  C.use('dictation').then(x=>{dict=x;if(dict)setupMic()}).catch(()=>{});
+}
+async function save(name,data){
+  const blob=data instanceof Blob?data:new Blob([data]);
+  if(dl){try{await dl.save({filename:name,data:blob});toast('저장했어요 · '+name);return true}catch(e){if(e&&e.code==='declined'){toast('저장을 취소했어요');return false}if(e&&e.code==='rate_limited'){toast('잠시 후 다시 눌러 주세요');return false}}}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('내려받기를 시작했어요 · '+name);return true}catch(e){toast('이 화면에서는 파일을 저장할 수 없어요');return false}
+}
+
+/* ---------- 도구 목록 · 이동 ---------- */
+const I={home:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',merge:'<path d="M5 4h6v6H5zM13 4h6v6h-6z"/><path d="M8 10v4h8v-4M12 14v6"/>',compare:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/><path d="M15 9h3M6 13h3"/>',split:'<path d="M9 4h6v6H9z"/><path d="M12 10v3M6 13h12M6 13v3M18 13v3M3 16h6v4H3zM15 16h6v4h-6z"/>',pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',rename:'<path d="M4 7h10M4 12h7M4 17h6"/><path d="M14 18l1-4 5-5 3 3-5 5z"/>',docgen:'<path d="M7 3h10v4H7z"/><path d="M5 7h14v14H5z"/><path d="M9 12h6M9 16h4"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',dedupe:'<path d="M4 6h10v10H4z"/><path d="M10 10h10v10H10z"/>',clean:'<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/>',lookup:'<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',pivot:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',convert:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',pdfstamp:'<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M5 20h14"/>',pdf2img:'<path d="M3 5h18v14H3z"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',photoboard:'<path d="M4 3h16v18H4z"/><path d="M7 6h4v4H7zM13 6h4v4h-4zM7 13h4v4H7zM13 13h4v4h-4z"/>',imgtool:'<path d="M4 4h16v16H4z"/><path d="M8 14l3-3 5 5M14 8h.01"/>',stampmaker:'<path d="M3 17c3-6 5-6 7-2s4 4 7-4"/><path d="M3 21h18"/>',formdoc:'<path d="M6 3h12v18H6z"/><path d="M13 6h3v3h-3zM9 12h7M9 15h7M9 18h4"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',pay:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',shift:'<path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/><path d="M8 13h2M12 13h2M16 13h0M8 16h2M12 16h2"/>',todo:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/>',forms:'<path d="M5 3h10l4 4v14H5z"/><path d="M8 9h4M8 13h8M8 17h8"/>',payslip:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lottery:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5 3"/>',memo:'<path d="M5 3h14v14l-4 4H5z"/><path d="M15 21v-4h4M8 8h8M8 12h5"/>',calc:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h1M12 11h1M15 11h0M9 15h1M12 15h1M9 18h1M12 18h1M15 14v4"/>'};
+const TOOLS=[
+ {id:'home',n:'스마트 드롭',g:'시작',k:'홈 처음 드롭 파일 전체',d:'무엇이든 던지면 할 일 추천'},
+ {id:'merge',n:'엑셀 합치기',g:'엑셀',k:'합치기 병합 취합 모으기 통합 excel xlsx csv',d:'여러 파일을 한 장으로'},
+ {id:'compare',n:'엑셀 비교',g:'엑셀',k:'비교 차이 변경 수정 전후 대조 diff',d:'바뀐 칸만 색칠'},
+ {id:'split',n:'엑셀 나누기',g:'엑셀',k:'나누기 분리 쪼개기 현장별 부서별',d:'열 값마다 파일로'},
+ {id:'dedupe',n:'중복 찾기·제거',g:'엑셀',k:'중복 제거 겹치는 같은 행',d:'겹치는 행 표시·삭제'},
+ {id:'clean',n:'데이터 정리',g:'엑셀',k:'정리 공백 전화번호 날짜 사업자번호 형식 통일 빈행',d:'전화·날짜·번호 형식 통일'},
+ {id:'lookup',n:'짝 맞춰 붙이기',g:'엑셀',k:'vlookup 브이룩업 매칭 조회 붙이기 대조',d:'VLOOKUP 없이 열 가져오기'},
+ {id:'pivot',n:'집계·요약표',g:'엑셀',k:'피벗 집계 합계 건수 평균 요약 그룹',d:'항목별 합계·건수'},
+ {id:'convert',n:'형식 변환',g:'엑셀',k:'변환 csv 시트별 붙여넣기 표 텍스트 euc-kr',d:'CSV·시트 분리·붙여넣은 표'},
+ {id:'pdf',n:'PDF 합치기·나누기',g:'PDF·이미지',k:'pdf 합치기 병합 분할 회전 사진 이미지 스캔 묶기',d:'순서·쪽 골라 한 파일로'},
+ {id:'pdfstamp',n:'PDF 직인·쪽번호',g:'PDF·이미지',k:'직인 도장 날인 서명 쪽번호 페이지번호 워터마크 대외비 사본',d:'도장 찍고 번호·워터마크'},
+ {id:'pdf2img',n:'PDF → 이미지·글자',g:'PDF·이미지',k:'pdf 이미지 jpg 변환 텍스트 추출 글자 복사',d:'쪽마다 JPG, 글자 뽑기'},
+ {id:'photoboard',n:'사진대지',g:'PDF·이미지',k:'사진대지 사진첩 작업전 작업후 현장사진 보고서 대지',d:'현장 사진을 A4 보고서로'},
+ {id:'imgtool',n:'이미지 줄이기·변환',g:'PDF·이미지',k:'이미지 용량 줄이기 압축 리사이즈 크기 변환 jpg png',d:'용량·크기 한꺼번에'},
+ {id:'stampmaker',n:'도장·서명 만들기',g:'PDF·이미지',k:'도장 배경 투명 서명 사인 그리기 png 인감',d:'도장 배경 지우기, 서명 그리기'},
+ {id:'rename',n:'파일명 일괄 변경',g:'문서',k:'이름 바꾸기 파일명 변경 리네임 주차',d:'규칙 하나로 수십 개'},
+ {id:'docgen',n:'서류 일괄 생성',g:'문서',k:'메일머지 증명서 계약서 안내문 워드 docx 명단 일괄',d:'명단 × 양식 = 수십 장'},
+ {id:'forms',n:'서식 자판기',g:'문서',k:'서식 양식 휴가신청서 연차신청서 출장 경위서 시말서 사직서 인수인계서 회의록 견적서 거래명세서 위임장 경력증명서 구매요청서 안전교육일지',d:'신청서·견적서 등 14종'},
+ {id:'formdoc',n:'공문·품의서 작성',g:'문서',k:'공문 기안문 품의서 지출결의서 결재 워드',d:'결재란 달린 워드 문서'},
+ {id:'text',n:'글자수·텍스트 도구',g:'문서',k:'글자수 바이트 공백 중복줄 정렬 번호 마스킹 개인정보 치환',d:'세기·정리·개인정보 가리기'},
+ {id:'qr',n:'QR코드 만들기',g:'문서',k:'qr 큐알 와이파이 홈페이지 연락처',d:'홈페이지·와이파이 QR'},
+ {id:'calc',n:'날짜·연차·부가세',g:'인사·급여',k:'계산 연차 근무일 공휴일 주차 dday 부가세 한글금액 견적',d:'근무일·주차·연차·한글금액'},
+ {id:'pay',n:'급여·4대보험·퇴직금',g:'인사·급여',k:'급여 월급 시급 최저임금 4대보험 국민연금 건강보험 퇴직금 주휴수당 연장 야간',d:'공제액·수당·퇴직금'},
+ {id:'payslip',n:'급여명세서 일괄',g:'인사·급여',k:'급여명세서 임금명세서 월급 명세 일괄 개인별',d:'급여대장 → 개인별 명세서'},
+ {id:'shift',n:'교대 근무표',g:'인사·급여',k:'근무표 교대 3교대 2교대 주야비 당비 스케줄 로스터',d:'패턴만 고르면 한 달 근무표'},
+ {id:'lottery',n:'제비뽑기·당번',g:'업무관리',k:'제비뽑기 랜덤 추첨 당번 순서 조 나누기 사다리',d:'뽑기·순서·조 나누기·당번표'},
+ {id:'memo',n:'메모장',g:'업무관리',k:'메모 노트 기록 적어두기',d:'자동 저장되는 메모'},
+ {id:'todo',n:'기한 관리판',g:'업무관리',k:'할일 기한 마감 dday 알림 법정점검 계약 만료 갱신',d:'마감 임박 순 빨간불'},
+ {id:'ai',n:'AI 비서',g:'AI',k:'영수증 지출 카드 메모 보고서 회의록 공지 체크리스트 공고문 요약 번역 맞춤법 수식 표사진 ai',d:'영수증·메모·문서·수식'}
+];
+let g='';$('#nav').innerHTML=TOOLS.map(t=>{const h=(t.g!==g?`<div class="grp">${t.g}</div>`:'');g=t.g;return h+`<a href="#${t.id}" data-id="${t.id}"><svg viewBox="0 0 24 24">${I[t.id]}</svg>${t.n}</a>`}).join('');
+function show(){const id=(location.hash||'#home').slice(1);const t=TOOLS.find(x=>x.id===id)?id:'home';$$('section.tool').forEach(s=>s.hidden=s.id!=='t-'+t);$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.id===t));if(a11y)a11y=false;else window.scrollTo(0,0);$$('#nav a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'))}
+let a11y=true;addEventListener('hashchange',show);show();
+function go(id){if(location.hash==='#'+id)show();else location.hash=id}
+
+/* 명령 팔레트 */
+const pal=$('#pal'),palIn=$('#palIn');let palSel=0,palRes=[];
+function palRender(){const q=palIn.value.trim().toLowerCase();palRes=TOOLS.filter(t=>!q||(t.n+' '+t.k).toLowerCase().includes(q)||q.split(/\s+/).some(w=>w&&(t.n+' '+t.k).toLowerCase().includes(w)));palSel=Math.min(palSel,Math.max(0,palRes.length-1));$('#palList').innerHTML=palRes.map((t,i)=>`<li><button type="button" data-id="${t.id}" class="${i===palSel?'on':''}">${t.n}<small>${t.g}</small></button></li>`).join('')||'<li class="mute" style="padding:12px">맞는 도구가 없어요</li>'}
+function palOpen(){pal.hidden=false;palIn.value='';palSel=0;palRender();palIn.focus()}
+function palClose(){pal.hidden=true}
+$('#openPal').onclick=palOpen;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.hidden?palOpen():palClose()}else if(e.key==='Escape'&&!pal.hidden)palClose()});
+palIn.oninput=()=>{palSel=0;palRender()};
+palIn.onkeydown=e=>{if(e.key==='ArrowDown'){palSel=Math.min(palSel+1,palRes.length-1);palRender();e.preventDefault()}else if(e.key==='ArrowUp'){palSel=Math.max(palSel-1,0);palRender();e.preventDefault()}else if(e.key==='Enter'&&palRes[palSel]){go(palRes[palSel].id);palClose()}};
+$('#palList').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.id);palClose()}};
+pal.onclick=e=>{if(e.target===pal)palClose()};
+
+/* ---------- 파일 받기 공통 ---------- */
+const kind=f=>{const x=extOf(f.name);if(['xlsx','xls','xlsm','csv'].includes(x))return'excel';if(x==='pdf')return'pdf';if(x==='docx')return'docx';if(f.type.startsWith('image/')||['jpg','jpeg','png','webp','gif','bmp','heic'].includes(x))return'img';return'etc'};
+const HANDLERS={};
+function pickFiles(multiple,accept,cb){const i=document.createElement('input');i.type='file';i.multiple=multiple;if(accept)i.accept=accept;i.onchange=()=>cb([...i.files]);i.click()}
+const ACC={merge:'.xlsx,.xls,.csv',cmpA:'.xlsx,.xls,.csv',cmpB:'.xlsx,.xls,.csv',split:'.xlsx,.xls,.csv',pdf:'.pdf,image/*',rename:'',dTpl:'.docx',dList:'.xlsx,.xls,.csv',rc:'image/*'};
+function bindDrop(d){const k=d.dataset.for;const multi=d.dataset.multi!=null||['merge','pdf','rename','rc'].includes(k);const acc=d.dataset.accept??ACC[k]??'';d.tabIndex=0;d.setAttribute('role','button');
+ d.onclick=()=>pickFiles(multi,acc,fs=>fs.length&&HANDLERS[k](fs));d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click()}};
+ d.ondragover=e=>{e.preventDefault();e.stopPropagation();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+ d.ondrop=e=>{e.preventDefault();e.stopPropagation();d.classList.remove('over');const fs=[...e.dataTransfer.files];if(fs.length)HANDLERS[k](fs)}}
+$$('.drop').forEach(bindDrop);
+
+/* ---------- 스마트 드롭 ---------- */
+const tray=$('#tray');let homeFiles=[];
+addEventListener('dragover',e=>{e.preventDefault();if(!$('#t-home').hidden)tray.classList.add('over')});
+addEventListener('dragleave',e=>{if(e.relatedTarget===null)tray.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();tray.classList.remove('over');const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;if($('#t-home').hidden){toast('작업 상자 안에 놓아 주세요. 스마트 드롭에 넣었어요.');go('home')}smart(fs)});
+$('#homePick').onclick=()=>$('#homeIn').click();$('#homeIn').onchange=e=>{smart([...e.target.files]);e.target.value=''};
+function smart(fs){homeFiles=fs;const c={excel:[],pdf:[],docx:[],img:[],etc:[]};fs.forEach(f=>c[kind(f)].push(f));
+ const A=[];
+ if(c.excel.length>=2)A.push(['merge',`엑셀 ${c.excel.length}개 합치기`,'같은 제목끼리 모아 한 장으로',()=>HANDLERS.merge(c.excel)]);
+ if(c.excel.length===2)A.push(['compare','두 파일 비교하기','먼저 넣은 파일을 수정 전으로',()=>{HANDLERS.cmpA([c.excel[0]]);HANDLERS.cmpB([c.excel[1]])}]);
+ if(c.excel.length===1)A.push(['split','열 기준으로 나누기','현장별·부서별 파일로 쪼개기',()=>HANDLERS.split(c.excel)]);
+ if(c.docx.length&&c.excel.length)A.push(['docgen','서류 일괄 만들기','워드 양식 × 엑셀 명단',()=>{HANDLERS.dTpl([c.docx[0]]);HANDLERS.dList([c.excel[0]])}]);
+ if(c.pdf.length||c.img.length)A.push(['pdf',c.img.length&&!c.pdf.length?`사진 ${c.img.length}장을 PDF로`:'PDF로 묶기·쪽 고르기','순서 바꾸고 한 파일로',()=>HANDLERS.pdf([...c.pdf,...c.img])]);
+ if(c.img.length)A.push(['ai','영수증으로 지출표 만들기','AI가 날짜·사용처·금액을 읽어요',()=>{go('ai');aiTab('rc');HANDLERS.rc(c.img)}]);
+ if(c.excel.length===1){A.push(['dedupe','중복 행 찾기','겹치는 행 표시·삭제',()=>HANDLERS.dedupe(c.excel)]);A.push(['clean','데이터 형식 정리','전화번호·날짜·공백 통일',()=>HANDLERS.clean(c.excel)]);A.push(['pivot','항목별 집계표','합계·건수 요약',()=>HANDLERS.pivot(c.excel)])}
+ if(c.excel.length===2)A.push(['lookup','짝 맞춰 열 붙이기','두 번째 파일에서 값 가져오기',()=>{HANDLERS.lkA([c.excel[0]]);HANDLERS.lkB([c.excel[1]])}]);
+ if(c.pdf.length){A.push(['pdfstamp','PDF에 직인·쪽번호','도장 찍고 번호 매기기',()=>HANDLERS.pdfstamp([c.pdf[0]])]);A.push(['pdf2img','PDF를 이미지·글자로','쪽마다 JPG, 글자 추출',()=>HANDLERS.pdf2img([c.pdf[0]])])}
+ if(c.img.length){A.push(['photoboard',`사진 ${c.img.length}장으로 사진대지`,'A4 보고서 양식으로',()=>HANDLERS.photoboard(c.img)]);A.push(['imgtool','사진 용량 줄이기','크기·형식 한꺼번에',()=>HANDLERS.imgtool(c.img)])}
+ if(c.img.length===1)A.push(['stampmaker','도장 배경 지우기','투명 PNG 직인으로',()=>HANDLERS.stampimg(c.img)]);
+ A.push(['rename',`파일 ${fs.length}개 이름 바꾸기`,'규칙 하나로 한꺼번에',()=>HANDLERS.rename(fs)]);
+ $('#sfiles').innerHTML=fs.slice(0,12).map(f=>`<span>${esc(f.name)}</span>`).join('')+(fs.length>12?`<span>외 ${fs.length-12}개</span>`:'');
+ $('#sacts').innerHTML=A.map((a,i)=>`<button class="act" type="button" data-i="${i}"><b>${esc(a[1])}</b><small>${esc(a[2])}</small></button>`).join('');
+ $('#sacts').onclick=e=>{const b=e.target.closest('.act');if(!b)return;const a=A[+b.dataset.i];a[3]();if(a[0]!=='ai')go(a[0])};
+ $('#sugg').hidden=false;$('#sugg').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- 엑셀 공통 ---------- */
+async function readWB(f){if(!libOK('XLSX'))throw new Error('lib');const buf=await f.arrayBuffer();if(extOf(f.name)==='csv'){let t=new TextDecoder('utf-8').decode(buf);if(t.includes(String.fromCharCode(65533))){try{t=new TextDecoder('euc-kr').decode(buf)}catch(e){}}return XLSX.read(t,{type:'string',raw:false})}return XLSX.read(buf,{type:'array',cellDates:true})}
+function aoa(ws,head=1){const r=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false,blankrows:false,dateNF:'yyyy-mm-dd'});const h=(r[head-1]||[]).map((x,i)=>String(x).trim()||('열'+(i+1)));const rows=r.slice(head).filter(x=>x.some(v=>String(v).trim()!==''));return{h,rows}}
+function toXlsx(sheets){const wb=XLSX.utils.book_new();sheets.forEach(([n,data,w])=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=(data[0]||[]).map((_,i)=>({wch:Math.min(40,Math.max(8,...data.slice(0,200).map(r=>String(r[i]??'').length*1.6)))}));XLSX.utils.book_append_sheet(wb,ws,safeName(n).slice(0,31))});return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])}
+function preview(h,rows,n=50){return`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,n).map(r=>`<tr>${h.map((_,i)=>`<td>${esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>n?`<p class="mute small">앞 ${n}행만 미리 보여 드려요. 저장 파일엔 전부 들어갑니다.</p>`:''}`}
+const sheetOpts=wb=>wb.SheetNames.map(n=>`<option>${esc(n)}</option>`).join('');
+
+/* 합치기 */
+let mFiles=[];
+HANDLERS.merge=fs=>{mFiles=mFiles.concat(fs.filter(f=>kind(f)==='excel'));renderM()};
+function renderM(){$('#mList').innerHTML=mFiles.map((f,i)=>`<div class="it"><span class="nm">${i+1}. ${esc(f.name)}</span><button class="ib" data-x="${i}" type="button" aria-label="빼기">✕</button></div>`).join('')}
+$('#mList').onclick=e=>{const b=e.target.closest('[data-x]');if(b){mFiles.splice(+b.dataset.x,1);renderM()}};
+$('#mRun').onclick=async()=>{if(mFiles.length<1)return toast('합칠 파일을 넣어 주세요');try{const head=Math.max(1,+$('#mHead').value||1),all=$('#mAll').checked,src=$('#mSrc').checked;const cols=[],parts=[];
+ for(const f of mFiles){const wb=await readWB(f);for(const sn of(all?wb.SheetNames:[wb.SheetNames[0]])){const{h,rows}=aoa(wb.Sheets[sn],head);if(!rows.length)continue;h.forEach(x=>{if(!cols.includes(x))cols.push(x)});parts.push({f:f.name,sn,h,rows})}}
+ const H=(src?['출처 파일','시트']:[]).concat(cols);const out=[];parts.forEach(p=>{const idx=cols.map(c=>p.h.indexOf(c));p.rows.forEach(r=>out.push((src?[p.f,p.sn]:[]).concat(idx.map(i=>i<0?'':r[i]))))});
+ const blob=toXlsx([['합친 결과',[H,...out]]]);
+ $('#mOut').innerHTML=`<div class="big"><div class="hl"><b>${won(out.length)}</b>합친 행</div><div><b>${parts.length}</b>시트</div><div><b>${cols.length}</b>열</div></div><div class="row" style="margin-bottom:12px"><button class="btn yel" id="mSave" type="button">엑셀로 저장</button></div>`+preview(H,out);
+ $('#mSave').onclick=()=>save(`합친파일_${ymd(today,'')}.xlsx`,blob)}catch(e){console.error(e);$('#mOut').innerHTML='<div class="msg err">파일을 읽지 못했어요. 암호가 걸려 있거나 손상된 파일인지 확인해 주세요.</div>'}};
+
+/* 비교 */
+const cmp={A:null,B:null};
+async function loadCmp(side,f){try{cmp[side]={f,wb:await readWB(f)};$('#c'+side).textContent=f.name;$('#cS'+side).innerHTML=sheetOpts(cmp[side].wb);fillKey()}catch(e){toast('파일을 읽지 못했어요')}}
+HANDLERS.cmpA=fs=>loadCmp('A',fs[0]);HANDLERS.cmpB=fs=>loadCmp('B',fs[0]);
+function fillKey(){const s=cmp.B||cmp.A;if(!s)return;const sel=(cmp.B?$('#cSB'):$('#cSA')).value;const{h}=aoa(s.wb.Sheets[sel||s.wb.SheetNames[0]]);$('#cKey').innerHTML='<option value="">행 순서대로 비교</option>'+h.map(x=>`<option>${esc(x)}</option>`).join('')}
+$('#cSA').onchange=fillKey;$('#cSB').onchange=fillKey;
+$('#cRun').onclick=()=>{if(!cmp.A||!cmp.B)return toast('두 파일을 모두 넣어 주세요');
+ const a=aoa(cmp.A.wb.Sheets[$('#cSA').value]),b=aoa(cmp.B.wb.Sheets[$('#cSB').value]);const cols=[...b.h];a.h.forEach(x=>{if(!cols.includes(x))cols.push(x)});
+ const get=(t,r,c)=>{const i=t.h.indexOf(c);return i<0?'':String(r[i]??'').trim()};const key=$('#cKey').value;
+ const pairs=[];if(key){const mapA=new Map();a.rows.forEach((r,i)=>mapA.set(get(a,r,key),{r,i}));const seen=new Set();b.rows.forEach(r=>{const k=get(b,r,key);const m=mapA.get(k);if(m&&!seen.has(k)){seen.add(k);pairs.push({ra:m.r,rb:r,k})}else pairs.push({rb:r,k})});a.rows.forEach(r=>{const k=get(a,r,key);if(!seen.has(k))pairs.push({ra:r,k})})}
+ else{const n=Math.max(a.rows.length,b.rows.length);for(let i=0;i<n;i++)pairs.push({ra:a.rows[i],rb:b.rows[i],k:(i+2)+'행'})}
+ let chg=0,add=0,del=0;const log=[['구분','위치','열','수정 전','수정 후']];
+ const html=pairs.map(p=>{if(p.ra&&p.rb){let rowChg=false;const tds=cols.map(c=>{const va=get(a,p.ra,c),vb=get(b,p.rb,c);if(va!==vb){chg++;rowChg=true;log.push(['변경',p.k,c,va,vb]);return`<td class="chg" title="수정 전: ${esc(va)}">${esc(vb)}<s>${esc(va)||'(빈칸)'}</s></td>`}return`<td>${esc(vb)}</td>`});return{rowChg,h:`<tr>${tds.join('')}</tr>`}}
+  if(p.rb){add++;log.push(['추가',p.k,'','',cols.map(c=>get(b,p.rb,c)).filter(Boolean).join(' / ')]);return{rowChg:true,h:`<tr class="add">${cols.map(c=>`<td>${esc(get(b,p.rb,c))}</td>`).join('')}</tr>`}}
+  del++;log.push(['삭제',p.k,'',cols.map(c=>get(a,p.ra,c)).filter(Boolean).join(' / '),'']);return{rowChg:true,h:`<tr class="del">${cols.map(c=>`<td>${esc(get(a,p.ra,c))}</td>`).join('')}</tr>`}});
+ const only=$('#cOnly')?.checked??true;const shown=html.filter(x=>!only||x.rowChg);
+ $('#cOut').innerHTML=`<div class="big"><div class="hl"><b>${chg}</b>바뀐 칸</div><div><b>${add}</b>추가된 행</div><div><b>${del}</b>사라진 행</div><div><b>${pairs.length}</b>비교한 행</div></div>
+ <div class="row" style="margin-bottom:12px"><label class="chk"><input type="checkbox" id="cOnly" ${only?'checked':''}> 달라진 행만 보기</label><button class="btn yel" id="cSave" type="button" ${log.length<2?'disabled':''}>변경 내역 엑셀 저장</button></div>
+ ${chg+add+del===0?'<div class="msg">두 시트의 내용이 완전히 같아요.</div>':`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.slice(0,600).map(x=>x.h).join('')}</tbody></table></div>${shown.length>600?'<p class="mute small">앞 600행만 표시합니다. 전체는 변경 내역 파일에 있어요.</p>':''}`}`;
+ $('#cOnly').onchange=()=>$('#cRun').click();$('#cSave').onclick=()=>save(`변경내역_${ymd(today,'')}.xlsx`,toXlsx([['변경 내역',log]]))};
+
+/* 나누기 */
+let sWB=null,sFile=null;
+HANDLERS.split=async fs=>{try{sFile=fs[0];sWB=await readWB(sFile);$('#sName').textContent=sFile.name;$('#sSheet').innerHTML=sheetOpts(sWB);fillSCol()}catch(e){toast('파일을 읽지 못했어요')}};
+function fillSCol(){const{h}=aoa(sWB.Sheets[$('#sSheet').value]);$('#sCol').innerHTML=h.map(x=>`<option>${esc(x)}</option>`).join('')}
+$('#sSheet').onchange=fillSCol;
+$('#sRun').onclick=async()=>{if(!sWB)return toast('파일을 넣어 주세요');if(!libOK('JSZip'))return;const{h,rows}=aoa(sWB.Sheets[$('#sSheet').value]);const ci=h.indexOf($('#sCol').value);const groups=new Map();rows.forEach(r=>{const k=String(r[ci]??'').trim()||'(빈칸)';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)});
+ const zip=new JSZip();const used=new Set();for(const[k,rs]of groups){let n=safeName(`${baseName(sFile.name)}_${k}`);while(used.has(n))n+='_';used.add(n);zip.file(n+'.xlsx',await toXlsx([[k,[h,...rs]]]).arrayBuffer())}
+ const blob=await zip.generateAsync({type:'blob'});
+ $('#sOut').innerHTML=`<div class="big"><div class="hl"><b>${groups.size}</b>개 파일</div><div><b>${won(rows.length)}</b>행</div></div><div class="scroll" style="max-height:300px"><table><thead><tr><th>${esc($('#sCol').value)}</th><th class="num">행 수</th></tr></thead><tbody>${[...groups].map(([k,r])=>`<tr><td>${esc(k)}</td><td class="num">${r.length}</td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:12px"><button class="btn yel" id="sSave" type="button">묶음(zip)으로 저장</button></div>`;
+ $('#sSave').onclick=()=>save(`${safeName(baseName(sFile.name))}_나눔.zip`,blob)};
+
+/* ---------- PDF ---------- */
+let pFiles=[];
+HANDLERS.pdf=fs=>{pFiles=pFiles.concat(fs.filter(f=>['pdf','img'].includes(kind(f))).map(f=>({f,range:''})));renderP()};
+function renderP(){$('#pList').innerHTML=pFiles.map((p,i)=>`<div class="it"><span class="nm">${i+1}. ${esc(p.f.name)}</span>${kind(p.f)==='pdf'?`<input placeholder="쪽 (예 1-3,5)" data-r="${i}" value="${esc(p.range)}" aria-label="쪽 범위">`:'<span class="mute small">사진 → A4</span>'}<button class="ib" data-u="${i}" type="button" aria-label="위로">▲</button><button class="ib" data-d="${i}" type="button" aria-label="아래로">▼</button><button class="ib" data-x="${i}" type="button" aria-label="빼기">✕</button></div>`).join('')}
+$('#pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.x!=null)pFiles.splice(+d.x,1);else if(d.u!=null&&+d.u>0)[pFiles[+d.u-1],pFiles[+d.u]]=[pFiles[+d.u],pFiles[+d.u-1]];else if(d.d!=null&&+d.d<pFiles.length-1)[pFiles[+d.d+1],pFiles[+d.d]]=[pFiles[+d.d],pFiles[+d.d+1]];renderP()};
+$('#pList').oninput=e=>{if(e.target.dataset.r!=null)pFiles[+e.target.dataset.r].range=e.target.value};
+function parseRange(s,n){s=String(s).replace(/\s/g,'');if(!s)return[...Array(n).keys()];const out=[];for(const part of s.split(',')){if(!part)continue;const m=/^(\d+)(?:-(\d+))?$/.exec(part);if(!m)throw new Error('쪽 범위를 확인해 주세요: '+part);let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++){if(i<1||i>n)throw new Error(`없는 쪽이에요 (${i}쪽, 전체 ${n}쪽)`);out.push(i-1)}}return out}
+async function imgToJpeg(f){const bmp=await createImageBitmap(f);const sc=Math.min(1,2400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.9))}
+async function addItem(out,p,rot){const{PDFDocument,degrees}=PDFLib;const buf=await p.f.arrayBuffer();
+ if(kind(p.f)==='pdf'){const src=await PDFDocument.load(buf,{ignoreEncryption:true});const pages=await out.copyPages(src,parseRange(p.range,src.getPageCount()));pages.forEach(pg=>{if(rot)pg.setRotation(degrees((pg.getRotation().angle+rot)%360));out.addPage(pg)});return pages.length}
+ const x=extOf(p.f.name);const img=x==='png'?await out.embedPng(buf):(x==='jpg'||x==='jpeg')?await out.embedJpg(buf):await out.embedJpg(await(await imgToJpeg(p.f)).arrayBuffer());
+ const land=img.width>img.height;const W=land?841.89:595.28,H=land?595.28:841.89,M=24;const s=Math.min((W-2*M)/img.width,(H-2*M)/img.height);const pg=out.addPage([W,H]);pg.drawImage(img,{x:(W-img.width*s)/2,y:(H-img.height*s)/2,width:img.width*s,height:img.height*s});if(rot)pg.setRotation(degrees(rot));return 1}
+$('#pMerge').onclick=async()=>{if(!pFiles.length)return toast('PDF나 사진을 넣어 주세요');if(!libOK('PDFLib'))return;$('#pOut').innerHTML='<div class="msg">묶는 중…</div>';try{const out=await PDFLib.PDFDocument.create();let n=0;for(const p of pFiles)n+=await addItem(out,p,+$('#pRot').value);const bytes=await out.save();const name=safeName($('#pName').value||'합본')+'.pdf';
+ $('#pOut').innerHTML=`<div class="big"><div class="hl"><b>${n}</b>쪽</div><div><b>${(bytes.length/1048576).toFixed(1)}</b>MB</div></div><button class="btn yel" id="pSave" type="button">PDF 저장</button>`;$('#pSave').onclick=()=>save(name,new Blob([bytes]))}catch(e){console.error(e);$('#pOut').innerHTML=`<div class="msg err">${esc(e.message&&/쪽/.test(e.message)?e.message:'파일을 처리하지 못했어요. 암호가 걸린 PDF인지 확인해 주세요.')}</div>`}};
+$('#pSplit').onclick=async()=>{if(!pFiles.length)return toast('PDF를 넣어 주세요');if(!libOK('PDFLib','JSZip'))return;try{const zip=new JSZip();let n=0;for(const p of pFiles){if(kind(p.f)!=='pdf')continue;const src=await PDFLib.PDFDocument.load(await p.f.arrayBuffer(),{ignoreEncryption:true});for(const i of parseRange(p.range,src.getPageCount())){const d=await PDFLib.PDFDocument.create();const[pg]=await d.copyPages(src,[i]);d.addPage(pg);zip.file(`${safeName(baseName(p.f.name))}_${pad(i+1,3)}쪽.pdf`,await d.save());n++}}
+ if(!n)return toast('나눌 PDF가 없어요');const blob=await zip.generateAsync({type:'blob'});$('#pOut').innerHTML=`<div class="big"><div class="hl"><b>${n}</b>개 파일</div></div><button class="btn yel" id="pSave" type="button">묶음(zip)으로 저장</button>`;$('#pSave').onclick=()=>save('쪽별_PDF.zip',blob)}catch(e){$('#pOut').innerHTML=`<div class="msg err">${esc(e.message||'처리하지 못했어요')}</div>`}};
+
+/* ---------- 파일명 ---------- */
+let rFiles=[];
+const weekOf=d=>{const day=(d.getDay()+6)%7;const mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day);const thu=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+3);return{y:thu.getFullYear(),m:thu.getMonth()+1,w:Math.ceil(thu.getDate()/7),mon,sun:new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6)}};
+const TOK=[['{원래이름}','원래 이름'],['{현장}','파일명에서 현장 찾기'],['{순번}','1, 2, 3'],['{순번3}','001, 002'],['{오늘}',ymd(today,'')],['{날짜}',ymd(today)],['{월}',(today.getMonth()+1)+'월'],['{주차}',(()=>{const w=weekOf(today);return w.m+'월 '+w.w+'주차'})()]];
+$('#rTok').innerHTML=TOK.map(t=>`<button class="btn" type="button" data-t="${t[0]}" style="min-height:38px;padding:0 12px;font-weight:500">${t[0]} <span class="mute small">${esc(t[1])}</span></button>`).join('');
+$('#rTok').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=$('#rPat');const p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+b.dataset.t+i.value.slice(i.selectionEnd??p);i.focus();renderR()};
+try{const v=localStorage.getItem('tt_rpat');if(v)$('#rPat').value=v;const s=localStorage.getItem('tt_sites');if(s)$('#rSites').value=s}catch(e){}
+$$('[data-pre]').forEach(b=>b.onclick=()=>{$('#rPat').value=b.dataset.pre;renderR()});
+function siteOf(name){const low=name.toLowerCase();for(const part of $('#rSites').value.split(',')){const[disp,keys]=part.split('=').map(x=>(x||'').trim());if(!disp)continue;const ks=[disp,disp.replace(/\s/g,''),...(keys||'').split('/')].map(k=>k.trim().toLowerCase()).filter(Boolean);if(ks.some(k=>low.includes(k)))return disp}return''}
+HANDLERS.rename=fs=>{rFiles=rFiles.concat(fs);renderR()};
+function newNames(){const pat=$('#rPat').value||'{원래이름}',st=+$('#rStart').value||1,fd=$('#rFind').value,rp=$('#rRep').value;const w=weekOf(today);const used=new Map();
+ return rFiles.map((f,i)=>{let b=baseName(f.name);if(fd)b=b.split(fd).join(rp);const site=siteOf(f.name);let n=pat.replaceAll('{현장}',site||'현장미지정').replaceAll('{원래이름}',b).replaceAll('{순번3}',pad(st+i,3)).replaceAll('{순번}',String(st+i)).replaceAll('{오늘}',ymd(today,'')).replaceAll('{날짜}',ymd(today)).replaceAll('{월}',(today.getMonth()+1)+'월').replaceAll('{주차}',w.m+'월 '+w.w+'주차');n=safeName(n);const x=extOf(f.name);let full=n+(x?'.'+x:'');const c=used.get(full)||0;used.set(full,c+1);if(c)full=`${n} (${c+1})${x?'.'+x:''}`;return{f,full,dup:!!c,nosite:pat.includes('{현장}')&&!site}})}
+function renderR(){try{localStorage.setItem('tt_rpat',$('#rPat').value)}catch(e){}if(!rFiles.length){$('#rOut').innerHTML='';return}const L=newNames();$('#rOut').innerHTML=`<div class="scroll"><table><thead><tr><th>원래 이름</th><th>새 이름</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td class="mute">${esc(x.f.name)}</td><td><b>${esc(x.full)}</b>${x.dup?' <span class="small" style="color:var(--red)">겹쳐서 번호를 붙였어요</span>':''}${x.nosite?' <span class="small" style="color:var(--red)">현장을 못 찾았어요 — 아래 규칙에 말을 추가해 주세요</span>':''}</td><td><button class="ib" data-x="${i}" type="button" aria-label="빼기">✕</button></td></tr>`).join('')}</tbody></table></div>`}
+['#rPat','#rStart','#rFind','#rRep','#rSites'].forEach(s=>$(s).addEventListener('input',renderR));
+$('#rSites').addEventListener('input',()=>{try{localStorage.setItem('tt_sites',$('#rSites').value)}catch(e){}});
+$('#rOut').onclick=e=>{const b=e.target.closest('[data-x]');if(b){rFiles.splice(+b.dataset.x,1);renderR()}};
+$('#rRun').onclick=async()=>{if(!rFiles.length)return toast('파일을 넣어 주세요');if(!libOK('JSZip'))return;const zip=new JSZip();newNames().forEach(x=>zip.file(x.full,x.f));save(`이름변경_${ymd(today,'')}.zip`,await zip.generateAsync({type:'blob'}))};
+
+/* ---------- 서류 일괄 생성 ---------- */
+let dTpl=null,dTags=[],dList=null;
+HANDLERS.dTpl=async fs=>{const f=fs[0];if(extOf(f.name)!=='docx')return toast('워드(.docx) 양식을 넣어 주세요. 한글(.hwp)은 워드로 저장해 주세요.');if(!libOK('PizZip'))return;try{const buf=await f.arrayBuffer();const z=new PizZip(buf);let txt='';Object.keys(z.files).filter(n=>/^word\/(document|header\d*|footer\d*)\.xml$/.test(n)).forEach(n=>{txt+=z.file(n).asText().replace(/<w:p[ >][\s\S]*?<\/w:p>/g,m=>m.replace(/<[^>]+>/g,'')+'\n')});dTags=[...new Set([...txt.matchAll(/\{([^{}\n]{1,40})\}/g)].map(m=>m[1].trim()))];dTpl={f,buf};$('#dT').textContent=f.name;dInfo()}catch(e){toast('양식을 읽지 못했어요')}};
+HANDLERS.dList=async fs=>{try{const f=fs[0];const wb=await readWB(f);const{h,rows}=aoa(wb.Sheets[wb.SheetNames[0]]);dList={f,h,rows};$('#dL').textContent=`${f.name} · ${rows.length}명`;if($('#dPat').value==='{이름}_서류'&&!h.includes('이름')&&h[0])$('#dPat').value=`{${h[0]}}_서류`;dInfo()}catch(e){toast('명단을 읽지 못했어요')}};
+function dInfo(){if(!dTpl&&!dList)return;const h=dList?dList.h:[];const miss=dTags.filter(t=>dList&&!h.includes(t));
+ $('#dInfo').innerHTML=`<div class="msg">${dTpl?`양식의 빈칸: ${dTags.length?dTags.map(t=>`<b style="${miss.includes(t)?'color:var(--red)':''}">{${esc(t)}}</b>`).join(' '):'<span class="err">{ } 빈칸을 찾지 못했어요</span>'}`:'양식을 넣어 주세요.'}${dList?`<br>명단의 제목: ${h.map(x=>esc(x)).join(', ')}`:''}${miss.length?`<br><span style="color:var(--red)">빨간 빈칸은 명단에 같은 제목이 없어 비워집니다.</span>`:''}</div>`+(dList?preview(h,dList.rows,5):'')}
+$('#dRun').onclick=async()=>{if(!dTpl||!dList)return toast('양식과 명단을 모두 넣어 주세요');if(!libOK('PizZip','docxtemplater','JSZip'))return;const DT=window.docxtemplater;const zip=new JSZip();const used=new Set();let ok=0;try{
+ for(const r of dList.rows){const o={};dList.h.forEach((k,i)=>o[k]=String(r[i]??''));const doc=new DT(new PizZip(dTpl.buf),{paragraphLoop:true,linebreaks:true,nullGetter:()=>''});doc.render(o);let n=safeName($('#dPat').value.replace(/\{([^{}]+)\}/g,(_,k)=>o[k.trim()]??''));while(used.has(n))n+='_';used.add(n);zip.file(n+'.docx',doc.getZip().generate({type:'uint8array'}));ok++}
+ const blob=await zip.generateAsync({type:'blob'});$('#dOut').innerHTML=`<div class="big"><div class="hl"><b>${ok}</b>장 완성</div></div><button class="btn yel" id="dSave" type="button">묶음(zip)으로 저장</button>`;$('#dSave').onclick=()=>save(`${safeName(baseName(dTpl.f.name))}_${ok}건.zip`,blob)}catch(e){console.error(e);$('#dOut').innerHTML='<div class="msg err">양식의 { } 표시가 깨져 있어요. 워드에서 빈칸을 한 번에 다시 입력해 보세요(예: {이름}).</div>'}};
+$('#dSample').onclick=async()=>{if(!libOK('JSZip','XLSX'))return;const P=t=>`<w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:eastAsia="맑은 고딕"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`;
+ const T=`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="480"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="44"/></w:rPr><w:t>재 직 증 명 서</w:t></w:r></w:p>`;
+ const body=T+['성    명 : {이름}','소    속 : {소속}','직    위 : {직위}','입 사 일 : {입사일}','용    도 : {용도}','',' 위 사람은 현재 당사에 재직 중임을 증명합니다.','','발급일 : {발급일}'].map(P).join('');
+ const z=new JSZip();z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1700" w:right="1440" w:bottom="1440" w:left="1440" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ const L=[['이름','소속','직위','입사일','용도','발급일'],['김민수','관리팀','주임','2024-03-02','금융기관 제출용',ymd(today)],['이서연','시설팀','기사','2025-07-14','관공서 제출용',ymd(today)],['박지훈','미화팀','반장','2023-11-01','개인 보관용',ymd(today)]];
+ const pack=new JSZip();pack.file('예시_재직증명서_양식.docx',await z.generateAsync({type:'uint8array'}));pack.file('예시_명단.xlsx',await toXlsx([['명단',L]]).arrayBuffer());save('서류일괄생성_예시.zip',await pack.generateAsync({type:'blob'}))};
+
+/* ---------- AI 비서 ---------- */
+function aiTab(k){$$('[data-ai]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ai===k)));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==k)}
+$$('[data-ai]').forEach(b=>b.onclick=()=>aiTab(b.dataset.ai));
+async function askJSON(prompt,opts={}){if(typeof ai.json==='function')return await ai.json(prompt,opts);const r=await ai(prompt,opts);const t=r.text;const s=t.indexOf('{')>-1&&(t.indexOf('[')<0||t.indexOf('{')<t.indexOf('['))?t.indexOf('{'):t.indexOf('[');const e=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(s,e+1))}
+const aiErr=e=>e&&e.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 해 주세요.':e&&e.code==='not_granted'?'AI 사용을 허용하지 않아 실행하지 않았어요.':'AI가 응답하지 못했어요. 다시 시도해 주세요.';
+
+/* 영수증 */
+let rc=[];try{rc=JSON.parse(localStorage.getItem('tt_rc')||'[]')}catch(e){rc=[]}
+try{const b=localStorage.getItem('tt_bud');if(b)$('#rcBud').value=b}catch(e){}
+const RCC=[['date','날짜'],['place','사용처'],['item','품목·용도'],['amount','금액'],['memo','비고']];
+function rcSave(){try{localStorage.setItem('tt_rc',JSON.stringify(rc));localStorage.setItem('tt_bud',$('#rcBud').value)}catch(e){}}
+function renderRC(){const tot=rc.reduce((s,r)=>s+(+r.amount||0),0),bud=+$('#rcBud').value||0,left=bud-tot;
+ $('#rcBig').innerHTML=`<div class="hl"><b>${won(tot)}</b>사용 합계(원)</div><div><b style="color:${left<0?'var(--red)':'inherit'}">${won(left)}</b>${left<0?'한도 초과(원)':'남은 한도(원)'}</div><div><b>${rc.length}</b>건</div>`;
+ $('#rcTbl').innerHTML=`<table><thead><tr>${RCC.map(c=>`<th${c[0]==='amount'?' class="num"':''}>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rc.map((r,i)=>`<tr>${RCC.map(c=>`<td><input data-i="${i}" data-k="${c[0]}" value="${esc(r[c[0]])}" ${c[0]==='amount'?'inputmode="numeric" style="text-align:right"':''} aria-label="${c[1]}"></td>`).join('')}<td><button class="ib" data-x="${i}" type="button" aria-label="삭제">✕</button></td></tr>`).join('')||`<tr><td colspan="6" class="mute" style="padding:20px">영수증 사진을 넣으면 여기에 한 줄씩 쌓입니다.</td></tr>`}</tbody></table>`}
+$('#rcTbl').oninput=e=>{const t=e.target;if(t.dataset.k){rc[+t.dataset.i][t.dataset.k]=t.dataset.k==='amount'?t.value.replace(/[^\d-]/g,''):t.value;rcSave();if(t.dataset.k==='amount'){const tot=rc.reduce((s,r)=>s+(+r.amount||0),0),left=(+$('#rcBud').value||0)-tot;$('#rcBig').querySelector('div b').textContent=won(tot);const b2=$('#rcBig').children[1];b2.querySelector('b').textContent=won(left);b2.querySelector('b').style.color=left<0?'var(--red)':'inherit'}}};
+$('#rcTbl').onclick=e=>{const b=e.target.closest('[data-x]');if(b){rc.splice(+b.dataset.x,1);rcSave();renderRC()}};
+$('#rcBud').oninput=()=>{rcSave();renderRC()};
+$$('[data-bud]').forEach(b=>b.onclick=()=>{$('#rcBud').value=b.dataset.bud;rcSave();renderRC()});
+$('#rcAdd').onclick=()=>{rc.push({date:ymd(today),place:'',item:'',amount:'',memo:''});rcSave();renderRC()};
+$('#rcClr').onclick=()=>{if(!rc.length)return;if($('#rcClr').dataset.sure){rc=[];rcSave();renderRC();delete $('#rcClr').dataset.sure;$('#rcClr').textContent='비우기'}else{$('#rcClr').dataset.sure='1';$('#rcClr').textContent='한 번 더 누르면 비워요';setTimeout(()=>{delete $('#rcClr').dataset.sure;$('#rcClr').textContent='비우기'},3000)}};
+$('#rcSave').onclick=()=>{if(!libOK('XLSX'))return;if(!rc.length)return toast('저장할 내역이 없어요');const s=[...rc].sort((a,b)=>String(a.date).localeCompare(String(b.date)));const tot=s.reduce((t,r)=>t+(+r.amount||0),0);const data=[['순번','날짜','사용처','품목·용도','금액','비고'],...s.map((r,i)=>[i+1,r.date,r.place,r.item,+r.amount||0,r.memo]),['','','','합계',tot,''],['','','','한도',+$('#rcBud').value||0,''],['','','','잔액',(+$('#rcBud').value||0)-tot,'']];save(`${safeName($('#rcName').value||'사용내역')}_${ymd(today,'')}.xlsx`,toXlsx([['사용내역',data]]))};
+async function shrink(f){try{const bmp=await createImageBitmap(f);const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.85))}catch(e){return f}}
+HANDLERS.rc=async fs=>{go('ai');aiTab('rc');const imgs=fs.filter(f=>kind(f)==='img');if(!imgs.length)return toast('사진 파일을 넣어 주세요');if(!ai||!aiImg)return toast('이 화면에서는 AI 사진 읽기를 쓸 수 없어요');
+ let done=0;for(const f of imgs){$('#rcNote').textContent=`읽는 중… ${done+1} / ${imgs.length}`;try{const blob=await shrink(f);const r=await askJSON(`이 사진은 한국의 카드·현금 영수증입니다. 보이는 내용만 읽어 JSON 하나로 답하세요. 형식: {"date":"YYYY-MM-DD","place":"가맹점명","item":"주요 품목을 짧게","amount":숫자(최종 결제 합계, 원 단위 정수),"memo":"카드 끝자리나 할부 등 특이사항, 없으면 빈 문자열"}. 읽을 수 없는 칸은 빈 문자열, 금액을 모르면 0. 추측하지 마세요.`,{images:[blob],modelTier:'default'});const o=Array.isArray(r)?r[0]:r;rc.push({date:String(o.date||''),place:String(o.place||''),item:String(o.item||''),amount:String(Math.round(+String(o.amount).replace(/[^\d.-]/g,''))||''),memo:String(o.memo||'')+(o.amount?'':' (금액 확인 필요)')});rcSave();renderRC()}catch(e){toast(aiErr(e));if(e&&(e.code==='rate_limited'||e.code==='not_granted'))break}done++}
+ $('#rcNote').textContent=`${done}장 읽기 완료 · 금액은 꼭 한 번 눈으로 확인해 주세요`};
+renderRC();
+
+/* 메모 → 문장 */
+const MM={
+ '주간보고 진행사항':'주간업무보고의 "진행사항" 칸에 붙여 넣을 번호 목록으로 정리하세요. 각 줄은 "1. [현장/분류] 내용 – 결과" 형식의 개조식, 명사형 종결(~완료, ~예정, ~진행 중). 날짜·요일 순.',
+ '회의록':'회의록으로 정리하세요. 항목: 회의 개요(알 수 있는 것만), 논의 내용(개조식), 결정 사항, 할 일(담당·기한, 알 수 있는 것만).',
+ '보고 메일':'상사에게 보내는 짧은 업무 보고 메일로 쓰세요. 제목 한 줄, 인사 한 줄, 핵심 개조식 3~6줄, 마무리 한 줄. 정중하되 간결하게.',
+ '공지문(단톡방)':'단체 대화방에 올릴 공지문으로 쓰세요. 맨 위 [공지] 제목, 일시·장소·대상·준비물 등 알 수 있는 것만 항목으로, 끝에 문의 안내 한 줄. 이모지는 쓰지 마세요.',
+ '할 일 목록':'해야 할 일만 뽑아 체크리스트로 만드세요. 각 줄 "☐ 할 일 (기한/담당, 알 수 있으면)". 이미 끝난 일은 맨 아래 "완료" 아래에 따로.',
+ '맞춤법·문장 다듬기':'뜻은 그대로 두고 맞춤법·띄어쓰기·어색한 문장만 고쳐 회사 문서에 맞게 다듬으세요. 원문 구조와 줄바꿈은 유지.',
+ '더 공손하게':'뜻은 그대로, 거래처나 상사에게 보내도 될 만큼 정중하고 부드러운 말투로 바꾸세요.',
+ '짧게 요약':'핵심만 3~5줄 개조식으로 요약하세요. 숫자·날짜·이름은 빠뜨리지 마세요.',
+ '답장 메일 쓰기':'붙여 넣은 내용은 받은 메일이나 메시지입니다. 여기에 보낼 정중하고 간결한 답장을 쓰세요. 확답할 수 없는 부분은 "확인 후 회신드리겠습니다"처럼 쓰세요.',
+ '영어로 번역':'자연스러운 비즈니스 영어로 번역하세요.',
+ '한국어로 번역':'자연스러운 한국어 업무 문장으로 번역하세요.',
+ '엑셀 수식 만들기':'사용자가 원하는 계산을 엑셀 수식으로 만들어 주세요. 첫 줄에 수식만, 다음 줄부터 짧은 설명(어느 칸에 넣는지, 범위를 바꾸는 법). 매크로(VBA)는 쓰지 말고, XLOOKUP·FILTER 등 최신 함수를 쓰면 구버전용 대안도 한 줄 덧붙이세요.'
+};
+$('#mmType').innerHTML=Object.keys(MM).map(k=>`<option>${k}</option>`).join('');
+try{const v=localStorage.getItem('tt_mm');if(v)$('#mmIn').value=v}catch(e){}
+$('#mmIn').oninput=()=>{try{localStorage.setItem('tt_mm',$('#mmIn').value)}catch(e){}};
+let mmAbort=null;
+$('#mmRun').onclick=async()=>{const t=$('#mmIn').value.trim();if(!t)return toast('정리할 메모를 적어 주세요');if(!ai)return;if(mmAbort)mmAbort.abort();mmAbort=new AbortController();const out=$('#mmOut');out.textContent='정리하는 중…';
+ try{const r=await ai(`당신은 한국 회사의 꼼꼼한 사무 담당자입니다. 아래 메모를 정리합니다.\n규칙: 메모에 있는 사실만 쓰고 새 사실·숫자·이름을 지어내지 마세요. 맞춤법을 바로잡고 업무 용어로 다듬으세요. 마크다운 기호(**, #)는 쓰지 마세요. 결과물만 출력하세요.\n작업: ${MM[$('#mmType').value]}\n\n메모:\n${t}`,{signal:mmAbort.signal,cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}catch(e){if(e&&e.name!=='AbortError')out.textContent=aiErr(e)}};
+$('#mmCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#mmOut').textContent);toast('복사했어요')}catch(e){toast('복사하지 못했어요. 직접 선택해 복사해 주세요.')}};
+function setupMic(){const b=$('#mic');b.hidden=false;let on=false;
+ dict.onFinal(({text})=>{const i=$('#mmIn');i.value=(i.value&&!/\s$/.test(i.value)?i.value+' ':i.value)+text;i.dispatchEvent(new Event('input'))});
+ dict.onState(({state})=>{on=state==='listening';b.classList.toggle('on',on);b.textContent=on?'■ 멈추기':'🎙 말로 입력'});
+ b.onclick=()=>{if(on){dict.stop().catch(()=>{})}else{dict.start().catch(e=>{if(e&&e.code==='not_granted'){b.hidden=true;toast('마이크 사용을 허용하지 않아 숨겼어요')}})}}}
+
+/* 긴 문서 → 체크리스트 */
+let dcData=null;
+$('#dcRun').onclick=async()=>{const t=$('#dcIn').value.trim();if(t.length<30)return toast('문서 내용을 붙여 넣어 주세요');if(!ai)return;$('#dcOut').innerHTML='<div class="msg">읽는 중… 긴 문서는 30초쯤 걸려요.</div>';
+ try{dcData=await askJSON(`아래 문서(공고문·과업지시서·공문 등)를 읽고 실무자가 놓치면 안 되는 것을 뽑아 JSON 하나로 답하세요. 문서에 있는 내용만, 원문 표현을 살려 짧게.\n형식: {"title":"문서 제목 또는 사업명","deadlines":[{"what":"무엇","when":"일시 원문 그대로"}],"todo":["해야 할 일"],"docs":["준비·제출할 서류나 물품"],"rules":["자격요건·제한·주의사항"],"scores":["평가 기준과 배점, 있으면"]}. 해당 없으면 빈 배열.\n\n문서:\n${t.slice(0,60000)}`,{modelTier:'complex'});renderDC()}catch(e){$('#dcOut').innerHTML=`<div class="msg err">${esc(aiErr(e))}</div>`}};
+function renderDC(){const d=dcData||{};const sec=(h,arr,f)=>Array.isArray(arr)&&arr.length?`<h3 style="margin-top:18px">${h}</h3><ul class="cl">${arr.map(x=>`<li><label><input type="checkbox"><span>${f(x)}</span></label></li>`).join('')}</ul>`:'';
+ $('#dcOut').innerHTML=`<div class="big"><div class="hl"><b>${(d.deadlines||[]).length}</b>마감</div><div><b>${(d.docs||[]).length}</b>준비물</div><div><b>${(d.todo||[]).length}</b>할 일</div></div>${d.title?`<h3>${esc(d.title)}</h3>`:''}`+sec('마감·일정',d.deadlines,x=>`<b>${esc(x.when)}</b> · ${esc(x.what)}`)+sec('해야 할 일',d.todo,esc)+sec('준비·제출 서류',d.docs,esc)+sec('자격·주의사항',d.rules,esc)+sec('평가 기준',d.scores,esc)}
+$('#dcCopy').onclick=async()=>{if(!dcData)return toast('먼저 체크리스트를 만들어 주세요');const d=dcData,L=[];if(d.title)L.push(d.title,'');const put=(h,a,f)=>{if(a&&a.length){L.push('['+h+']');a.forEach((x,i)=>L.push(`${i+1}. ${f(x)}`));L.push('')}};put('마감·일정',d.deadlines,x=>`${x.when} ${x.what}`);put('해야 할 일',d.todo,String);put('준비·제출 서류',d.docs,String);put('자격·주의사항',d.rules,String);put('평가 기준',d.scores,String);try{await navigator.clipboard.writeText(L.join('\n'));toast('복사했어요')}catch(e){toast('복사하지 못했어요')}};
+
+/* ---------- 계산기 ---------- */
+const HOL={'2026-01-01':'신정','2026-02-16':'설날','2026-02-17':'설날','2026-02-18':'설날','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-09-28':'대체공휴일','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+ '2027-01-01':'신정','2027-02-06':'설날','2027-02-07':'설날','2027-02-08':'설날','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
+$('#wS').value=ymd(today);$('#wE').value=ymd(new Date(today.getFullYear(),today.getMonth()+1,0));$('#kD').value=ymd(today);$('#lH').value=ymd(new Date(today.getFullYear()-1,3,1));
+function calcW(){const s=pdate($('#wS').value),e=pdate($('#wE').value);if(!s||!e)return;const add=new Set($('#wAdd').value.split(/[,\s]+/).filter(Boolean));const sat=$('#wSat').checked;let a=s,b=e,neg=false;if(b<a){[a,b]=[b,a];neg=true}let work=0,hol=0,cal=0;const hs=[];
+ for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){cal++;const k=ymd(d),w=d.getDay();const off=w===0||(w===6&&!sat);if(off)continue;if(HOL[k]||add.has(k)){hol++;hs.push(`${d.getMonth()+1}/${d.getDate()} ${HOL[k]||'추가 휴일'}`);continue}work++}
+ const dd=Math.round((pdate($('#wE').value)-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/864e5);
+ $('#wRes').textContent=`근무일 ${work}일`;$('#wSub').textContent=`달력상 ${cal}일 · 평일 공휴일 ${hol}일 제외${hs.length?' ('+hs.slice(0,6).join(', ')+(hs.length>6?' 외':'')+')':''} · 종료일까지 ${dd>0?'D-'+dd:dd===0?'D-DAY':'D+'+(-dd)}${neg?' · 시작·종료일을 바꿔서 셌어요':''}`}
+['#wS','#wE','#wAdd','#wSat'].forEach(s=>$(s).addEventListener('input',calcW));calcW();
+function calcK(){const d=pdate($('#kD').value);if(!d)return;const w=weekOf(d);const f=x=>`${x.getMonth()+1}/${x.getDate()}`;const fri=new Date(w.mon.getFullYear(),w.mon.getMonth(),w.mon.getDate()+4);$('#kRes').textContent=`${w.m}월 ${w.w}주차`;$('#kSub').textContent=`${w.y}년 · 그 주 ${f(w.mon)}(월) ~ ${f(fri)}(금), 주말 포함 ~ ${f(w.sun)}(일)`}
+$('#kD').addEventListener('input',calcK);calcK();
+function calcL(){const h=pdate($('#lH').value);if(!h)return;const md=$('#lR').value;const rnd=x=>md==='ceil'?Math.ceil(x-1e-9):md==='round'?Math.round(x):Math.round(x*100)/100;const hy=h.getFullYear();
+ const dec31=new Date(hy,11,31);const worked=Math.round((dec31-h)/864e5)+1;const yd=((hy%4===0&&hy%100!==0)||hy%400===0)?366:365;
+ const anniv1=new Date(hy+1,h.getMonth(),h.getDate());const mBy=(end)=>{let m=(end.getFullYear()-h.getFullYear())*12+end.getMonth()-h.getMonth();if(end.getDate()<h.getDate())m--;return Math.max(0,Math.min(11,m))};
+ const mThisYear=mBy(new Date(hy,11,31));const rows=[];
+ for(let y=hy;y<=hy+6;y++){let fis,leg;
+  if(y===hy)fis=`월 개근 시 최대 ${mThisYear}일`;else if(y===hy+1){const p=rnd(15*worked/yd);const rest=11-mThisYear;fis=`${p}일 (비례 ${worked}/${yd}일)`+(rest>0?` + 1년 되기 전 월차 최대 ${rest}일`:'')}else{const n=y-hy-1;fis=`${Math.min(25,15+(n>=3?Math.floor((n-1)/2):0))}일`}
+  if(y===hy)leg=`월 개근 시 최대 ${mThisYear}일`;else{const k=y-hy;const g=Math.min(25,15+(k>=3?Math.floor((k-1)/2):0));leg=`${h.getMonth()+1}/${h.getDate()}에 ${g}일`+(y===hy+1&&11-mThisYear>0?` (그 전까지 월차 최대 ${11-mThisYear}일)`:'')}
+  rows.push(`<tr><td><b>${y}</b>${y===today.getFullYear()?' <span class="small" style="background:var(--yel);color:var(--yink);padding:1px 6px;border-radius:5px">올해</span>':''}</td><td>${fis}</td><td>${leg}</td></tr>`)}
+ $('#lTbl').innerHTML=`<table><thead><tr><th>연도</th><th>회계연도 방식 (1/1 부여)</th><th>입사일 기준 (법정)</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
+['#lH','#lR'].forEach(s=>$(s).addEventListener('input',calcL));calcL();
+function korWon(n){n=Math.floor(Math.abs(n));if(!n)return'영';const d=['','일','이','삼','사','오','육','칠','팔','구'],u=['','십','백','천'],b=['','만','억','조'];let s='',i=0;while(n>0){const c=n%10000;if(c){const ds=String(c).padStart(4,'0');let t='';for(let k=0;k<4;k++){const x=+ds[k];if(x)t+=d[x]+u[3-k]}s=t+b[i]+s}n=Math.floor(n/10000);i++}return s}
+function calcV(){const a=Math.round(+$('#vA').value||0);let sup,vat,tot;if($('#vM').value==='sup'){sup=a;vat=Math.floor(a*.1);tot=sup+vat}else{tot=a;sup=Math.round(a/1.1);vat=tot-sup}
+ $('#vTbl').innerHTML=[['공급가액',sup],['부가세(10%)',vat],['합계',tot]].map(([k,v],i)=>`<tr><td>${k}</td><td class="num" style="${i===2?'font-weight:800;font-size:18px':''}">${won(v)}원</td></tr>`).join('');$('#vKo').textContent=`일금 ${korWon(tot)}원정 (₩${won(tot)})`}
+['#vA','#vM'].forEach(s=>$(s).addEventListener('input',calcV));calcV();
+$('#vCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#vKo').textContent);toast('복사했어요')}catch(e){toast('복사하지 못했어요')}};
+
+/* 전체 도구 목록 (홈) */
+{let gg='',out='';TOOLS.filter(t=>t.id!=='home').forEach(t=>{if(t.g!==gg){if(gg)out+='</div>';out+=`<h3 class="allg">${t.g}</h3><div class="allt">`;gg=t.g}out+=`<a href="#${t.id}"><svg viewBox="0 0 24 24">${I[t.id]||''}</svg><span><b>${t.n}</b><small>${t.d||''}</small></span></a>`});$('#allTools').innerHTML=out+'</div>'}
+
+const loaded={};function loadScript(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error('load'))};document.head.appendChild(s)}))}
+window.TT={TOOLS,ICONS:I,getHomeFiles:()=>homeFiles,setHomeFiles:f=>smart(f),$,$$,esc,pad,ymd,pdate,today,won,safeName,baseName,extOf,toast,libOK,save,HANDLERS,readWB,aoa,toXlsx,preview,sheetOpts,kind,show,go,weekOf,HOL,korWon,bindDrop,loadScript,askJSON,aiErr,aiTab,pickFiles,getAI:()=>ai,aiImg:()=>aiImg};
+}
+</script>
+<script src="tools2.js"></script>
+<script src="tools3.js"></script>
+</body>
+</html>

@@ -37,7 +37,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  <div style="display:flex;gap:8px;margin-top:6px"><button class="b gray" id="h_snd" style="min-height:36px;font-size:14px">소리 ${M.mute?'켜기':'끄기'}</button></div>`;
  const st=document.getElementById('stage');const r=st.getBoundingClientRect();
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
- const show2=['m:axolotl','u22','m:ladybug','u21','m:flame'];show2.forEach((k,i)=>{const c=k.startsWith('m:')?mcv(k.slice(2),Math.min(46,r.height*.32)):ucv(k,Math.min(46,r.height*.32));c.style.left=(3+i*18)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
+ const show2=['hp_05','hp_24','hp_00','hp_04','hp_01'];show2.forEach((k,i)=>{const c=document.createElement('img');c.src=src(k);c.alt='';c.style.objectFit='contain';c.style.left=(3+i*18)+'%';c.style.bottom=(i%2?18:6)+'%';c.style.width=c.style.height=Math.min(92,r.height*.62)+'px';c.style.animation='none';st.appendChild(c)});
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
  bind({h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
 }

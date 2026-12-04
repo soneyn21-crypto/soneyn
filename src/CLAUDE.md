@@ -201,3 +201,4 @@
 - 12/4 22시반: gpt/v7/w1.png(설거지·빨래·청소 단계 그림, 고양이·돼지·곰 목욕 4컷, 솔이 위/아래 가리킴)·w2.png(강아지 목욕 4컷 v2, 솔이 싱크대 4컷=미사용) → 4배 선명화 후 /tmp/cut_w1.py(알파 흐림 4.5) → /tmp/reg_w.py로 SP 44개(plate·pot·mug·spoon·shirt·socks·floor 0~3, cat·pig·bear·dog 0~3; 동물은 0더러움 1샤워 2거품 3깨끗) + SOLP up/down. 시트 한 칸이 작아(130px쯤) 가장자리가 조금 거침. 빨래·청소의 창문·분무기 등은 옛 그림.
 - 12/4 23시: 그림자 맞추기 pz_shadow(up.js 끝, puz): SHSETS 4묶음(바다·과일채소·목욕·반짝 아이콘)이 클리어마다 순환, 3~6개(lv), 화면에 맞는 격자 자동 선택, 아래 칸 그림을 끌어 그림자에 놓으면 색이 채워짐, 8초 멈추면 그림자 반짝 힌트. 스티커 놀이 stickers(art): 배경 4곳(마당·놀이방·거실·주방), 아래 스티커 칸에서 끌어 붙이기·옮기기·눌러서 통통·휴지통으로 떼기, SAVE.stb[배경]에 저장, 5개 붙이면 '다 했어요' 버튼→win. 시험 /tmp/shd.py W H.
 - 주의(12/4 23시): soneyn 저장소에 다른 작업(뚝딱 오피스, /office 폴더)이 같이 올라옴. 배포 전 꼭 `git fetch && git rebase origin/main` 후 push. site.py는 m/ 안의 안 쓰는 파일만 지우므로 office/는 건드리지 않음.
+- 같은 사이트(soneyn21-crypto.github.io)에 앱이 여럿: 게임 sw.js는 'nolite'로 시작하는 캐시만 지움(오피스 캐시 ttukttak-* 보호). 저장 키는 게임 pl-*/UKEY, 오피스 tt_* — 새 앱은 고유 접두어 쓸 것. gh-pages는 -f 금지(rebase 후 push).

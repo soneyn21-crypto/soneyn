@@ -47,7 +47,26 @@ const lvMul=id=>1+.12*(ulv(id)-1);
 
 /* ---------- 소리 ---------- */
 let AC=null;
-function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();if(AC&&!BGM.on)bgm(state==='play'?(G&&G.mode==='tower'?'tower':'play'):'home')}
+
+/* ---------- 배경음악: 코드로 만든 귀여운 루프 (홈=느긋, 전투=신나게) ---------- */
+const BGM={on:false,mode:'',step:0,next:0,timer:null,gain:null};
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+const SONGS={
+ home:{bpm:96,mel:[72,0,76,0,79,0,76,74, 72,0,74,76,74,0,0,0, 69,0,72,0,76,0,74,72, 71,0,72,74,72,0,0,0],bass:[48,55,52,55,45,52,48,52],w:'triangle',bw:'sine'},
+ play:{bpm:132,mel:[76,79,81,79,76,0,74,76, 77,76,74,72,74,0,0,0, 72,74,76,79,81,79,76,74, 72,74,72,71,72,0,0,0],bass:[48,48,55,55,53,53,55,55],w:'square',bw:'triangle'},
+ tower:{bpm:140,mel:[69,0,72,69,76,0,72,69, 71,0,74,71,77,0,76,74, 69,0,72,69,76,0,79,77, 76,74,72,71,69,0,0,0],bass:[45,45,52,52,43,43,50,50],w:'square',bw:'sawtooth'}};
+function bgmNote(f,t,d,w,v){const o=AC.createOscillator(),gn=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.01);gn.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(gn).connect(BGM.gain);o.start(t);o.stop(t+d+.02)}
+function bgmTick(){if(!AC||!BGM.on)return;const S=SONGS[BGM.mode];if(!S)return;const sp=60/S.bpm/2;
+ while(BGM.next<AC.currentTime+.25){const i=BGM.step,t=BGM.next;const m=S.mel[i%S.mel.length];if(m)bgmNote(NOTE(m),t,sp*1.6,S.w,BGM.mode==='home'?.05:.035);
+  if(i%4===0)bgmNote(NOTE(S.bass[(i/4|0)%S.bass.length]),t,sp*3.5,S.bw,BGM.mode==='home'?.06:.05);
+  if(BGM.mode!=='home'&&i%2===0){const nb=AC.createBufferSource(),buf=AC.createBuffer(1,AC.sampleRate*.04,AC.sampleRate),dd=buf.getChannelData(0);for(let k=0;k<dd.length;k++)dd[k]=(Math.random()*2-1)*(1-k/dd.length);nb.buffer=buf;const gg=AC.createGain();gg.gain.value=i%8===4?.05:.018;nb.connect(gg).connect(BGM.gain);nb.start(t)}
+  BGM.step++;BGM.next+=sp}}
+function bgm(mode){if(!AC)return;if(!BGM.gain){BGM.gain=AC.createGain();BGM.gain.connect(AC.destination)}BGM.gain.gain.value=M.mute?0:1;
+ if(BGM.mode===mode&&BGM.on)return;BGM.mode=mode;BGM.on=!!mode;BGM.step=0;BGM.next=AC.currentTime+.1;if(!BGM.timer)BGM.timer=setInterval(bgmTick,90)}
+addEventListener('pointerdown',()=>au(),true);addEventListener('keydown',()=>au(),true);
+function bgmMute(){if(BGM.gain)BGM.gain.gain.value=M.mute?0:1}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend&&AC.suspend();else AC.resume&&AC.resume()});
 function tone(f,d,type,v,slide){if(!AC||M.mute)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
 const SFX={pop:t=>tone(320+t*70,.18,'sine',.16,640+t*90),drop:()=>tone(500,.08,'triangle',.06,300),shot:()=>tone(900,.04,'square',.015,600),coin:()=>{tone(988,.08,'square',.05);setTimeout(()=>tone(1319,.12,'square',.05),70)},
  sum:g=>{[523,659,784,1047,1319].slice(0,2+Math.min(g,3)).forEach((f,i)=>setTimeout(()=>tone(f,.14,'triangle',.1),i*70))},merge:()=>tone(400,.25,'sawtooth',.06,1200),fail:()=>tone(300,.3,'triangle',.08,150),boss:()=>{[0,250,500].forEach(d=>setTimeout(()=>tone(220,.22,'square',.08,180),d))},

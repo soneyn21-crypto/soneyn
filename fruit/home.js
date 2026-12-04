@@ -27,7 +27,7 @@ function slot(id,el){const s=document.getElementById(id);if(s){s.innerHTML='';s.
 const curHTML=()=>`<div class="cur"><img src="${src('u_rw_coin')}" alt="">진주 ${fmt(M.pearl)}</div><div class="cur"><img src="${src('u_ic2_drop')}" alt="">보석 ${fmt(M.gem)}</div><div class="cur"><i class="tkt"></i>뽑기 ${M.tk.n}</div><div class="cur"><i class="tkt g"></i>고급 ${M.tk.g}</div><div class="cur"><img src="${src('d_sd_shell')}" alt="">조개 ${fmt(M.shell)}</div>`;
 
 /* ---------- 홈 ---------- */
-function home(){state='home';paused=true;hide();HOME.classList.add('on');questDay();
+function home(){state='home';paused=true;hide();HOME.classList.add('on');questDay();if(AC)bgm('home');
  const run=store.get('fd2_run');const qdot=QUESTS.some(q=>(M.q.p[q.k]||0)>=q.goal&&!M.q.c[q.id])||ACH.some(a=>M.best>=a.r&&!M.ach.includes(a.r));
  HOME.innerHTML=`<div class="top">${curHTML()}</div><div class="logo">냠냠 디펜스</div><div class="sm">최고 라운드 ${M.best} · 정복한 맵 ${M.maps}/10</div>
  <div class="stage" id="stage"></div>
@@ -50,7 +50,7 @@ function home(){state='home';paused=true;hide();HOME.classList.add('on');questDa
  if(new Date().getHours()>=19||new Date().getHours()<6)st.classList.add('night');
  stageAnim(st);
  M.deco.forEach((id,i)=>{const d=DECO.find(x=>x.id===id);if(!d)return;const im=document.createElement('img');im.src=src(d.img);im.style.width='44px';im.style.left=((i*37)%88+2)+'%';im.style.top=(4+(i*23)%34)+'%';st.appendChild(im)});
- bind({h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();home()}});
+ bind({h_theme:themePanel,h_inst:installApp,h_tower:towerPanel,h_deck:deckPanel,h_gacha:gachaPanel,h_shop:shopPanel,h_codex:()=>codexPanel('u'),h_quest:questPanel,h_mini:miniPanel,h_deco:decoPanel,h_go:startPanel,h_cont:()=>{loadRun(store.get('fd2_run'));play()},h_how:howPanel,h_how2:howPanel,h_snd:()=>{M.mute=!M.mute;saveMeta();bgmMute();home()}});
 }
 
 /* ---------- 홈 무대 연출: 유닛이 몬스터를 막는 작은 장면 ---------- */
@@ -90,7 +90,7 @@ function stageAnim(st){const cvs=document.createElement('canvas');cvs.className=
   g.font='15px Jua';g.textAlign='center';g.lineJoin='round';for(const t2 of txts){g.globalAlpha=1-t2.t/.6;g.lineWidth=4;g.strokeStyle='rgba(90,40,60,.8)';g.strokeText(t2.s,t2.x,t2.y);g.fillStyle=t2.c||'#fff';g.fillText(t2.s,t2.x,t2.y);g.globalAlpha=1}
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop)}
-function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs()}
+function play(){HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs();if(AC)bgm('play')}
 function startPanel(){const opts=[1];for(let m=1;m<=Math.min(M.maps,9);m++)opts.push(m*100+1);
  show(`<h2>어디서 시작할까요?</h2><p class="sm">정복한 맵은 다음 맵부터 시작할 수 있어요 (지원 코인·유닛 포함)</p><p class="sm">일반 게임은 가진 카드 중에서 무작위로 소환돼요 (덱은 보스 탑 전용)</p>${opts.map(o=>`<div class="row"><div class="t">${MAPS[mapOf(o)].n}<small>라운드 ${o}부터</small></div><button class="b" id="s${o}">출발</button></div>`).join('')}<button class="b gray" id="x">닫기</button>`);
  const m={x:hide};opts.forEach(o=>m['s'+o]=()=>{store.del('fd2_run');newRun(o);play();if(!M.seen1){M.seen1=1;saveMeta();howPanel()}});bind(m)}
@@ -159,7 +159,7 @@ function towerPanel(){towerTickets();const left=M.tt>=TT_MAX?0:Math.max(0,TT_MIN
  <button class="b yel" id="rec" style="width:100%">✨ 추천 덱 넣기</button><p class="sm" id="recm">${M.deck.map((d,g)=>GN[g]+' '+d.filter(k=>M.un.includes(k)).length).join(' · ')}</p>
  <button class="b sky" id="dk">덱 직접 고치기</button><button class="b" id="go" ${M.tt<1?'disabled':''}>도전! (입장권 1)</button><br><button class="b mint" id="x">닫기</button>`);
  bind({x:()=>{hide();home()},rec:()=>{const s=applyRecommend(mi);const e=document.getElementById('recm');if(e)e.textContent='넣었어요: '+s},dk:()=>deckPanel(4),
-  go:()=>{towerTickets();if(M.tt<1)return;if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();newTower();HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs()}})}
+  go:()=>{towerTickets();if(M.tt<1)return;if(M.tt>=TT_MAX)M.ttT=Date.now();M.tt--;saveMeta();newTower();HOME.classList.remove('on');hide();state='play';paused=false;speed=1;calcBuffs();if(AC)bgm('tower')}})}
 /* ---------- 덱 ---------- */
 function deckPanel(g0,msg){let g=g0||0;const nextMap=Math.min(M.maps,9);const draw=()=>{const list=UD.filter(u=>u.g===g).sort((a,b)=>(M.un.includes(b.id)-M.un.includes(a.id))).map(u=>u.id);
  show(`<h2>보스 탑 덱</h2><p class="sm">덱은 보스 탑에서만 써요. 일반 게임은 가진 카드에서 무작위!</p><button class="b yel" id="rec" style="width:100%;margin:2px 0 4px">✨ 추천 덱 한 번에 넣기 <small style="font-size:12px;opacity:.85">(${MAPS[nextMap].n})</small></button>${msg?`<p class="sm" style="color:#e2557f">${msg}</p>`:'<p class="sm">추천 후에도 카드를 눌러 마음대로 바꿀 수 있어요</p>'}
@@ -328,7 +328,7 @@ function recipePanel(){paused=true;const draw=()=>{const vis=RECIPES.filter(r=>!
 function synPanel(){paused=true;calcBuffs();show(`<h2>계열 시너지</h2><p class="sm">판 위의 서로 다른 유닛 수로 발동해요</p>${Object.keys(TAGS).map(t=>{const s=G.B.syn[t],T2=TAGS[t];return`<div class="row" style="${s.l?'outline:3px solid '+T2.c:''}"><img class="ic" src="${src(T2.ic)}" alt=""><div class="t">${T2.n} ${s.n}종 ${s.l?'· 단계 '+s.l:''}<small>${T2.th.map((n,i)=>`<span style="${s.l>i?'color:'+T2.c:''}">${n}종 ${T2.d[i]}</span>`).join(' / ')}</small></div></div>`}).join('')}<button class="b mint" id="ok">닫기</button>`);bind({ok:()=>{hide();paused=false}})}
 function pausePanel(){paused=true;saveRun();saveMeta();
  show(`<h2>잠깐 멈췄어요</h2><p>라운드 ${G.r} · 처치 ${fmt(G.kills)}<br><span class="sm">화면을 벗어나도 여기서 그대로 기다려요</span></p><button class="b mint" id="go" style="font-size:22px;padding:14px 40px">▶ 계속하기</button><br><button class="b gray" id="how">방법</button><button class="b gray" id="snd">소리 ${M.mute?'켜기':'끄기'}</button><br><button class="b" id="gohome">홈으로 (저장됨)</button><button class="b gray" id="quit">포기하고 정산</button>`);
- bind({go:resume,how:()=>{howPanel()},snd:()=>{M.mute=!M.mute;saveMeta();pausePanel()},gohome:()=>{saveRun();saveMeta();home()},quit:()=>endRun(false)})}
+ bind({go:resume,how:()=>{howPanel()},snd:()=>{M.mute=!M.mute;saveMeta();bgmMute();pausePanel()},gohome:()=>{saveRun();saveMeta();home()},quit:()=>endRun(false)})}
 function endRun(win){if(state!=='play')return;
  if(G.mode==='tower'){state='over';paused=true;const f=G.st.floors||0,pearl=f*20;M.pearl+=pearl;saveMeta();SFX.boom();
   show(`<h2>보스 탑 ${f}층까지!</h2><p>최고 기록 ${M.towerBest||0}층</p><div class="row"><i class="tkt big"></i><div class="t">뽑기권 +${G.st.tk}${G.st.gtk?' · 고급 +'+G.st.gtk:''}${G.st.gems?' · 보석 +'+G.st.gems:''}<small>진주 +${pearl}</small></div></div><p class="sm">덱을 바꾸거나 카드를 강화해서 더 높이!</p><button class="b" id="h">홈으로</button>`);bind({h:home});return}

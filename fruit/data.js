@@ -172,7 +172,7 @@ const RECIPES=[
 const MERGE_OK=[1,1,1,.5,0,0,0,0]; // 등급별 합성 성공률(영웅→전설 50%)
 const SUMMON_P=[73,21,4.6,1.2,.15,.02]; // 일반/희귀/유니크/영웅/전설/신화(%)
 const DECK_SLOTS=[3,3,2,2,2]; // 덱: 일반3 희귀3 유니크2 영웅2 전설2
-const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u17','u21','u22','u23','u26','u31','u33'];
+const START_UNLOCK=['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14','u15','u17','A39','A41'];
 
 
 // 몬스터 특성: fly 비행(비행 유닛 아니면 60% 피해) dig 땅속(주기적 무적) regen 회복 armor 방어 split 분열 rage 분노 hop 점프 fog 주변 보호
@@ -318,7 +318,7 @@ MAPS.forEach((m,i)=>{const p=BOSS_MAP[i];m.boss=BOSS[p[p.length-1]];m.pool=p.sli
 const NOPROJ_IDS=["A02", "A03", "A04", "A05", "A06", "A08", "A10", "A12", "A14", "A18", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31", "A32", "A33", "A34", "A35", "A36", "A37", "A38", "A39", "A40", "A41", "A42", "A43", "A44", "A45", "A46", "A47", "A48", "A49", "A50", "A51", "A52", "A53", "A54", "A55", "A56", "A57", "A58", "A59", "A60", "A61", "A62", "A63", "A64", "A65", "A66", "A67", "A68", "A69", "L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08", "L09", "L10", "L11", "L22", "L13", "L21", "L14", "L25", "L17", "L20", "L19", "L24", "L23", "L15", "L26", "L27", "L28"];
 
 // 간식 성장 보상: 피자(8)·케이크(9)·생일케이크(10). 어려울수록 크게. 뽑기권은 판마다 처음 만들 때만
-const FRUIT_RW={8:{coin:40,unit:0,mana:20},9:{coin:100,unit:1,mana:40,tk:1},10:{coin:250,unit:2,mana:100,gtk:1}};
+const FRUIT_RW={8:{coin:40,unit:0,mana:20,tk:1},9:{coin:100,unit:1,mana:40,tk:2},10:{coin:250,unit:2,mana:100,tk:3,gtk:1}};
 // 히든 미션: 판 위 유닛 조합으로 달성(판마다 한 번). 보상은 적당히
 const cnt=(ids,f)=>new Set(ids.filter(f)).size;
 const MISSIONS=[
@@ -326,18 +326,18 @@ const MISSIONS=[
  {id:'m_fruit',n:'과일 바구니',h:'과일 계열이 많이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='fruit')>=6,rw:{coin:150,unit:2}},
  {id:'m_mecha',n:'메카 공장',h:'기계 친구들이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='mecha')>=4,rw:{spd:.05}},
  {id:'m_magic',n:'마법 학교',h:'마법 계열이 많이 모이면…',ok:ids=>cnt(ids,k=>U[k].t==='magic')>=5,rw:{mana:1,coin:100}},
- {id:'m_duck',n:'오리 연합',h:'꽥꽥…',ok:ids=>cnt(ids,k=>/오리/.test(U[k].n))>=3,rw:{tk:1}},
- {id:'m_cat',n:'고양이 집회',h:'야옹…',ok:ids=>cnt(ids,k=>/고양이/.test(U[k].n))>=3,rw:{tk:1,coin:100}},
+ {id:'m_duck',n:'오리 연합',h:'꽥꽥…',ok:ids=>cnt(ids,k=>/오리/.test(U[k].n))>=3,rw:{tk:3}},
+ {id:'m_cat',n:'고양이 집회',h:'야옹…',ok:ids=>cnt(ids,k=>/고양이/.test(U[k].n))>=3,rw:{tk:3,coin:100}},
  {id:'m_peng',n:'펭귄 행진',h:'뒤뚱뒤뚱…',ok:ids=>cnt(ids,k=>/펭귄/.test(U[k].n))>=3,rw:{coin:200}},
  {id:'m_rac',n:'너구리 마을',h:'너굴너굴…',ok:ids=>cnt(ids,k=>/너구리/.test(U[k].n))>=3,rw:{unit:2}},
  {id:'m_twin',n:'세쌍둥이',h:'똑같은 친구 셋',ok:ids=>Object.values(ids.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).some(n=>n>=3),rw:{coin:80,unit:1}},
  {id:'m_full',n:'꽉 찬 농장',h:'빈칸 없이!',ok:ids=>ids.length>=20,rw:{coin:150}},
  {id:'m_roles',n:'완벽한 파티',h:'역할 넷을 고루',ok:ids=>new Set(ids.map(k=>U[k].role)).size>=4&&ids.some(k=>U[k].g>=3),rw:{unit:2}},
- {id:'m_leg3',n:'전설의 집결',h:'전설이 셋이나!',ok:ids=>ids.filter(k=>U[k].g>=LEG).length>=3,rw:{tk:2,unit:3}},
+ {id:'m_leg3',n:'전설의 집결',h:'전설이 셋이나!',ok:ids=>ids.filter(k=>U[k].g>=LEG).length>=3,rw:{tk:5,unit:3}},
  {id:'m_rainbow',n:'무지개 농장',h:'등급을 고루 다',ok:ids=>[0,1,2,3,4].every(g=>ids.some(k=>U[k].g===g)),rw:{gtk:1}},
  {id:'m_four',n:'사신수 강림',h:'동서남북의 수호신',ok:(ids,s)=>['L20','L21','L22','L23'].every(k=>s.has(k)),rw:{gem:15,gtk:2}},
- {id:'m_hidden',n:'비밀 친구',h:'히든을 불러내면',ok:ids=>ids.some(k=>U[k].g===HID),rw:{gem:5,tk:2}}
+ {id:'m_hidden',n:'비밀 친구',h:'히든을 불러내면',ok:ids=>ids.some(k=>U[k].g===HID),rw:{gem:5,tk:5}}
 ];
 // 뽑기
-const GACHA={n:{name:'뽑기권',p:[52,28,12,6,2],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,30,34,26,9,1],ic:'pd_05'}};
+const GACHA={n:{name:'뽑기권',p:[48,28,13,7,4],ic:'pd_04'},g:{name:'고급 뽑기권',p:[0,22,30,30,15,2.5,.5],ic:'pd_05'}};
 const SHARD_DUP=[5,6,8,10,15,20,25,25];

@@ -775,7 +775,7 @@ button:focus,button:focus-visible,[tabindex]:focus,a:focus{outline:none}
 addEventListener('load',()=>{const st=document.getElementById('stage');if(!st)return;
   const arm=el=>{clearTimeout(el._t);el._x=el.textContent;el.classList.remove('mini');el._t=setTimeout(()=>{el._t=0;el.isConnected&&el.classList.add('mini')},Math.min(1900,1200+(el.textContent||'').length*25))};
   const chk=()=>{st.querySelectorAll(':scope>.say,.csc .say').forEach(el=>{if(el._x!==el.textContent||(!el._t&&!el.classList.contains('mini')))arm(el)})};
-  new MutationObserver(chk).observe(st,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});setInterval(chk,700);});
+  new MutationObserver(()=>{if(chk.p)return;chk.p=1;setTimeout(()=>{chk.p=0;chk()},70)}).observe(st,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});setInterval(chk,700);});
 </script>
 <style>
 /* 12/3 낮은 화면(작은 창·가로 폰): 단계 표시를 집 버튼 줄로 올리고 안내를 바로 아래에 붙여 장면을 덜 가림 */
@@ -925,7 +925,7 @@ const SMAP={chop:'s_chop',splash:'s_water_splash',gulp:'s_gulp',pop:'s_pop_in',d
   S.boing=()=>{b0();react('r-no');streak=0};
   addEventListener('pointerdown',()=>last=Date.now(),true);setInterval(()=>{if(Date.now()-last<15000)return;last=Date.now();const t=document.querySelector('#stage>.say');if(t&&!document.querySelector('.cn')&&!document.getElementById('win').classList.contains('on')){t.classList.remove('nudge','mini');void t.offsetWidth;t.classList.add('nudge');try{t.click()}catch(e){}}},2000)})();
 
-const say=(t,k,t0)=>{if(!k||k==='mong')talkA(t.length);try{if(SET.mute||!SET.voice)return;if(voSay(t)){speechSynthesis.cancel();return}duck(500+t.length*150);const id=VMAP[t0||t],nm=id&&(AUD[id+'_'+PV]?id+'_'+PV:AUD[id]?id:null);if(nm&&aplay(nm,Math.min(1.6,SET.voice*1.6),1)){speechSynthesis.cancel();return}if(VOA){try{VOA.stop()}catch(e){}VOA=null}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vp=VP[k]||VP.mong;u.lang='ko-KR';if(VOX)u.voice=VOX;u.rate=vp[1];u.pitch=vp[0];u.volume=SET.voice;speechSynthesis.speak(u)}catch(e){}};
+const say=(t,k,t0)=>{if(window.__sayq)return;if(!k||k==='mong')talkA(t.length);try{if(SET.mute||!SET.voice)return;if(voSay(t)){speechSynthesis.cancel();return}duck(500+t.length*150);const id=VMAP[t0||t],nm=id&&(AUD[id+'_'+PV]?id+'_'+PV:AUD[id]?id:null);if(nm&&aplay(nm,Math.min(1.6,SET.voice*1.6),1)){speechSynthesis.cancel();return}if(VOA){try{VOA.stop()}catch(e){}VOA=null}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vp=VP[k]||VP.mong;u.lang='ko-KR';if(VOX)u.voice=VOX;u.rate=vp[1];u.pitch=vp[0];u.volume=SET.voice;speechSynthesis.speak(u)}catch(e){}};
 // ---------- 설정·저장 ----------
 let USER=null;const UKEY=k=>USER&&/^(last|on|hat|trm|tri)/.test(k)?k+'@'+USER.id:k;
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('pl-'+UKEY(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('pl-'+UKEY(k),JSON.stringify(v))}catch(e){}}};
@@ -964,7 +964,7 @@ function mk(){const c={alive:true,ids:[],stops:[]};c.after=(f,ms)=>{c.ids.push(s
 function end(){$('hand').style.display='none';HD=null;if(!RUN)return;RUN.alive=false;RUN.ids.forEach(i=>{clearTimeout(i);clearInterval(i)});RUN.stops.forEach(f=>{try{f()}catch(e){}});RUN=null;try{speechSynthesis.cancel()}catch(e){}}
 function open(id,story){if(typeof isLocked==='function'&&isLocked(id)){lockPop(id);return}STORYRUN=!!story;end();const g=GAMES.find(x=>x.id===id);if(!g)return home();CUR=g;stage.innerHTML='';stage.style.background='';$('tr').innerHTML='';$('win').classList.remove('on');$('ttl').textContent=g.icon+' '+g.name+(SAVE.clear[id]?' · '+(SAVE.clear[id]+1)+'단계':'');const cc=CCOL[CATS.find(x=>x[0]===g.cat)[2]];$('ttl').style.setProperty('--c',cc[0]);$('ttl').style.setProperty('--d',cc[1]);$('hub').classList.remove('on');$('game').classList.add('on');$('gear').style.display='none';LS.set('last',id);if(location.hash!=='#play')location.hash='play';bgm(g.cat);RUN=mk();LASTTAP=Date.now();RUN.every(hintTick,1000);try{g.run(RUN);if(id!=='puzzle'){const r=E('button','tb cb','↻',$('tr'));r.setAttribute('aria-label','다시 하기');hold(r,()=>{S.tap();open(id,STORYRUN)})}if(story){const t=E('div','stoast','📖 '+STORY[SAVE.story][0]);setTimeout(()=>t.remove(),2200)}}catch(e){console.error(e);if(TESTING)TESTING.err.push(g.name);else home()}}
 function home(){end();CUR=null;stage.innerHTML='';$('win').classList.remove('on');$('cfm').classList.remove('on');$('game').classList.remove('on');$('hub').classList.add('on');$('gear').style.display='';LS.set('last',null);hubDraw();bgm('hub')}
-const mkTip=(par,t)=>{const e=E('div','say',`<span class="gv cbaby">${HEAD()}</span><span>${t}</span>`,par);say(t);LASTTAP=Date.now()-3200;e.onclick=()=>{say(e.textContent);LASTTAP=Date.now()-4200};return e};
+const mkTip=(par,t)=>{const e=E('div','say',`<span class="gv cbaby">${HEADT()}</span><span>${t}</span>`,par);say(t);LASTTAP=Date.now()-3200;e.onclick=()=>{say(e.textContent);LASTTAP=Date.now()-4200};return e};
 const tip=t=>mkTip(stage,t);
 const fx=(x,y,t,sz)=>{const e=E('div','fx',FXI[t]?`<img src="${FXI[t]}" alt="" style="width:1.5em;display:block">`:t,$('fxl'),{left:x+'px',top:y+'px'});if(sz)e.style.fontSize=sz+'px';setTimeout(()=>e.remove(),1000)};
 function confetti(n=140){const cv=$('cf'),x=cv.getContext('2d');cv.width=W();cv.height=H();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=Array.from({length:n},()=>({x:R(0,cv.width),y:R(-cv.height*.6,-10),v:R(2,6),s:R(6,15),a:R(0,6),c:COLS[RI(6)],st:Math.random()<.4}));let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);b.forEach(o=>{o.y+=o.v;o.x+=Math.sin(o.a+=.05)*1.5;x.fillStyle=o.c;x.beginPath();if(o.st)for(let i=0;i<10;i++){const r=i%2?o.s*.45:o.s,an=i*Math.PI/5+o.a;x.lineTo(o.x+Math.cos(an)*r,o.y+Math.sin(an)*r)}else x.arc(o.x,o.y,o.s/2,0,7);x.fill()});if(++t<240)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
@@ -1388,6 +1388,7 @@ const fpose=(el,k,p)=>{const u=el&&el.querySelector('use'),q=FMAP[k]||k;if(u&&FR
 let TESTING=null;
 const today=()=>{const d=new Date(),k=d.getFullYear()*400+d.getMonth()*32+d.getDate();const ids=GAMES.map(g=>g.id);const o=[];let x=k;while(o.length<3){x=(x*9301+49297)%233280;const id=ids[x%ids.length];if(!o.includes(id))o.push(id)}return o};
 const HEAD=()=>BABY.replace('<svg viewBox="0 0 300 340"','<svg class="hd" viewBox="26 -42 248 254"');
+let HT4=null;const HEADT=()=>HT4||(HT4=HEAD().replace(/<use class="ps p-(\w+)"[^>]*\/>/g,(m,k)=>/^(hd0|t[1-4]|idle)$/.test(k)?m:''));
 let VIEW=null;
 const tile=(g,col)=>`<button class="k3 tile c-${col}${today().includes(g.id)?' today':''}${isLocked(g.id)?' tlk':''}" data-id="${g.id}">${isLocked(g.id)?`<em class="lkt">🔒<img src="${SP['ig_'+LOCKS[g.id][0]]}" alt="">×${LOCKS[g.id][1]}</em>`:''}${SAVE.clear[g.id]?'<b>⭐'+SAVE.clear[g.id]+'</b>':''}<i>${g.icon}</i><span>${g.name}</span></button>`;
 function hubDraw(){

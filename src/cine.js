@@ -344,7 +344,7 @@ async function ep_castle(c){const K=cine(c);
   await K.who();noise(0,1.2,.05,2500);
   await K.say('sol','비가 와서 공원에도 못 나가고, 심심해~');
   await K.say('byeol','우리 거실에 비밀 아지트를 만들자! 커다란 성처럼!','yay');
-  await K.say('sol','좋아! {야}도 같이 만들자!','jump');
+  await K.say('sol','좋아! {이름}도 같이 만들자!','jump');
   // 짓기
   let ch1,ch2,bx,bl,m1,m2,m3;await K.shot('living',w=>{CBG.living(w);m1=K.el('cnprop cnmark','',{left:'24%',bottom:'10%',width:'16%',height:'22%'});m2=K.el('cnprop cnmark','',{left:'60%',bottom:'10%',width:'16%',height:'22%'});m3=K.el('cnprop cnmark','',{left:'40%',bottom:'8%',width:'20%',height:'16%'});ch1=K.em('🪑',{x:8,y:6,s:16});ch2=K.em('🪑',{x:92,y:6,s:16});bx=K.em('📦',{x:50,y:50,s:14});bl=K.el('cnprop cnblank','',{left:'70%',top:'6%',width:'26%',height:'12%'})},'in');
   const snap=(p,m,dy=0)=>{p.style.transition='none';p.style.translate='-50% 0';const r=rc(K.v),q=rc(m);Object.assign(p.style,{left:(q.left+q.width/2-r.left)/r.width*100+'%',bottom:(r.bottom-q.bottom)/r.height*100+dy+'%'});m.style.visibility='hidden';S.drum()};
@@ -498,4 +498,4 @@ async function ep_dino(c){const K=cine(c);
   {const fl=E('div','cne cnflash',null,K.v);noise(0,.8,.2,2000);await K.sleep(900);fl.remove()}
   await K.shot('lab',w=>{machine(w);K.actor('bang','happy',{x:12,y:8,h:42});K.actor('sol','happy',{x:36,y:4,h:44,z:7});K.actor('byeol','yay',{x:64,y:4,h:36,z:7});K.actor('ppi','yay',{x:88,y:6,h:34})},'out');S.cheer();
   await K.say('sol','세상에, 진짜 공룡을 만나고 오다니! 이건 우리만의 특급 비밀이야!','jump');
-  await K.say('byeol','{야}도 비밀 약속!','yay');K.end('공룡 시간 여행 성공!')}
+  await K.say('byeol','{이름}도 비밀 약속!','yay');K.end('공룡 시간 여행 성공!')}

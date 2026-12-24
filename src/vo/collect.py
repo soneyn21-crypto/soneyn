@@ -35,7 +35,8 @@ l1=src['lift1.js'];N=dict(re.findall(r"(\w+):'([가-힣 ]+)'",l1[l1.index('const
 names=sorted(set(N.values())|{'고래','돌고래','문어','게','꽃게','물고기','바다거북','거북이','해마','불가사리','해파리','흰동가리','파란 물고기','새우','상어','쓰레받기','과자 부스러기','낙엽','빗자루','카트','쓰레기통','장난감 상자','별사탕'})
 hb=lambda w:(ord(w[-1])-44032)%28>0
 NUM=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘'];CNT=['한','두','세','네','다섯','여섯','일곱','여덟','아홉','열']
-for n in names: add(n);add(n+' 짝꿍!');
+for n in names: add(n)
+for n in sorted({N[k] for b in re.findall(r"\w+:'([^']+)'",src['lift2.js'][src['lift2.js'].index('const TH4='):src['lift2.js'].index('const hintIdle')]) for k in b.split() if k in N}): add(n+' 짝꿍!')
 for a in NUM: add(a);add(a+'!')
 for i in range(len(NUM)-1): add(f'{NUM[i]} 다음은 {NUM[i+1]}!')
 for n in ['다섯','여섯','여덟','아홉','열','열둘','셋']: add(f'{n}까지 콩콩 건넜어요!')
@@ -52,8 +53,16 @@ for c,b in re.findall(r"(\S+?):\['#[0-9a-f]+',\[([^\]]+)\]",COB.replace('var COB
     c=c.strip(',{ ')
     for k in re.findall(r"'(\w+)'",b):
         if k in N: add(f"{N[k]}{'은' if hb(N[k]) else '는'} 무슨 색일까?");add(f'{c}! {N[k]}');add(f'{c} {N[k]}!')
-for n in names:
-    add(f"{n}{'은' if hb(n) else '는'} 아니에요");add(n+'만 달라요!');add(n+' 그림자!');add(n+' 완성!');add(n+'!');add(n+' 소리!')
+T4=src['lift2.js'];T4=T4[T4.index('const TH4='):T4.index('const hintIdle')]
+TG={g:[N[k] for k in b.split() if k in N] for g,b in re.findall(r"(\w+):'([^']+)'",T4)}
+al={x for v in TG.values() for x in v}
+for n in sorted(al): add(f"{n}{'은' if hb(n) else '는'} 아니에요");add(n+'만 달라요!');add(n+'!')
+for g in ['animal','ride','fruit','thing','music']:
+    for n in TG[g]: add(n+' 그림자!')
+for g in ['animal','ride','fruit','food']:
+    for n in TG[g]: add(n+' 완성!')
+for n in ['강아지','고양이','젖소','돼지','양','개구리','오리','사자','자동차','기차','로켓']: add(n+' 소리!')
+for n in ['우산','칫솔','침대','목도리','숟가락','비누','모자','크레용','빗','운동화','가방','빗자루','돋보기','카트','주먹밥','주스']: add(n+'!');add(f"{n}{'은' if hb(n) else '는'} 아니에요")
 for n in ['코끼리','사과','축구공','곰','버스','케이크','호박']: pass
 SY=dict(강아지='멍멍',고양이='야옹',젖소='음매',돼지='꿀꿀',양='매애',개구리='개굴개굴',오리='꽥꽥',사자='어흥')
 for n,s in SY.items(): add(s);add(f"{s}! {n}{'이' if hb(n) else ''}였구나!")
@@ -86,6 +95,14 @@ for n in ['버스','택시','자동차','기차']: add(n+' 출발!')
 for t in ['맞아요. 이럴 땐 '+x for x in ['기뻐요','슬퍼요','화나요','놀랐어요','부끄러워요','졸려요','아파요']]: add(t)
 for q in re.findall(r"\['([^']+)','\w+','\w+','\w+','[^']*'\]",src['lift2.js']): add(q+'. 무엇이 필요할까?')
 for q in re.findall(r"\['\w+','[^']+','([^']+)','\w+'\]",src['lift2.js']): add(q+'. 솔이 마음은 어떨까?')
+for f in ['fun.js','lift2.js']:
+    for q in re.findall(r"done:'([^']+)'",src[f]): add(q)
+add('키가 가장 큰 것은 누구일까?');add('아이스크림 주세요!')
+for f in FLV: add(f+' 아이스크림 주세요!')
+for q in re.findall(r"t:'([^']+)'",src['house.js'][:src['house.js'].index('const HMAP')]): add(q+' 해 볼까요?');add(f'별이랑 {q} 하자!');add(q)
+for q in re.findall(r"\['[^']+','([가-힣 ]+)','(?:game|cat)'",src['house.js']): add(q+'에 가요! 빵빵!')
+for n in ['소방차','구급차','경찰차']: add(n+' 출동!');add(n+' 출동 성공!')
+for q in re.findall(r"call:'([^']+)'",src['new.js']): add(q)
 B=re.findall(r"^(?:const BUILDS=\[)?\['([가-힣]+)',\[\[",src['main.html'],re.M)
 for n in B: add(n+' 완성!');add(f"블록을 끌어다 {n}{'을' if hb(n) else '를'} 만들어요")
 for c in CAST+['솔이']:

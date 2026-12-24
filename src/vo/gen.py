@@ -9,7 +9,7 @@ for k,x in order:
     v,r=V[x['v']];tx=x['t'].replace('~','').replace('…','.').strip()
     if tx[-1] not in '.!?': tx+='.' if len(tx)>6 else '!'
     try:
-        w,_=t.synthesize(tx,voice_style=ST[v],lang='ko',total_steps=10,speed=1.0 if len(tx)>8 else .92);w=np.asarray(w,np.float32).squeeze()
+        w,_=t.synthesize(tx,voice_style=ST[v],lang='ko',total_steps=10,speed=.86 if len(tx)>8 else .82);w=np.asarray(w,np.float32).squeeze()
     except Exception as e: print('ERR',tx,e,flush=True);continue
     e=np.abs(w);th=e.max()*.02;nz=np.where(e>th)[0]
     if len(nz)==0: print('EMPTY',tx);continue

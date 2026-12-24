@@ -4,8 +4,8 @@ from PIL import Image
 s=open('play/index.html').read()
 shutil.rmtree('play2',ignore_errors=True);os.makedirs('play2/m')
 # 1) 안 쓰는 그림 제거
-DEAD='read prank tbrush tpaste broom vacuum web smoothie uplay kegg0 kegg1 kegg2 kegg3 kcake0 kcake1 kcake2 kcake3 kbat0 kbat1 kbat2 kbat3 hs_fire kit sk_baby u_byeol_fire u_byeol_med u_byeol_pol ustar0 ustar1 ustar2 utrophy3 va0 va1 va2 va3 vp0 vp1 vp2 vp3 jsk0'.split()
-DUP='kpot0 kpot1 kpot2 kpot3 krice0 krice1 krice2 krice3'.split()
+DEAD='read prank tbrush tpaste broom vacuum web smoothie uplay kegg0 kegg1 kegg2 kegg3 kcake0 kcake1 kcake2 kcake3 kbat0 kbat1 kbat2 kbat3 hs_fire kit sk_baby u_byeol_fire u_byeol_med u_byeol_pol  utrophy3 va0 va1 va2 va3 vp0 vp1 vp2 vp3 jsk0'.split()
+DUP=[]
 def drop2(s,k):
     ent=r"['\"]?"+re.escape(k)+r"['\"]?\s*:\s*['\"]data:image/[a-z]+;base64,[A-Za-z0-9+/=]+['\"]"
     m=list(re.finditer(r"(?<![A-Za-z0-9_'\"])"+ent,s))[-1];a,b=m.start(),m.end()
@@ -32,36 +32,21 @@ def dropall(s,k):
             n=e.args[0][1];s=drop2(s,k)
 for k in DEAD: s=dropall(s,k)
 for k in DUP: s=drop(s,k,True)
-# 2) 이모지 -> 그림판 2장
-i0=s.index('const EMJ=');i1=s.index('};\n',i0)+1
-EM=json.loads(s[i0+10:i1]);CELL=192;PER=182;ks=list(EM)
-EMA=[];EMJ2={}
-for gi in range(0,len(ks),PER):
-    g=ks[gi:gi+PER];cols=14;rows=math.ceil(len(g)/cols);at=Image.new('RGBA',(cols*CELL,rows*CELL),(0,0,0,0))
-    for i,e in enumerate(g):
-        im=Image.open(io.BytesIO(base64.b64decode(EM[e].split(',')[1]))).convert('RGBA');im.thumbnail((CELL,CELL),Image.LANCZOS)
-        c,r=i%cols,i//cols;at.paste(im,(c*CELL+(CELL-im.width)//2,r*CELL+(CELL-im.height)//2));EMJ2[e]=[gi//PER,c,r]
-    p=f'm/e{gi//PER}.webp';at.save('play2/'+p,quality=92,method=6);EMA.append([p,CELL])
-s=s[:i0]+'const EMJ='+json.dumps(EMJ2,ensure_ascii=False,separators=(',',':'))+',EMA='+json.dumps(EMA)+s[i1:]
-a="st.textContent=Object.keys(EMJ).map(e=>`.${cls(e)}{background-image:url(${EMJ[e]})}`).join('');document.head.appendChild(st);";assert a in s
-# 그림판을 불러와 이모지 한 칸씩 잘라 CSS 규칙으로(크기 규칙은 예전과 같은 contain)
-s=s.replace(a,"""{const ims=EMA.map(a=>{const m=new Image();m.src=a[0];return m}),ks=Object.keys(EMJ),cv=document.createElement('canvas'),x=cv.getContext('2d');let i=0,n=0;
-const step=()=>{let css='';for(let k=0;k<30&&i<ks.length;k++,i++){const e=ks[i],q=EMJ[e],cs=EMA[q[0]][1];cv.width=cv.height=cs;x.clearRect(0,0,cs,cs);x.drawImage(ims[q[0]],q[1]*cs,q[2]*cs,cs,cs,0,0,cs,cs);css+='.'+cls(e)+'{background-image:url('+cv.toDataURL('image/webp',.92)+')}'}const t=document.createElement('style');t.textContent=css;document.head.appendChild(t);if(i<ks.length)setTimeout(step,0)};
-ims.forEach(m=>{const f=()=>{if(++n===ims.length)step()};if(m.complete&&m.naturalWidth)f();else m.onload=f})}""")
+EMA=[]
 # 3) 소리 -> MP3 한 파일(이어 붙임) + 위치
 pack=bytearray(b'ID3\x03\x00\x00\x00\x00\x00\x00')
 def fa(m):
     raw=base64.b64decode(m.group(1))
     if raw[:3]==b'ID3': raw=raw[10:]
     o=len(pack);pack.extend(raw);return f'm/a.mp3#{o},{len(raw)}'
-s=re.sub(r'data:audio/mpeg;base64,([A-Za-z0-9+/=]+)',fa,s);open('play2/m/a.mp3','wb').write(pack)
+s=re.sub(r'data:audio/mpeg;base64,([A-Za-z0-9+/=]+)',fa,s);None if len(pack)<100 else open('play2/m/a.mp3','wb').write(pack)
 mf=re.search(r'data:font/woff2;base64,([A-Za-z0-9+/=]+)',s)
 if mf: open('play2/m/f.woff2','wb').write(base64.b64decode(mf.group(1)));s=s.replace(mf.group(0),'m/f.woff2')
 import glob
 for x in glob.glob('play/m/*.mp3'): shutil.copy(x,'play2/m/')
 # 4) 나머지 그림 -> 파일
 EXT={'image/webp':'webp','image/png':'png','image/jpeg':'jpg'};PRE={'webp':'w','png':'p','jpg':'j'}
-files={'m/a.mp3':len(pack)};files.update({a[0]:0 for a in EMA})
+files={};files.update({a[0]:0 for a in EMA})
 MAP=json.load(open('play2.map.json')) if os.path.exists('play2.map.json') else {'byh':{},'cnt':{}}
 byh=MAP['byh'];cnt=MAP['cnt'];used=set();new=[]
 def f(m):
@@ -73,8 +58,8 @@ def f(m):
     return p
 s2=re.sub(r'data:(image/webp|image/png|image/jpeg);base64,([A-Za-z0-9+/=]+)',f,s)
 assert 'base64,' not in s2, re.findall(r'.{40}base64,.{20}',s2)[:3]
-L=sorted(p for p in files if not p.endswith('.mp3'))
-pre='<script>addEventListener("load",()=>setTimeout(()=>{const L='+json.dumps(L)+';let i=0;const nx=()=>{const h=document.getElementById("hub");if(!h||!h.classList.contains("on")||document.hidden)return setTimeout(nx,2500);const u=L[i++];if(!u)return;fetch(u,{priority:"low"}).catch(()=>0).finally(()=>setTimeout(nx,40))};nx();nx()},4000))</script>'
+L=sorted(p for p in files if not p.endswith('.mp3'))+['m/'+os.path.basename(x) for x in sorted(glob.glob('play/m/v_*.mp3'))]
+pre='<script>addEventListener("load",()=>setTimeout(()=>{const cn=navigator.connection;if(cn&&(cn.saveData||cn.type==="cellular"))return;const L='+json.dumps(L)+';let i=0;const nx=()=>{const h=document.getElementById("hub");if(!h||!h.classList.contains("on")||document.hidden)return setTimeout(nx,2500);const u=L[i++];if(!u)return;fetch(u,{priority:"low"}).catch(()=>0).finally(()=>setTimeout(nx,40))};nx();nx()},4000))</script>'
 s2=s2.replace('</body>',pre+'</body>')
 open('play2/index.html','w').write(s2)
 old=json.load(open('play2.pub.json')) if os.path.exists('play2.pub.json') else {}

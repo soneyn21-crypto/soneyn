@@ -11,7 +11,7 @@ def recol(im,h,s=1,v=1,lo=0,hi=1):
     a[...,:3]=cv2.cvtColor(hsv.clip(0,255).astype(np.uint8),cv2.COLOR_HSV2RGB);return Image.fromarray(a)
 out={}
 BIGK={'cart','chest0','chest1','album0','album1','washo','washc','carousel','ferris','circus','castle','tent'}
-HUGE={'bldg':760,'hchair':760,'hctray':760,'mgum':900,'mouthbg':900}
+HUGE={**{f'{a}{i}':560 for a in ['krice','kpot','kcake'] for i in range(4)},'bldg':760,'hchair':760,'hctray':760,'mgum':900,'mouthbg':900}
 for f in sorted(os.listdir(O)):
     n=f[:-4];im=Image.open(O+f)
     if n=='stamp':
@@ -23,18 +23,24 @@ ic=Image.open(O+'icecream.png');w,h=ic.size
 a=np.array(ic);hsv=cv2.cvtColor(a[...,:3],cv2.COLOR_RGB2HSV);pink=((hsv[...,0]>160)|(hsv[...,0]<4))&(a[...,3]>30)
 k,l,st,_=cv2.connectedComponentsWithStats(pink.astype(np.uint8));m=(l==1+np.argmax(st[1:,4])).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))
 sc=a.copy();sc[...,3]=np.where(m>0,sc[...,3],0);sc[...,3]=cv2.GaussianBlur(sc[...,3],(3,3),0);S=Image.fromarray(sc);S=S.crop(S.getbbox());yb=int(np.where(m.any(1))[0].max())
-cone=a.copy();cone[...,3]=np.where(m>0,0,cone[...,3]);C=Image.fromarray(cone);C=C.crop(C.getbbox());print('scoop',S.size,'cone',C.size,ic.size,yb)
+cone=a.copy();m2=cv2.dilate(m,np.ones((5,5),np.uint8));cone[...,3]=np.where(m2>0,0,cone[...,3]);k2,l2,s2,_=cv2.connectedComponentsWithStats((cone[...,3]>120).astype(np.uint8));cone[...,3]=np.where(l2==1+np.argmax(s2[1:,4]),cone[...,3],0);C=Image.fromarray(cone);C=C.crop(C.getbbox());print('scoop',S.size,'cone',C.size,ic.size,yb)
 out['a4_cone']=C
 for i,(hh,s,v) in enumerate([(340,1,1),(22,1.25,.5),(46,.38,1.06),(158,.62,.92),(270,.62,.86)]): out[f'a4_scoop{i}']=recol(S,hh,s,v)
+for q,n in [('jd_star','ckstar'),('jd_bear','ckbear'),('jd_heart','ckheart'),('jd_moon','ckmoon')]:
+    f='gpt/k/out/'+q+'.webp'
+    if os.path.exists(f):
+        im=Image.open(f).convert('RGBA');im.thumbnail((300,300));a=np.array(im).astype(np.float32);a[...,0]*=.93;a[...,1]*=.74;a[...,2]*=.50;out['a4_'+n]=Image.fromarray(a.clip(0,255).astype(np.uint8));print(n,im.size)
 js={k:b64(v) for k,v in out.items()}
-BG={'forest':'bg_forest','stage':'bg_stage','table':'bg_table','town':'bg_town','farm':'bg_farm','mart':'bg_mart','space':'bg_space','sea':'bg_sea','camp':'x_camp_site','clinic':'x_clinic_room','dessert':'x_dessert_shop','dino':'x_dino_valley','laundry':'x_laundry_room','night':'x_night_street','school':'x_school_yard','sky':'x_sky_meadow','snow':'x_snow_hill'}
+BG={'forest':'bg_forest','stage':'bg_stage','table':'bg_table','town':'bg_town','farm':'bg_farm','mart':'bg_mart','space':'bg_space','sea':'bg_sea','camp':'x_camp_site','clinic':'x_clinic_room','dessert':'x_dessert_shop','dino':'x_dino_valley','laundry':'x_laundry_room','night':'x_night_street','school':'x_school_yard','sky':'x_sky_meadow','snow':'x_snow_hill','roadtop':'x_roadtop'}
 for k,f in BG.items():
     im=Image.open(D+f+'.png').convert('RGB')
     if im.width>1536: im=im.resize((1536,round(im.height*1536/im.width)),Image.LANCZOS)
     js['bk_'+k]=b64(im,84)
 # x
 # 옛 스티커 그림체 -> 같은 이름에 새 그림
-AL={'spray':'spray','sponge':'sponge','shower':'shower','towel':'ftowel','mop':'mop','broom':'broom','vacuum':'vacuum','dust':'dust','burger':'burger','tree':'tree','box':'box','tent':'tent','bfly0':'butterfly','ustar3':'star','soap':'soap','b2_soap':'soap','pizza':'pizza','ball':'soccer'}
+AL={'spray':'spray','sponge':'sponge','shower':'shower','towel':'ftowel','mop':'mop','broom':'broom','vacuum':'vacuum','dust':'dust','burger':'burger','tree':'tree','box':'box','tent':'tent','bfly0':'butterfly','ustar3':'star','soap':'soap','b2_soap':'soap','pizza':'pizza','ball':'soccer','jbc0':'ckbear','jbc1':'ckstar','crown':'crown'}
+for q in ['krice','kpot']:
+    for i in range(4): AL[f'{q}{i}']=f'{q}{i}'
 for q in ['shirt','socks','window']:
     for i in range(4): AL[f'{q}{i}']=f'w_{q}{i}'
 for i in range(4): AL[f'bowl{i}']=f'fbowl{i}';AL[f'meal{i}']=f'fbowl{i}';AL[f'bottle{i}']=f'fbot{i}'

@@ -14,7 +14,7 @@ for r,(y0,y1) in enumerate(rows):
         idx=[i for i in range(1,k) if st[i,4]>25 and y0<=ce[i][1]<y1 and x0<=ce[i][0]<x1+10]
         big=sorted(idx,key=lambda i:-st[i,4])[:2 if nm=='socks' else 1];big=[i for i in big if st[i,4]>4000]
         bx0=min(st[i,0] for i in big);bx1=max(st[i,0]+st[i,2] for i in big);by0=min(st[i,1] for i in big)
-        cx=(bx0+bx1)//2;S=300;X0=cx-S//2;Y0=by0-34
+        cx=(bx0+bx1)//2;by1=max(st[i,1]+st[i,3] for i in big);S=330;X0=cx-S//2;Y0=(by0+by1)//2-S//2
         m=cv2.dilate(np.isin(l,idx).astype(np.uint8),np.ones((5,5),np.uint8));a=w.copy();a[...,3]=np.where(m>0,a[...,3],0)
         pad=np.zeros((S,S,4),np.uint8);
         for (dy) in [0]:
@@ -45,3 +45,11 @@ g=np.where(~np.isnan(edge))[0];edge=np.interp(xsn,g,edge[g]);edge=cv2.GaussianBl
 low=n*(.856-.143*((xsn/n-.5)/.417)**2)
 yy=np.arange(n)[:,None];ov=np.where((yy<edge-4)|(yy>low),255,0).astype(np.uint8);ov=cv2.GaussianBlur(ov,(7,7),0)
 Image.fromarray(np.dstack([mo,ov])).resize((900,900),Image.LANCZOS).save(O+'mgum.png');Image.fromarray(mo).resize((900,900),Image.LANCZOS).save(O+'mouthbg.png')
+# 요리 과정(볶음밥 팬·수프 냄비): 같은 틀에 맞춰 8장
+c=np.array(Image.open(D+'y_cook.png').convert('RGBA'));k,l,st,ce=cv2.connectedComponentsWithStats((c[...,3]>90).astype(np.uint8),8)
+big=[i for i in range(1,k) if st[i,4]>8000]
+for r,(nm,cw,chh,ox,oy) in enumerate([('krice',326,283,14,28),('kpot',326,298,10,48),('kcake',326,283,14,28)]):
+    row=sorted([i for i in big if [0,400,760][r]<=ce[i][1]<[400,760,1199][r]],key=lambda i:ce[i][0])
+    for j,i in enumerate(row):
+        x,y,w,h=st[i,:4];m=cv2.dilate((l==i).astype(np.uint8),np.ones((3,3),np.uint8));a=c.copy();a[...,3]=np.where(m>0,a[...,3],0);pc=Image.fromarray(a[max(0,y-2):y+h+2,max(0,x-2):x+w+2])
+        cv_=Image.new('RGBA',(cw,chh),(0,0,0,0));cv_.alpha_composite(pc,(min(ox,cw-pc.width),min(oy,chh-pc.height)));cv_.resize((cw*2,chh*2),Image.LANCZOS).save(O+f'{nm}{j}.png')

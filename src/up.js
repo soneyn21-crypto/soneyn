@@ -71,7 +71,7 @@ const jmask=(el,g)=>{el.style.maskImage=el.style.webkitMaskImage=g||'linear-grad
 // 씻기: 당근은 받은 4단계 그림(흙→거품→헹굼→반짝), 다른 재료는 같은 수도꼭지 그림 + 거품→헹굼
 STEP.wash=function(c,st,sc,done,k){sc.dataset.g='rub';ctip(sc,'수도꼭지를 눌러 물을 틀어요');const wk=work(sc),sink=E('div','sink',null,wk);let on=false,fin=false,cnt=0;
   const hiss=()=>c.every(()=>{if(on&&!fin)noise(0,.25,.03,2500)},250);
-  if(k==='carrot'&&SP.jwC&&SP.jwD){sink.remove();return washCarrot(c,st,sc,done)}
+  if(SP.jwC&&SP.jwD&&(k==='carrot'||SP['ig_'+k])){sink.remove();return washCarrot(c,st,sc,done,k)}
   if(k==='carrot'&&SP.jw0){sink.remove();const tp=sc.querySelector('.say')||document.querySelector('#stage .say'),T0=tp?Math.max(120,rc(tp).bottom-rc(sc).top+2):Math.min(218,H()*.33),hh=Math.max(150,Math.min(H()-T0-16,W()*.86*2.08,900)),ww=hh*293/610;E('div','jsink',null,sc,{top:T0+hh*.6+'px',height:hh*.4+6+'px',width:Math.min(W()*.94,ww*1.67)+'px'});const bx=E('div','jws',null,sc,{top:T0+'px',height:hh+'px'}),im=[0,1,2,3].map(i=>bx.appendChild(jimg('jw'+i))),im0=bx.appendChild(jimg('jwS'));im.forEach(m=>m.style.opacity=0);
     const show=i=>{im0.style.opacity=0;im.forEach((m,j)=>{m.style.opacity=j==i?1:0})},tapk=E('button','tapk todo','',bx),h=E('div','ingw','',bx);let ph=0;
     tapk.onclick=()=>{if(on)return;on=true;tapk.classList.remove('todo');show(0);S.splash();ctip(sc,'당근을 쓱쓱 문질러 흙을 씻어요');hiss()};
@@ -597,24 +597,29 @@ function wdrops(x,y,n=6,col,big){for(let i=0;i<n;i++){const s=(big?R(9,16):R(6,1
 function bubs(x,y,n=3){for(let i=0;i<n;i++){const s=R(10,24),d=E('i','wbb',null,document.body,{left:x+R(-14,14)+'px',top:y+R(-10,10)+'px',width:s+'px',height:s+'px'});d.style.setProperty('--dx',R(-30,30)+'px');setTimeout(()=>d.remove(),1100)}}
 function chips(x,y,fl,sk){for(let i=0;i<4;i++){const s=R(5,10),d=E('i','wdp chp',null,document.body,{left:x+R(-6,6)+'px',top:y+'px',width:s+'px',height:s+'px'});d.style.setProperty('--c',fl);d.style.setProperty('--k',sk||fl);d.style.setProperty('--dx',R(-40,40)+'px');d.style.setProperty('--dy',R(-40,-12)+'px');d.style.animationDuration=R(.4,.6)+'s';setTimeout(()=>d.remove(),700)}}
 // 당근 씻기: 깨끗한 당근(jwC) 위에 흙 층(jwD, 캔버스)을 깔고, 손가락으로 문지른 자리만 흙이 씻겨 나감. 물줄기·튀는 물·흙탕물이 흘러내림. 끝나면 수도꼭지를 잠금.
-function washCarrot(c,st,sc,done){let on=false,fin=false,off=false;
+const E2=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+function washCarrot(c,st,sc,done,k='carrot'){const CR=k==='carrot';let on=false,fin=false,off=false;
   // 그림 한 장(250x520)을 수도꼭지(위 31%)와 당근(아래 36%) 두 칸으로 나눠 가까이 붙여 보여 줌 → 당근이 크게 보임. 머리줄 아래 빈 공간 가운데에 놓고, 화면을 돌리면 다시 맞춤.
-  const K=.73,sk=E('div','jsink',null,sc),bx=E('div','jws wc2',null,sc);bx.style.aspectRatio='auto';
+  const GS=!!SP.g_sink,K=GS?.84:.73,sk=E('div','jsink'+(GS?' gs':''),null,sc),bx=E('div','jws wc2',null,sc);bx.style.aspectRatio='auto';
   const tpp=E('div','wcp',null,bx),btp=E('div','wcp',null,bx),im1=tpp.appendChild(jimg('jwC')),im2=btp.appendChild(jimg('jwC'));
   const cv=E('canvas','jwdc',null,btp);
   const stm=E('div','wst',null,bx),hit=E('i','wsh',null,bx),tapk=E('button','tapk todo','',bx),h=E('div','ingw','',bx);
   const L=()=>{if(!bx.isConnected)return;const st=rc(sc),T0=safeTop(sc),av=Math.max(180,safeBot(sc)-T0),F=Math.max(200,Math.min(av/K,st.width*(st.width>st.height?.42:.64)*520/250,1000)),ww=F*250/520,bh=F*K,top=T0+Math.max(0,(av-bh)/2);
-    Object.assign(bx.style,{top:top+'px',height:bh+'px',width:ww+'px'});Object.assign(sk.style,{top:top+F*.49+'px',height:bh-F*.49+6+'px',width:Math.min(st.width*.94,ww*1.9)+'px'});
+    Object.assign(bx.style,{top:top+'px',height:bh+'px',width:ww+'px'});{const sw=Math.min(st.width*.96,ww*1.95),sh=GS?sw*.617:bh-F*.49+6;Object.assign(sk.style,{top:top+(GS?F*.565-sh*.45:F*.49)+'px',height:sh+'px',width:sw+'px'})}
     Object.assign(tpp.style,{top:0,height:F*.31+'px'});Object.assign(btp.style,{top:F*.37+'px',height:F*.36+'px'});im1.style.height=im2.style.height=F+'px';im2.style.top=-F*.64+'px';Object.assign(cv.style,{height:F+'px',top:-F*.64+'px'});
     Object.assign(stm.style,{top:F*.286+'px',height:F*(.37+.104-.286)+'px'});hit.style.top=F*(.37+.104)+'px';tapk.style.height=F*.31+'px';Object.assign(h.style,{top:F*.37+'px',height:F*.36+'px'})};
   L();requestAnimationFrame(L);const onR=()=>setTimeout(L,60);addEventListener('resize',onR);c.stops.push(()=>removeEventListener('resize',onR));
-  cv.width=500;cv.height=1040;const g=cv.getContext('2d'),di=new Image();di.onload=()=>{g.drawImage(di,0,0,500,1040);tot=sum()};di.src=SP.jwD;let tot=0;
+  cv.width=500;cv.height=1040;const g=cv.getContext('2d'),di=new Image();di.onload=()=>{if(CR){g.drawImage(di,0,0,500,1040);tot=sum();return}
+      // 당근이 아닌 재료: 재료 그림을 아래 칸에 맞춰 그리고, 그 모양 안에만 흙을 묻힌다
+      const y0=1040*.64+6,hh=1040*.36-12,q=Math.min(470/di.width,hh/di.height),dw=di.width*q,dh=di.height*q,dx=(500-dw)/2,dy=y0+(hh-dh)/2,b=E2(500,1040),bg=b.getContext('2d');bg.drawImage(di,dx,dy,dw,dh);im2.onload=()=>im2.style.visibility='';im2.src=b.toDataURL();
+      const m=E2(500,1040),mg=m.getContext('2d');for(let i=0;i<13;i++){const a=i*2.4,rr=Math.sqrt(i/13)*.42,cx=dx+dw/2+Math.cos(a)*rr*dw,cy=dy+dh/2+Math.sin(a)*rr*dh,r0=dw*R(.07,.13);mg.fillStyle=['#7a4d28','#8a5a32','#6b4322'][i%3];mg.globalAlpha=.93;mg.beginPath();for(let j=0;j<=48;j++){const t=j/48*6.283,r=r0*(1+.22*Math.sin(t*3+i)+.12*Math.sin(t*5+i*2));mg.lineTo(cx+Math.cos(t)*r*1.15,cy+Math.sin(t)*r)}mg.fill();mg.globalAlpha=.3;mg.fillStyle='#c08a58';mg.beginPath();mg.ellipse(cx-r0*.25,cy-r0*.3,r0*.45,r0*.25,-.4,0,7);mg.fill()}
+      mg.globalAlpha=1;mg.globalCompositeOperation='destination-in';mg.drawImage(di,dx,dy,dw,dh);g.drawImage(m,0,0);tot=sum()};di.src=CR?SP.jwD:SP['ig_'+k];if(!CR)im2.style.visibility='hidden';let tot=0;
   const sum=()=>{const d=g.getImageData(0,300*2,500,1040-600).data;let t=0;for(let i=3;i<d.length;i+=16)t+=d[i];return t};
   let hiss=null,sp=null;
   const water=v=>{on=v;bx.classList.toggle('won',v);if(v){S.splash();hiss=c.every(()=>{if(on)noise(0,.25,.03,2500)},250);sp=c.every(()=>{if(!on)return;const r=rc(hit);wdrops(r.left+r.width/2+R(-8,8),r.top+4,2)},110)}};
   tapk.onclick=()=>{if(fin&&!off){off=true;tapk.classList.remove('todo');tone(300,0,.08,'sine',.12);water(false);[0,350,700].forEach(t=>c.after(()=>{const d=E('i','wdrip',null,bx)},t));
       c.after(()=>{bx.classList.add('shn');[0,200,400].forEach((t,j)=>c.after(()=>{const q=cen(h);fx(q.x+(j-1)*50,q.y-20,'✨',50);tone(880+j*200,0,.12,'triangle',.15)},t));ctip(sc,'반짝반짝 깨끗해졌어요!');c.after(done,1100)},600);return}
-    if(on||fin)return;tapk.classList.remove('todo');tone(260,0,.08,'sine',.12);water(true);ctip(sc,'물에 당근을 쓱쓱 문질러 흙을 씻어요');h.classList.add('todo')};
+    if(on||fin)return;tapk.classList.remove('todo');tone(260,0,.08,'sine',.12);water(true);ctip(sc,CR?'물에 당근을 쓱쓱 문질러 흙을 씻어요':eul(ING[k][0])+' 물에 쓱쓱 문질러 씻어요');h.classList.add('todo')};
   let n=0,lx=0,ly=0;
   rub(h,p=>{if(fin||!on)return;h.classList.remove('todo');const r=rc(cv),x=(p.x-r.left)/r.width*500,y=(p.y-r.top)/r.height*1040,rad=48;
     g.save();g.globalCompositeOperation='destination-out';const gr=g.createRadialGradient(x,y,rad*.3,x,y,rad);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill();g.restore();
@@ -805,7 +810,7 @@ function landOnly(c,go){let ok=false;try{screen.orientation&&screen.orientation.
 .blx.pour{rotate:-72deg}.blx.away{opacity:0}
 .blst{position:absolute;width:12px;translate:-50% 0;border-radius:8px;z-index:3;transition:opacity .2s;animation:blst .3s linear infinite}@keyframes blst{50%{scale:.8 1}}
 `;document.head.appendChild(s)}
-window.__R=RECIPES;
+window.__R=RECIPES;window.__STEP=STEP;
 
 // 바다 지킴이 길잡이: 튜브 낀 상어 친구(받은 그림 so_sh_*) — 상어가 오면 무서워 울고, 잘하면 웃고, 누르면 인사
 function gpal(c){if(!SP.so_sh_front)return;const pal=E('div','gpal',`<img src="${SP.so_sh_front}" alt="">`,stage);let t=0;

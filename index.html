@@ -864,7 +864,7 @@ html,body{overscroll-behavior:none}
 @media (orientation:portrait){.pztabs{flex-wrap:nowrap;gap:6px;margin-top:96px}.pztab{min-width:0;flex:1;max-width:84px;font-size:13px;padding:4px}.pztab img{width:44px;height:44px}.pztab i{font-size:36px;line-height:44px}#game .lv{gap:5px;margin:6px 0}#game .lv button{min-height:44px;font-size:16px;padding:0 10px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffd6e8"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="솔이랑 놀자"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="솔이랑 놀자 - 아이들을 위한 무료 놀이 모음: 요리, 퍼즐, 이야기 극장, 색칠, 숫자·색깔 놀이. 설치 없이 바로 해요.">
-<style>#pwab{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;z-index:9999;background:#fff;border-radius:999px;box-shadow:0 6px 0 #e8c6d8,0 10px 30px rgba(0,0,0,.18);padding:8px 10px 8px 16px;display:none;align-items:center;gap:10px;font-size:16px;color:#4a2b3a;max-width:94vw;white-space:nowrap}#pwab.on{display:flex}#pwab img{width:34px;height:34px;border-radius:9px}#pwab button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:#ff7fb0;color:#fff}#pwab .x{background:#f3e3ea;color:#8a6a78;padding:8px 11px}</style><script>(()=>{const V="94d706bd18";fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(t&&t!==V&&!location.search.includes(t))location.replace(location.pathname+"?v="+t)}).catch(()=>{})})()</script></head>
+<style>#pwab{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;z-index:9999;background:#fff;border-radius:999px;box-shadow:0 6px 0 #e8c6d8,0 10px 30px rgba(0,0,0,.18);padding:8px 10px 8px 16px;display:none;align-items:center;gap:10px;font-size:16px;color:#4a2b3a;max-width:94vw;white-space:nowrap}#pwab.on{display:flex}#pwab img{width:34px;height:34px;border-radius:9px}#pwab button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:#ff7fb0;color:#fff}#pwab .x{background:#f3e3ea;color:#8a6a78;padding:8px 11px}</style><script>(()=>{const V="fc627daabf";fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(t&&t!==V&&!location.search.includes(t))location.replace(location.pathname+"?v="+t)}).catch(()=>{})})()</script></head>
 <body>
 <section id="hub" class="scr on">
   <div class="hh"><div class="av" id="av"></div><div class="stp">⭐<b id="stars">0</b></div><button class="upill" id="ubtn" aria-label="친구 바꾸기"></button><div class="sp"></div><div class="logo">승아·세아 놀이터</div><div class="sp"></div>
@@ -4737,6 +4737,20 @@ setInterval(()=>{const e=document.querySelector('#stage .hstar');if(!e||e.got)re
 
 @media (orientation:portrait) and (min-height:621px){.trtab{top:156px!important}.trtab~.say{top:216px!important}}
 `;document.head.appendChild(s)}
+// ---------- 터치 진동: 손끝 느낌을 동작마다 다르게 ----------
+{if(SET.vib===undefined)SET.vib=true;
+let lastT=0,busyTo=0,pri=0,sw=null;const IOS=!navigator.vibrate&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend'in document;
+if(IOS){sw=document.createElement('label');sw.setAttribute('aria-hidden','true');sw.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';sw.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(sw)}
+// p=세기 순위: 센 진동이 울리는 동안 약한 진동이 끊지 않게
+const buzz=(v,p=0)=>{if(!SET.vib||document.hidden)return;const n=performance.now();if(n<busyTo&&p<=pri)return;try{if(navigator.vibrate){if(!navigator.vibrate(v))return}else if(sw&&p>0)sw.click();else return}catch(e){return}pri=p;busyTo=n+(Array.isArray(v)?v.reduce((a,b)=>a+b,0):v)+25;(window.__vb=window.__vb||[]).length<200&&window.__vb.push(v)};window.__buzz=buzz;
+addEventListener('pointerdown',e=>{if(!e.isPrimary)return;lastT=performance.now();const t=e.target;if(!(t instanceof Element))return;const b=t.closest('button,.it,.todo,.spr,.hcard,[data-to],[data-lock]')||(t._h||t._c?t:null);buzz(b?22:10)},{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(e.isPrimary&&(e.buttons||e.pointerType==='touch'))lastT=performance.now()},{capture:true,passive:true});
+addEventListener('click',()=>{if(sw)buzz(10,1)},{capture:true});
+// 소리와 짝을 이루는 진동. 손을 댄 지 얼마 안 됐을 때만(저절로 나는 소리에는 울리지 않음)
+const V={pop:[20,1,600],scrub:[14,1,250],drum:[26,2,600],chop:[24,2,600],splash:[18,1,600],squeak:[16,1,500],boing:[[22,35,22],2,900],ding:[[24,45,36],3,2500],cheer:[[25,50,25,50,60],4,6000]};let sc=0;
+for(const k in V)if(S[k]){const f=S[k],[v,p,w]=V[k];S[k]=function(...a){const n=performance.now();if(n-lastT<w&&(k!=='scrub'||n-sc>110)){if(k==='scrub')sc=n;buzz(v,p)}return f.apply(this,a)}}
+const _w=win;win=function(msg,c){const cc=c||RUN,go=cc&&cc.alive&&!cc.won;_w(msg,c);if(go&&cc.won)buzz([35,60,35,60,90],5)};
+const _st=settings;settings=function(){_st();const t=document.querySelector('.set .tg');if(!t)return;const l=document.createElement('label');l.innerHTML=`👆 터치 진동 <span class="tg${SET.vib?' on':''}" data-k="vib"></span>`;t.closest('label').after(l);l.querySelector('.tg').onclick=e=>{SET.vib=!SET.vib;e.target.classList.toggle('on',SET.vib);saveSet();buzz(40,9)}};$('setb').onclick=()=>settings()}
 
 // ===== 12/4 공용 터치 보강 =====
 (()=>{const st=()=>document.getElementById('stage');

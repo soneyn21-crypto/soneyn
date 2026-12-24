@@ -224,3 +224,4 @@
 - 그림 뽑기: Arena(gpt-image) 하루 한도 있음, 막히면 제미나이 gemini.google.com/image(기준 그림 첨부 + 자홍 #FF00FF 바탕 4x3 시트 주문이 잘 됨).
 - 요리 단계별 화면 찍기: /tmp/stp.py, 담기·쌓기·먹기 실제 손동작 시험: /tmp/pl.py W H [요리들]. window.__R(요리), window.__STEP.
 - 아티팩트는 갱신하지 않음(그림·소리 1,770개라 게시 호출에 파일 목록을 다 적어야 함). 확인은 항상 사이트에서.
+- 터치 진동(lift4 끝): buzz(패턴,세기순위), S.* 소리와 짝(V 표), 손 댄 직후에만 울림, 설정 SET.vib. 아이폰은 navigator.vibrate가 없어 switch 체크박스 방식(될 수도 안 될 수도). 시험 /tmp/vb.py.

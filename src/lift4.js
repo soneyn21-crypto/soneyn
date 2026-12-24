@@ -76,3 +76,17 @@ setInterval(()=>{const e=document.querySelector('#stage .hstar');if(!e||e.got)re
 
 @media (orientation:portrait) and (min-height:621px){.trtab{top:156px!important}.trtab~.say{top:216px!important}}
 `;document.head.appendChild(s)}
+// ---------- 터치 진동: 손끝 느낌을 동작마다 다르게 ----------
+{if(SET.vib===undefined)SET.vib=true;
+let lastT=0,busyTo=0,pri=0,sw=null;const IOS=!navigator.vibrate&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend'in document;
+if(IOS){sw=document.createElement('label');sw.setAttribute('aria-hidden','true');sw.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';sw.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(sw)}
+// p=세기 순위: 센 진동이 울리는 동안 약한 진동이 끊지 않게
+const buzz=(v,p=0)=>{if(!SET.vib||document.hidden)return;const n=performance.now();if(n<busyTo&&p<=pri)return;try{if(navigator.vibrate){if(!navigator.vibrate(v))return}else if(sw&&p>0)sw.click();else return}catch(e){return}pri=p;busyTo=n+(Array.isArray(v)?v.reduce((a,b)=>a+b,0):v)+25;(window.__vb=window.__vb||[]).length<200&&window.__vb.push(v)};window.__buzz=buzz;
+addEventListener('pointerdown',e=>{if(!e.isPrimary)return;lastT=performance.now();const t=e.target;if(!(t instanceof Element))return;const b=t.closest('button,.it,.todo,.spr,.hcard,[data-to],[data-lock]')||(t._h||t._c?t:null);buzz(b?22:10)},{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(e.isPrimary&&(e.buttons||e.pointerType==='touch'))lastT=performance.now()},{capture:true,passive:true});
+addEventListener('click',()=>{if(sw)buzz(10,1)},{capture:true});
+// 소리와 짝을 이루는 진동. 손을 댄 지 얼마 안 됐을 때만(저절로 나는 소리에는 울리지 않음)
+const V={pop:[20,1,600],scrub:[14,1,250],drum:[26,2,600],chop:[24,2,600],splash:[18,1,600],squeak:[16,1,500],boing:[[22,35,22],2,900],ding:[[24,45,36],3,2500],cheer:[[25,50,25,50,60],4,6000]};let sc=0;
+for(const k in V)if(S[k]){const f=S[k],[v,p,w]=V[k];S[k]=function(...a){const n=performance.now();if(n-lastT<w&&(k!=='scrub'||n-sc>110)){if(k==='scrub')sc=n;buzz(v,p)}return f.apply(this,a)}}
+const _w=win;win=function(msg,c){const cc=c||RUN,go=cc&&cc.alive&&!cc.won;_w(msg,c);if(go&&cc.won)buzz([35,60,35,60,90],5)};
+const _st=settings;settings=function(){_st();const t=document.querySelector('.set .tg');if(!t)return;const l=document.createElement('label');l.innerHTML=`👆 터치 진동 <span class="tg${SET.vib?' on':''}" data-k="vib"></span>`;t.closest('label').after(l);l.querySelector('.tg').onclick=e=>{SET.vib=!SET.vib;e.target.classList.toggle('on',SET.vib);saveSet();buzz(40,9)}};$('setb').onclick=()=>settings()}

@@ -68,3 +68,11 @@ s.textContent+='@media (orientation:landscape) and (max-height:620px){.csc:has(.
 // 숨은 별이 누르거나 끄는 것 위에 겹치면 빈 곳으로 비켜 준다
 const bad=(x,y,e)=>document.elementsFromPoint(x,y).some(n=>{if(n===e||e.contains(n)||n===stage||!stage.contains(n)&&!n.closest('#tr,#tl,.tb'))return false;const r=n.getBoundingClientRect();if(r.width*r.height>innerWidth*innerHeight*.3)return false;return n._h||n._c||n.matches('button,.it,.tray,.todo,.spr,[data-to],img,.cbar')});
 setInterval(()=>{const e=document.querySelector('#stage .hstar');if(!e||e.got)return;const hit=(x,y)=>[[0,0],[-24,-24],[24,-24],[-24,24],[24,24]].some(([a,b])=>bad(x+a,y+b,e)),r=e.getBoundingClientRect();if(!hit(r.left+r.width/2,r.top+r.height/2))return;const q=stage.getBoundingClientRect();for(let i=0;i<24;i++){const x=q.left+q.width*R(.06,.94),y=q.top+q.height*R(.3,.94);if(!hit(x,y)){e.style.left=(x-q.left)/q.width*100+'%';e.style.top=(y-q.top)/q.height*100+'%';return}}},600)}
+// 작은 창·낮은 가로 화면에서 겹치던 것들
+{const s=document.createElement('style');s.textContent=`
+@media (max-height:620px){.f3rec{top:12px!important;right:112px!important}.smt{flex-wrap:nowrap!important;gap:8px!important;padding:10px 8px!important}.smt .it{width:min(10.6vw,72px)!important;height:min(10.6vw,72px)!important;min-width:0!important;flex:none;font-size:min(6.4vw,42px)!important}.smt .it.sel{outline-width:4px}}
+@media (max-height:620px) and (max-width:700px){.qq4{margin-top:8px;font-size:18px!important;padding:6px 16px!important}.ear4{bottom:auto!important;right:auto!important;left:50%!important;top:92px!important;translate:-50% 0;scale:.8;transform-origin:50% 0}.trtab{top:134px!important;left:4px!important}.trtab button{width:66px!important;min-width:0!important;padding:8px 2px!important;font-size:15px!important;white-space:normal!important;line-height:1.2;height:auto!important;min-height:52px}}
+#stage:has(.f3rec) .sun{top:1%!important;left:34%!important;right:auto!important;scale:.72;transform-origin:50% 0}
+
+@media (orientation:portrait) and (min-height:621px){.trtab{top:156px!important}.trtab~.say{top:216px!important}}
+`;document.head.appendChild(s)}

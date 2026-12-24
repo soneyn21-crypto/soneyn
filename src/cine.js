@@ -249,7 +249,7 @@ function hospital2(c){const K=cine(c),n=window.__hc!=null?window.__hc:(SAVE.clea
 Object.assign(CBG,{
  snow:w=>{for(let i=0;i<26;i++)E('i','cne cnsnow',null,w,{left:R(0,100)+'%',animationDuration:R(4,8)+'s',animationDelay:R(-8,0)+'s',width:R(1,2.4)+'%'});E('div','cne',CP.house('#ffe2c2','#c94a3f'),w,{left:'2%',bottom:'30%',width:'46%'});E('div','cne',null,w,{left:'-5%',right:'-5%',bottom:'26%',height:'10%',background:'#fff',borderRadius:'50%'})},
  camp:w=>{[[-4,40,34],[18,44,26],[70,44,28],[88,40,36]].forEach(([x,y,wd])=>{const t=E('img','cne',null,w,{left:x+'%',bottom:y+'%',width:wd+'%'});t.src=SP.tree;t.alt=''});E('div','cne cncl',null,w,{left:'40%',top:'8%'})},
- living:w=>{E('div','cne',`<div style="position:absolute;inset:0;background:linear-gradient(#9fb6c9,#c9d6e2);border:6px solid #fff;border-radius:8px;overflow:hidden">${'<i class="cnrain"></i>'.repeat(10)}</div>`,w,{left:'8%',top:'8%',width:'34%',height:'30%'});E('div','cne',null,w,{right:'8%',top:'12%',width:'22%',height:'18%',background:'#ffe9a8',border:'6px solid #e0b040',borderRadius:'8px'})}});
+ living:w=>{E('div','cne rainrm',`${'<i class="cnrain"></i>'.repeat(12)}`,w,{left:0,top:0,right:0,bottom:0,width:'100%',height:'100%',zIndex:0})}});
 // ===== 2화. 타임캡슐 =====
 async function ep_capsule(c){const K=cine(c);
   let dirt,box;await K.shot('yard',w=>{CBG.yard(w,{hx:50,hw:52,tx:-6,bx:80});K.actor('sol','idle',{x:26,y:16,h:56});K.actor('byeol','front',{x:74,y:14,h:44});K.em('🌱',{x:88,y:10,s:14});dirt=K.el('cnprop cndirt','',{left:'38%',bottom:'6%',width:'26%',height:'9%'})},'out');
@@ -427,7 +427,7 @@ async function ep_puppy(c){const K=cine(c);let pup,bk;const bark=()=>{try{voice(
   await K.say('sol','뭉치야, 이제 물건 물어뜯지 말고 우리랑 공놀이하면서 신나게 놀자!','jump');K.end('뭉치는 착한 강아지!')}
 // ===== 7화. 오싹오싹 유령의 집 =====
 async function ep_ghost(c){const K=cine(c);
-  let h1,h2;await K.shot('dusk',w=>{K.bg('🌕',{x:82,y:70,s:16});K.bg('🏚️',{x:76,y:30,s:36});K.actor('sol','idle',{x:20,y:8,h:50});K.actor('byeol','front',{x:42,y:8,h:40});K.actor('dwi','happy',{x:62,y:8,h:38});K.actor('ppi','happy',{x:82,y:6,h:34});K.em('🎃',{x:62,y:4,s:8,z:7});h1=K.em('🎩',{x:8,y:4,s:10,z:8});h2=K.em('🧹',{x:94,y:44,s:10,z:8})},'out');
+  let h1,h2;await K.shot('dusk',w=>{K.actor('sol','idle',{x:20,y:8,h:50});K.actor('byeol','front',{x:42,y:8,h:40});K.actor('dwi','happy',{x:62,y:8,h:38});K.actor('ppi','happy',{x:82,y:6,h:34});K.em('🎃',{x:62,y:4,s:8,z:7});h1=K.em('🎩',{x:8,y:4,s:10,z:8});h2=K.em('🧹',{x:94,y:44,s:10,z:8})},'out');
   await K.who();
   await K.say('dwi','오늘은 변장하고 사탕 받으러 가는 날이야! 빨리 돌자!');
   await K.drag(h1,K.acts().sol,'모자를 끌어다 솔이에게 씌워서 변장시켜 줘요',async()=>{h1.style.transition='none';h1.style.translate='-50% 0';Object.assign(h1.style,{left:'20%',bottom:'53%',zIndex:5});S.pop()});
@@ -444,12 +444,12 @@ async function ep_ghost(c){const K=cine(c);
   await K.say('sol','휴~ 선생님이셨구나! 진짜 유령인 줄 알았어요!','happy');
   await K.say('bu','용감하게 찾아온 꼬마 유령들에게 사탕을 줘야지! 바구니를 내밀어라!');
   // 사탕 담기
-  let pk,cs=[];await K.shot('dusk',w=>{K.bg('🌕',{x:82,y:70,s:16});K.actor('bu','happy',{x:26,y:14,h:52});K.actor('sol','happy',{x:66,y:10,h:46});K.actor('byeol','yay',{x:88,y:10,h:38});pk=K.em('🎃',{x:74,y:2,s:18,z:8});cs=[['🍬',10,6],['🍫',26,2],['🍭',42,6],['🍬',18,22]].map(([e,x,y])=>K.em(e,{x,y,s:9,z:9}))},'out');
+  let pk,cs=[];await K.shot('dusk',w=>{K.actor('bu','happy',{x:26,y:14,h:52});K.actor('sol','happy',{x:66,y:10,h:46});K.actor('byeol','yay',{x:88,y:10,h:38});pk=K.em('🎃',{x:74,y:2,s:18,z:8});cs=[['🍬',10,6],['🍫',26,2],['🍭',42,6],['🍬',18,22]].map(([e,x,y])=>K.em(e,{x,y,s:9,z:9}))},'out');
   for(let i=0;i<4;i++)await K.drag(cs[i],pk,i?'하나 더! 사탕을 호박 바구니에 담아요':'사탕을 끌어다 호박 바구니에 담아요',async()=>{cs[i].style.visibility='hidden';S.pop();pk.classList.remove('cnbop');void pk.offsetWidth;pk.classList.add('cnbop')});
   await K.say('byeol','와아! 감사합니다!','yay');await K.say('sol','{야}, 용감하게 같이 가 줘서 고마워! 사탕 나눠 먹자!','thumb');K.end('사탕 모험 성공!')}
 // ===== 9화. 두근두근 새 학교 첫날 =====
 async function ep_school(c){const K=cine(c);
-  let bag;await K.shot('yard',w=>{E('div','cne cncl',null,w,{left:'10%',top:'8%'});K.bg('🏫',{x:58,y:30,s:56});K.actor('sol','wait',{x:22,y:8,h:52});bag=K.em('🎒',{x:84,y:6,s:14,z:8})},'out');
+  let bag;await K.shot('yard schl',w=>{K.actor('sol','wait',{x:22,y:8,h:52});bag=K.em('🎒',{x:84,y:6,s:14,z:8})},'out');
   await K.who();
   await K.say('sol','오늘은 새 학교에 가는 첫날이야. 조금 떨리네… 새 친구들이랑 잘 지낼 수 있을까?');
   await K.drag(bag,K.acts().sol,'책가방을 끌어다 솔이에게 메어 줘요',async()=>{bag.style.transition='none';bag.style.translate='-50% 0';Object.assign(bag.style,{left:'30%',bottom:'22%',fontSize:K.h*.1+'px',zIndex:2});S.pop()});
@@ -480,7 +480,7 @@ async function ep_dino(c){const K=cine(c);
   await K.say('bang','안 돼, 삐삐! 그건 공룡 시대로 가는 단추라고!','wow');
   {const fl=E('div','cne cnflash',null,K.v);noise(0,.8,.2,2000);await K.sleep(900);fl.remove()}
   // 정글
-  let rex,cd;await K.shot('dream dino',w=>{K.bg('🌋',{x:16,y:36,s:40});K.bg('🌴',{x:92,y:24,s:36});K.bg('🌿',{x:6,y:6,s:20});K.actor('sol','wow',{x:20,y:8,h:44,z:6});K.actor('byeol','front',{x:40,y:6,h:36,z:6});K.actor('ppi','wow',{x:8,y:4,h:30,z:6})},'out');
+  let rex,cd;await K.shot('dream dino',w=>{K.actor('sol','wow',{x:20,y:8,h:44,z:6});K.actor('byeol','front',{x:40,y:6,h:36,z:6});K.actor('ppi','wow',{x:8,y:4,h:30,z:6})},'out');
   await K.say('byeol','오빠, 여기가 어디야? 나무가 엄청 커!');
   for(let i=0;i<3;i++){K.shake();tone(70,0,.3,'sine',.3,50);await K.sleep(700)}
   rex=K.em('🦖',{x:120,y:14,s:56,z:4});await K.sleep(60);rex.style.left='74%';await K.sleep(900);
@@ -492,7 +492,7 @@ async function ep_dino(c){const K=cine(c);
   await K.say('ppi','어? 무서운 공룡이 아니라 사탕을 좋아하는 순한 공룡이잖아!','yay');
   await K.stir(rex,K.em('🖐️',{x:40,y:54,s:10,z:9}),'공룡 머리를 살살 쓰다듬어 줘요',p=>{if(Math.random()<.12){const q=cen(rex);fx(q.x+R(-50,50),q.y-60,'✨',34);tone(200+p*200,0,.15,'sine',.08)}});
   // 돌아가기
-  let lv2;await K.shot('dream dino',w=>{K.bg('🌋',{x:16,y:36,s:40});machine(w);lv2=K.el('cnprop cnblue','',{left:'44%',bottom:'24%',width:'12%'});K.actor('bang','happy',{x:14,y:8,h:42});K.em('🦖',{x:86,y:10,s:36,z:2}).classList.add('cnwag')},'in');
+  let lv2;await K.shot('dream dino',w=>{machine(w);lv2=K.el('cnprop cnblue','',{left:'44%',bottom:'24%',width:'12%'});K.actor('bang','happy',{x:14,y:8,h:42});K.em('🦖',{x:86,y:10,s:36,z:2}).classList.add('cnwag')},'in');
   await K.say('bang','이제 집으로 돌아가자! 파란 단추로 기계에 힘을 모아야 해.');
   await K.hold(lv2,'파란 단추를 꾹~ 눌러 기계에 힘을 채워요',2400,p=>{mc.classList.add('on');mc.style.setProperty('--p',p);if(Math.random()<.2)tone(300+p*900,0,.08,'square',.06)});
   {const fl=E('div','cne cnflash',null,K.v);noise(0,.8,.2,2000);await K.sleep(900);fl.remove()}

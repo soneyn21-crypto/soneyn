@@ -1,0 +1,94 @@
+# 게임에서 말하는 문장 모으기 -> vo/lines.json (글열쇠: {t:글, v:목소리})
+import re,json
+F=['main.html','cook.js','up.js','care.js','more.js','fun.js','tale.js','new.js','cine.js','house.js','lift1.js','lift2.js']
+key=lambda t:re.sub(r'[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]','',re.sub(r'<[^>]*>','',t))
+L={}
+def add(t,v='nar'):
+    t=re.sub(r'<[^>]*>','',t).strip();t=re.sub('[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F]','',t).strip()
+    t=t.strip('[],');
+    if '{' in t or '$' in t: return
+    if not re.search('[가-힣]',t) or len(t)>110: return
+    k=key(t)
+    if k and k not in L: L[k]={'t':t,'v':v}
+src={f:open(f).read() for f in F}
+m=src['main.html'];src['main.html']=m[m.index('<script>'):]
+def sayq(s):
+    for q in re.finditer(r"K\.say\('([a-z]+)',\s*(['`])((?:(?!\2).)+)\2",s):
+        if '${' in q[3]: continue
+        if '{야}' in q[3] or '{이름}' in q[3]:
+            for a,b in [('승아야','승아'),('세아야','세아'),('얘들아','우리 친구들')]: add(q[3].replace('{야}',a).replace('{이름}',b),q[1])
+        else: add(q[3],q[1])
+for f in ['cine.js','up.js','new.js']: sayq(src[f])
+for f,s in src.items():
+    s=re.sub(r"data:[a-z]+/[a-z0-9]+;base64,[A-Za-z0-9+/=]+",'',s)
+    # 말하는 함수의 글
+    for fn in ['say','setTip','tip','ctip','voiceSay','o.tip','tipf','mkTip','K.tap','K.drag','K.hold','K.stir','K.pour','K.pourHold','K.choose','K.torch','K.end','win']:
+        for q in re.finditer(re.escape(fn)+r"\((.{0,240})",s):
+            for g in re.findall(r"'([^'\\\n<>{}]*[가-힣][^'\\\n<>{}]*)'",q[1])[:3]: add(g)
+    for q in re.finditer(r"K\.say\('([a-z]+)',\s*'([^'\n]+)'",s): add(q[2],q[1])
+    for q in re.finditer(r"K\.say\('([a-z]+)',\s*`([^`$]+)`",s): add(q[2],q[1])
+    # 삼항·배열 속 문장(마침 어미가 있는 것)
+    for g in re.findall(r"'([^'\\\n<>{}=;]*[가-힣][^'\\\n<>{}=;]*)'",s):
+        if re.search(r'(요|다|자|까|네|야|죠|지)[.!?~ ]*$',g) and 3<len(g)<70: add(g)
+# 낱말(그림 이름)·숫자
+l1=src['lift1.js'];N=dict(re.findall(r"(\w+):'([가-힣 ]+)'",l1[l1.index('const N4='):l1.index('const hasB')]))
+names=sorted(set(N.values())|{'고래','돌고래','문어','게','꽃게','물고기','바다거북','거북이','해마','불가사리','해파리','흰동가리','파란 물고기','새우','상어','쓰레받기','과자 부스러기','낙엽','빗자루','카트','쓰레기통','장난감 상자','별사탕'})
+hb=lambda w:(ord(w[-1])-44032)%28>0
+NUM=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘'];CNT=['한','두','세','네','다섯','여섯','일곱','여덟','아홉','열']
+for n in names: add(n);add(n+' 짝꿍!');
+for a in NUM: add(a);add(a+'!')
+for i in range(len(NUM)-1): add(f'{NUM[i]} 다음은 {NUM[i+1]}!')
+for n in ['다섯','여섯','여덟','아홉','열','열둘','셋']: add(f'{n}까지 콩콩 건넜어요!')
+CAST=['별이','삐삐','뒤뚱','방울','살랑'];CK=dict(별이='byeol',삐삐='ppi',뒤뚱='dwi',방울='bang',살랑='sal')
+for c in CAST:
+    add(c);add(c+'!',CK[c]);add(f'{c} 집에 도착!');add(f'{c} 집까지 손가락으로 길을 따라가요');add(f'{c} 안녕? 어서 타!');add(f"{c}{'을' if hb(c) else '를'} 톡! 눌러 태워 줘요");add(f'완성! {c}에게 줘요');add(f'완성! {c}에게 끌어다 줘요');add(f'{c}만 톡! 찾아 줘요');add(f'나는 {c}야',CK[c]);add(c+' 찾았다!');add(f"{c}{'이' if hb(c) else '가'} 원하는 걸 줘요");add(f"{c}{'을' if hb(c) else '를'} 찾아볼까? 흔들리는 곳!")
+for a in CNT[:5]: add(a+' 명 탔어요!')
+COLS=['빨간색','파란색','노란색','초록색','보라색','주황색','분홍색','갈색','하얀색']
+for c in COLS: add(c+'을 찾아 주세요');add(c);add(c+'은 아니에요');add(f'{c} 풍선만 톡! 터뜨려요');add(f'{c} 풍선만 톡! 아기 새는 지켜 줘요')
+for c in COLS[:7]:
+    for a in ['세','네','다섯','여섯','일곱']: add(f'{c} 풍선을 {a} 개 터뜨려요')
+COB=src['lift2.js'];COB=COB[COB.index('var COB='):COB.index('COB.파란색')]
+for c,b in re.findall(r"(\S+?):\['#[0-9a-f]+',\[([^\]]+)\]",COB.replace('var COB={','')):
+    c=c.strip(',{ ')
+    for k in re.findall(r"'(\w+)'",b):
+        if k in N: add(f"{N[k]}{'은' if hb(N[k]) else '는'} 무슨 색일까?");add(f'{c}! {N[k]}');add(f'{c} {N[k]}!')
+for n in names:
+    add(f"{n}{'은' if hb(n) else '는'} 아니에요");add(n+'만 달라요!');add(n+' 그림자!');add(n+' 완성!');add(n+'!');add(n+' 소리!')
+for n in ['코끼리','사과','축구공','곰','버스','케이크','호박']: pass
+SY=dict(강아지='멍멍',고양이='야옹',젖소='음매',돼지='꿀꿀',양='매애',개구리='개굴개굴',오리='꽥꽥',사자='어흥')
+for n,s in SY.items(): add(s);add(f"{s}! {n}{'이' if hb(n) else ''}였구나!")
+for n in ['문어','꽃게','거북이','돌고래','고래','해마','불가사리','해파리','흰동가리','파란 물고기','새우','상어']: add(n+', 어디 있을까?');add('나는 '+n);add(n+' 찾았다!');add(n+' 여기 있네!')
+FLV=['딸기','초코','바닐라','민트','포도']
+for f in FLV: add(f);add(f+' 맛을 찾아봐요')
+for f in ['체리','초콜릿','쿠키','별사탕']: add(f+' 찾아봐요')
+SH=dict(축구공='동그라미',피자='세모',상자='네모',바나나='달',연='마름모',달걀='타원',빵='직사각형')
+for n,s in SH.items(): add(f"{n}{'은' if hb(n) else '는'} 무슨 모양일까?");add(f'{n}! {s} 모양')
+for s in ['동그라미','세모','네모','별','하트','직사각형','타원','육각형','달','꽃','구름','마름모']: add(s);add(s+'!')
+for a in CNT: add(a+' 개!')
+for t in ['동물','과일','탈것','악기']: add(f'나머지는 모두 {t}!')
+BN=dict(re.findall(r"\['[a-z]','(?:#[0-9a-f]+|bk_\w+)','([^']+)'()",src['lift2.js']))
+SO=src['lift2.js'];SO=SO[SO.index('const SO4='):SO.index('function sorter')]
+def grp(b): return re.findall(r"([a-z]):\[([^\]]+)\]",b)
+NN=dict(N);NN.update(sea_whale='고래',sea_dolphin='돌고래',sea_octopus='문어',sea_crab='게',fsh_clown='물고기',sea_turtle='바다거북',dustpan='쓰레받기',gm0a='보라 괴물')
+CO=dict(r='빨강',y='노랑',g='초록',p='보라');HO=dict(s='바다',l='숲',k='농장')
+for g,b in grp(SO[SO.index('color'):SO.index('kind')]):
+    for k in re.findall(r"'(\w+)'",b):
+        n=NN.get(k); n and add(f"{n}{'은' if hb(n) else '는'} {CO[g]}이에요")
+for g,b in grp(SO[SO.index('home:'):]):
+    for k in re.findall(r"'(\w+)'",b):
+        n=NN.get(k); n and g in HO and add(f"{n}{'은' if hb(n) else '는'} {HO[g]} 친구예요")
+TH=src['lift2.js'];TH=TH[TH.index('const TH4='):TH.index('const hintIdle')]
+KN=dict(animal='동물',ride='탈것',fruit='먹을 것',food='먹을 것',music='악기')
+for g,b in re.findall(r"(\w+):'([^']+)'",TH):
+    if g in KN:
+        for k in b.split(): n=NN.get(k); n and add(f"{n}{'은' if hb(n) else '는'} {KN[g]} 친구예요")
+for n in ['버스','택시','자동차','기차']: add(n+' 출발!')
+for t in ['맞아요. 이럴 땐 '+x for x in ['기뻐요','슬퍼요','화나요','놀랐어요','부끄러워요','졸려요','아파요']]: add(t)
+for q in re.findall(r"\['([^']+)','\w+','\w+','\w+','[^']*'\]",src['lift2.js']): add(q+'. 무엇이 필요할까?')
+for q in re.findall(r"\['\w+','[^']+','([^']+)','\w+'\]",src['lift2.js']): add(q+'. 솔이 마음은 어떨까?')
+B=re.findall(r"^(?:const BUILDS=\[)?\['([가-힣]+)',\[\[",src['main.html'],re.M)
+for n in B: add(n+' 완성!');add(f"블록을 끌어다 {n}{'을' if hb(n) else '를'} 만들어요")
+for c in CAST+['솔이']:
+    pass
+json.dump(L,open('vo/lines.json','w'),ensure_ascii=False,indent=0)
+import collections;print(len(L),sum(len(x['t']) for x in L.values()),collections.Counter(x['v'] for x in L.values()))

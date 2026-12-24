@@ -23,7 +23,7 @@ function farm(c){const rm=room('linear-gradient(#cdefff 0 40%,#a6e28d 40% 56%,#9
   go(0)}
 // ---------- 로켓 발사·그림 그리기·물고기 밥 주기 ----------
 function rocket(c){room('linear-gradient(#1b1f4a,#3b2f6e 70%,#6a5acd)');for(let i=0;i<30;i++)E('div','star','★',stage,{left:R(2,98)+'%',top:R(14,90)+'%',fontSize:R(10,24)+'px',animationDelay:R(0,1.6)+'s'});
-  const set=sbar(['⛽','🔢','🚀','⭐']),pad=E('div','',null,stage,{position:'absolute',left:'32%',right:'32%',top:'76%',height:'4%',background:'#8892a6',borderRadius:'10px'}),rk=E('div','spr','🚀',stage,{left:'50%',top:'60%',fontSize:'min(30vmin,180px)',rotate:'-45deg',transition:'top 2.4s cubic-bezier(.6,0,.9,.5)',zIndex:5});
+  const set=sbar(['⛽','🔢','🚀','⭐']),pad=E('div','',null,stage,{position:'absolute',left:'32%',right:'32%',top:'76%',height:'4%',background:'#8892a6',borderRadius:'10px'}),rk=E('div','spr','🚀',stage,{left:'50%',top:'65%',fontSize:'min(30vmin,180px)',transition:'top 2.4s cubic-bezier(.6,0,.9,.5)',zIndex:5});
   set(0);setTip('버튼을 꾹 눌러 연료를 넣어요');const mt=E('div','mt','<i></i>',stage,{left:'25%',right:'25%',bottom:'auto',top:'216px'}),bt=E('button','big','⛽ 꾹!',stage,{bottom:'4%'});
   let p=0,dn=false,ph=0;bt.onpointerdown=()=>dn=true;const up=()=>dn=false;addEventListener('pointerup',up);c.stops.push(()=>removeEventListener('pointerup',up));
   c.every(()=>{if(ph!=0||!dn)return;p+=.05;mt.firstChild.style.width=Math.min(100,p*100)+'%';tone(200+p*400,0,.09,'sine',.1);if(p>=1){ph=1;bt.remove();mt.remove();S.ding();count()}},100);
@@ -32,7 +32,7 @@ function rocket(c){room('linear-gradient(#1b1f4a,#3b2f6e 70%,#6a5acd)');for(let 
   const launch=()=>{ph=2;set(2);setTip('발사!');noise(0,2.2,.3,200);tone(80,0,2.2,'sawtooth',.15,300);rk.style.top='-30%';pad.style.transition='top 2s';pad.style.top='120%';c.every(()=>{if(ph!=2)return;const q=cen(rk);fx(q.x+R(-20,20),q.y+60,'🔥',40)},120);c.after(space,2500)};
   const space=()=>{ph=3;set(3);setTip('별을 모두 모아요');rk.style.transition='top 1.2s ease-out';rk.style.top='62%';E('div','spr','🌙',stage,{left:'84%',top:'34%',fontSize:'min(22vmin,130px)'});let k=0;
     for(let i=0;i<6;i++){const s=E('button','spr todo','⭐',stage,{left:R(10,70)+'%',top:R(34,84)+'%',fontSize:'min(12vmin,70px)',zIndex:6});s.onpointerdown=()=>{s.remove();S.ding();const q=cen(rk);fx(q.x,q.y,'✨',50);if(++k==6){rk.style.transition='left 1.2s,top 1.2s';rk.style.left='78%';rk.style.top='40%';c.after(()=>win('달나라 도착!',c),1300)}}}}}
-function draw(c){room('#fff5fa');setTip('손가락으로 그림을 그려요');const h=Math.min(H()-330,W()*.94/1.4),w=h*1.4,cv=E('canvas','',null,stage,{position:'absolute',left:'50%',top:'calc(50% + 30px)',translate:'-50% -50%',borderRadius:'24px',background:'#fff',boxShadow:'0 8px 0 #e8c6d8,0 0 0 6px #fff',touchAction:'none',width:w+'px',height:h+'px'});
+function draw(c){room('#fff5fa');setTip('손가락으로 그림을 그려요');const LD=W()>H(),w=LD?Math.min(W()*.72,(H()-(H()<560?96:230))*1.9):W()*.95,h=LD?Math.min(w/1.5,H()-(H()<560?172:250)):Math.min(w*1.25,H()-330),cv=E('canvas','',null,stage,{position:'absolute',left:'50%',top:LD?(H()<560?84:120)+'px':'126px',translate:'-50% 0',borderRadius:'24px',background:'#fff',boxShadow:'0 8px 0 #e8c6d8,0 0 0 6px #fff',touchAction:'none',width:w+'px',height:h+'px'});
   cv.width=w*2;cv.height=h*2;const x=cv.getContext('2d');x.scale(2,2);x.lineCap=x.lineJoin='round';x.textAlign='center';x.textBaseline='middle';let col='#ff6fa8',sz=10,stamp=null,last=null,n=0;const hist=[];
   const pos=e=>{const r=rc(cv);return{x:e.clientX-r.left,y:e.clientY-r.top}};
   cv.onpointerdown=e=>{if(!e.isPrimary)return;hist.push(x.getImageData(0,0,cv.width,cv.height));if(hist.length>6)hist.shift();const p=pos(e);n++;if(stamp){x.font='56px serif';x.fillText(stamp,p.x,p.y);S.pop();return}last=p;x.fillStyle=col;x.beginPath();x.arc(p.x,p.y,sz/2,0,7);x.fill()};
@@ -45,9 +45,9 @@ function draw(c){room('#fff5fa');setTip('손가락으로 그림을 그려요');c
   const ub=E('button','tb cb','↩️',$('tr'));ub.onclick=()=>{const i=hist.pop();if(i){x.putImageData(i,0,0);S.tap()}};
   const ok=E('button','tb','완성!',$('tr'),{fontSize:'22px'});ok.onclick=()=>{if(n<3){say('그림을 더 그려 봐요');return}win('멋진 그림이에요!',c)}}
 function fishfeed(c){E('div','sea');const t=setTip('물을 톡 눌러 밥을 줘요'),fs=[],food=[],goal=8+2*lv('fishfeed',2);let n=0;
-  ['🐠','🐟','🐡','🐠','🐟'].forEach((e,i)=>{const f=E('div','spr',e,stage,{fontSize:'min(10vmin,60px)',zIndex:3,pointerEvents:'none'});f.x=R(10,90);f.y=R(35,85);f.v=R(.12,.25)*(i%2?1:-1);f.s=1;f.dr=1;fs.push(f)});
-  for(let i=0;i<6;i++)E('div','spr',['🌿','🪸','🪨'][RI(3)],stage,{left:R(4,96)+'%',top:R(86,94)+'%',fontSize:R(50,90)+'px',zIndex:2,pointerEvents:'none'});
-  stage.addEventListener('pointerdown',e=>{if(e.target.closest('#top')||food.length>5||c.won)return;const p=E('div','spr','🟤',stage,{fontSize:'18px',zIndex:2,pointerEvents:'none'});p.x=e.clientX/W()*100;p.y=Math.max(24,e.clientY/H()*100-6);food.push(p);S.pop()});
+  ['🐠','🐟','🐡','🐠','🐟'].forEach((e,i)=>{const f=E('div','spr',e,stage,{fontSize:'min(19vmin,120px)',zIndex:3,pointerEvents:'none'});f.x=R(10,90);f.y=R(35,85);f.v=R(.12,.25)*(i%2?1:-1);f.s=1;f.dr=1;fs.push(f)});
+  for(let i=0;i<0;i++)E('div','spr',['🌿','🪸','🪨'][RI(3)],stage,{left:R(4,96)+'%',top:R(86,94)+'%',fontSize:R(50,90)+'px',zIndex:2,pointerEvents:'none'});
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest('#top')||food.length>5||c.won)return;const p=E('div','spr','🍪',stage,{fontSize:'30px',zIndex:2,pointerEvents:'none'});p.x=e.clientX/W()*100;p.y=Math.max(24,e.clientY/H()*100-6);food.push(p);S.pop()});
   c.loop(d=>{food.forEach(p=>{p.y=Math.min(92,p.y+.12*d);p.style.left=p.x+'%';p.style.top=p.y+'%'});
     fs.forEach(f=>{let tg=null,bd=1e9;food.forEach(p=>{const q=Math.hypot((p.x-f.x)*W()/100,(p.y-f.y)*H()/100);if(q<bd){bd=q;tg=p}});
       if(tg){const dx=tg.x-f.x,dy=tg.y-f.y,l=Math.hypot(dx,dy)||1;f.x+=dx/l*.5*d;f.y+=dy/l*.5*d;f.dr=dx>0?-1:1;

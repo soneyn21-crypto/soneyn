@@ -5,7 +5,7 @@ s=open('play/index.html').read()
 shutil.rmtree('play2',ignore_errors=True);os.makedirs('play2/m')
 # 1) 안 쓰는 그림 제거
 DEAD='read prank tbrush tpaste broom vacuum web smoothie uplay kegg0 kegg1 kegg2 kegg3 kcake0 kcake1 kcake2 kcake3 kbat0 kbat1 kbat2 kbat3 hs_fire kit sk_baby u_byeol_fire u_byeol_med u_byeol_pol ustar0 ustar1 ustar2 utrophy3 va0 va1 va2 va3 vp0 vp1 vp2 vp3 jsk0'.split()
-DUP='pizza kpot0 kpot1 kpot2 kpot3 krice0 krice1 krice2 krice3'.split()
+DUP='kpot0 kpot1 kpot2 kpot3 krice0 krice1 krice2 krice3'.split()
 def drop2(s,k):
     ent=r"['\"]?"+re.escape(k)+r"['\"]?\s*:\s*['\"]data:image/[a-z]+;base64,[A-Za-z0-9+/=]+['\"]"
     m=list(re.finditer(r"(?<![A-Za-z0-9_'\"])"+ent,s))[-1];a,b=m.start(),m.end()
@@ -57,6 +57,8 @@ def fa(m):
 s=re.sub(r'data:audio/mpeg;base64,([A-Za-z0-9+/=]+)',fa,s);open('play2/m/a.mp3','wb').write(pack)
 mf=re.search(r'data:font/woff2;base64,([A-Za-z0-9+/=]+)',s)
 if mf: open('play2/m/f.woff2','wb').write(base64.b64decode(mf.group(1)));s=s.replace(mf.group(0),'m/f.woff2')
+import glob
+for x in glob.glob('play/m/*.mp3'): shutil.copy(x,'play2/m/')
 # 4) 나머지 그림 -> 파일
 EXT={'image/webp':'webp','image/png':'png','image/jpeg':'jpg'};PRE={'webp':'w','png':'p','jpg':'j'}
 files={'m/a.mp3':len(pack)};files.update({a[0]:0 for a in EMA})
@@ -72,7 +74,7 @@ def f(m):
 s2=re.sub(r'data:(image/webp|image/png|image/jpeg);base64,([A-Za-z0-9+/=]+)',f,s)
 assert 'base64,' not in s2, re.findall(r'.{40}base64,.{20}',s2)[:3]
 L=sorted(p for p in files if not p.endswith('.mp3'))
-pre='<script>addEventListener("load",()=>setTimeout(()=>{const L='+json.dumps(L)+';let i=0;const nx=()=>{const u=L[i++];if(!u)return;const m=new Image();m.onload=m.onerror=nx;m.src=u};nx();nx();nx()},2500))</script>'
+pre='<script>addEventListener("load",()=>setTimeout(()=>{const L='+json.dumps(L)+';let i=0;const nx=()=>{const h=document.getElementById("hub");if(!h||!h.classList.contains("on")||document.hidden)return setTimeout(nx,2500);const u=L[i++];if(!u)return;fetch(u,{priority:"low"}).catch(()=>0).finally(()=>setTimeout(nx,40))};nx();nx()},4000))</script>'
 s2=s2.replace('</body>',pre+'</body>')
 open('play2/index.html','w').write(s2)
 old=json.load(open('play2.pub.json')) if os.path.exists('play2.pub.json') else {}

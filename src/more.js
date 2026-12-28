@@ -24,7 +24,7 @@ function farm(c){const rm=room('linear-gradient(#cdefff 0 40%,#a6e28d 40% 56%,#9
 // ---------- 로켓 발사·그림 그리기·물고기 밥 주기 ----------
 function rocket(c){room('linear-gradient(#1b1f4a,#3b2f6e 70%,#6a5acd)');for(let i=0;i<30;i++)E('div','star','★',stage,{left:R(2,98)+'%',top:R(14,90)+'%',fontSize:R(10,24)+'px',animationDelay:R(0,1.6)+'s'});
   const set=sbar(['⛽','🔢','🚀','⭐']),pad=E('div','',null,stage,{position:'absolute',left:'50%',top:'73.5%',translate:'-50% -50%',width:'min(46vmin,280px)',aspectRatio:'351/129',background:`url(${SP.p_pad}) center/100% 100%`,zIndex:4}),rk=E('div','spr','🚀',stage,{left:'50%',top:'65%',fontSize:'min(30vmin,180px)',transition:'top 2.4s cubic-bezier(.6,0,.9,.5)',zIndex:5});
-  set(0);setTip('버튼을 꾹 눌러 연료를 넣어요');const mt=E('div','mt rkmt','<i></i>',stage,{left:'25%',right:'25%',bottom:'auto',top:'216px'}),bt=E('button','big rkbt','⛽ 꾹!',stage,{bottom:'4%'});
+  set(0);setTip('버튼을 꾹 눌러 연료를 넣어요');const mt=E('div','mt rkmt','<i></i>',stage,{left:'25%',right:'25%',bottom:'auto',top:'216px'}),bt=E('button','big rkbt','⛽ 꾹!',stage,{bottom:'4%'});bt.dataset.ht='hold';
   let p=0,dn=false,ph=0;bt.onpointerdown=()=>dn=true;const up=()=>dn=false;addEventListener('pointerup',up);c.stops.push(()=>removeEventListener('pointerup',up));
   c.every(()=>{if(ph!=0||!dn)return;p+=.05;mt.firstChild.style.width=Math.min(100,p*100)+'%';tone(200+p*400,0,.09,'sine',.1);if(p>=1){ph=1;bt.remove();mt.remove();S.ding();count()}},100);
   const count=()=>{set(1);setTip('3, 2, 1! 차례로 눌러요');let k=3;[3,2,1].forEach((v,j)=>{const b=E('button','nb'+(v==3?' todo':''),v,stage,{left:(30+j*20)+'%',top:'36%',width:'min(18vmin,110px)',height:'min(18vmin,110px)',background:COLS[j]});
@@ -44,10 +44,10 @@ function draw(c){room('#fff5fa');setTip('손가락으로 그림을 그려요');c
   ['⭐','💗','🌸','🦋'].forEach(e=>{const b=E('button','it',e,pal,{width:'min(11vmin,58px)',height:'min(11vmin,58px)',fontSize:'min(7vmin,34px)'});bs.push(b);b.onclick=()=>{S.tap();stamp=e;pick(b)}});bs[0].classList.add('sel');
   const ub=E('button','tb cb','↩️',$('tr'));ub.onclick=()=>{const i=hist.pop();if(i){x.putImageData(i,0,0);S.tap()}};
   const ok=E('button','tb','완성!',$('tr'),{fontSize:'22px'});ok.onclick=()=>{if(n<3){say('그림을 더 그려 봐요');return}win('멋진 그림이에요!',c)}}
-function fishfeed(c){E('div','sea');const t=setTip('물을 톡 눌러 밥을 줘요'),fs=[],food=[],goal=8+2*lv('fishfeed',2);let n=0;
+function fishfeed(c){E('div','sea');const t=setTip('물을 톡 눌러 밥을 줘요'),fs=[],food=[],goal=12+3*lv('fishfeed',2);let n=0,idle=2;const jar=E('div','ffj','🫙',stage,{left:'50%',top:W()>H()?'44%':'32%'}),hd=E('div','ffh','👆',stage,{left:'52%',top:W()>H()?'62%':'46%',display:'none'});
   ['🐠','🐟','🐡','🐠','🐟'].forEach((e,i)=>{const f=E('div','spr',e,stage,{fontSize:'min(19vmin,120px)',zIndex:3,pointerEvents:'none'});f.x=R(10,90);f.y=R(35,85);f.v=R(.12,.25)*(i%2?1:-1);f.s=1;f.dr=1;fs.push(f)});
   for(let i=0;i<0;i++)E('div','spr',['🌿','🪸','🪨'][RI(3)],stage,{left:R(4,96)+'%',top:R(86,94)+'%',fontSize:R(50,90)+'px',zIndex:2,pointerEvents:'none'});
-  stage.addEventListener('pointerdown',e=>{if(e.target.closest('#top')||food.length>5||c.won)return;const p=E('div','spr','🍪',stage,{fontSize:'30px',zIndex:2,pointerEvents:'none'});p.x=e.clientX/W()*100;p.y=Math.max(24,e.clientY/H()*100-6);food.push(p);S.pop()});
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest('#top')||food.length>9||c.won)return;idle=0;hd.style.display='none';const q=stage.getBoundingClientRect(),px=(e.clientX-q.left)/W()*100,py=Math.max(26,Math.min(80,(e.clientY-q.top)/H()*100));jar.style.left=px+'%';jar.style.top=py-6+'%';jar.classList.remove('shk');void jar.offsetWidth;jar.classList.add('shk');S.pop();for(let i=0;i<3;i++)c.after(()=>{const p=E('i','ffd',null,stage);p.x=px+R(-4,4);p.y=py+3;food.push(p)},140+i*110)});c.every(()=>{if(++idle>=4&&!c.won){hd.style.display='block'}},1000);
   c.loop(d=>{food.forEach(p=>{p.y=Math.min(92,p.y+.12*d);p.style.left=p.x+'%';p.style.top=p.y+'%'});
     fs.forEach(f=>{let tg=null,bd=1e9;food.forEach(p=>{const q=Math.hypot((p.x-f.x)*W()/100,(p.y-f.y)*H()/100);if(q<bd){bd=q;tg=p}});
       if(tg){const dx=tg.x-f.x,dy=tg.y-f.y,l=Math.hypot(dx,dy)||1;f.x+=dx/l*.5*d;f.y+=dy/l*.5*d;f.dr=dx>0?-1:1;

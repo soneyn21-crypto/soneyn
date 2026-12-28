@@ -23,8 +23,8 @@ function farm(c){const rm=room('linear-gradient(#cdefff 0 40%,#a6e28d 40% 56%,#9
   go(0)}
 // ---------- 로켓 발사·그림 그리기·물고기 밥 주기 ----------
 function rocket(c){room('linear-gradient(#1b1f4a,#3b2f6e 70%,#6a5acd)');for(let i=0;i<30;i++)E('div','star','★',stage,{left:R(2,98)+'%',top:R(14,90)+'%',fontSize:R(10,24)+'px',animationDelay:R(0,1.6)+'s'});
-  const set=sbar(['⛽','🔢','🚀','⭐']),pad=E('div','',null,stage,{position:'absolute',left:'32%',right:'32%',top:'76%',height:'4%',background:'#8892a6',borderRadius:'10px'}),rk=E('div','spr','🚀',stage,{left:'50%',top:'65%',fontSize:'min(30vmin,180px)',transition:'top 2.4s cubic-bezier(.6,0,.9,.5)',zIndex:5});
-  set(0);setTip('버튼을 꾹 눌러 연료를 넣어요');const mt=E('div','mt','<i></i>',stage,{left:'25%',right:'25%',bottom:'auto',top:'216px'}),bt=E('button','big','⛽ 꾹!',stage,{bottom:'4%'});
+  const set=sbar(['⛽','🔢','🚀','⭐']),pad=E('div','',null,stage,{position:'absolute',left:'50%',top:'73.5%',translate:'-50% -50%',width:'min(46vmin,280px)',aspectRatio:'351/129',background:`url(${SP.p_pad}) center/100% 100%`,zIndex:4}),rk=E('div','spr','🚀',stage,{left:'50%',top:'65%',fontSize:'min(30vmin,180px)',transition:'top 2.4s cubic-bezier(.6,0,.9,.5)',zIndex:5});
+  set(0);setTip('버튼을 꾹 눌러 연료를 넣어요');const mt=E('div','mt rkmt','<i></i>',stage,{left:'25%',right:'25%',bottom:'auto',top:'216px'}),bt=E('button','big rkbt','⛽ 꾹!',stage,{bottom:'4%'});
   let p=0,dn=false,ph=0;bt.onpointerdown=()=>dn=true;const up=()=>dn=false;addEventListener('pointerup',up);c.stops.push(()=>removeEventListener('pointerup',up));
   c.every(()=>{if(ph!=0||!dn)return;p+=.05;mt.firstChild.style.width=Math.min(100,p*100)+'%';tone(200+p*400,0,.09,'sine',.1);if(p>=1){ph=1;bt.remove();mt.remove();S.ding();count()}},100);
   const count=()=>{set(1);setTip('3, 2, 1! 차례로 눌러요');let k=3;[3,2,1].forEach((v,j)=>{const b=E('button','nb'+(v==3?' todo':''),v,stage,{left:(30+j*20)+'%',top:'36%',width:'min(18vmin,110px)',height:'min(18vmin,110px)',background:COLS[j]});
@@ -39,7 +39,7 @@ function draw(c){room('#fff5fa');setTip('손가락으로 그림을 그려요');c
   cv.onpointermove=e=>{if(!last||!e.isPrimary)return;const p=pos(e);x.strokeStyle=col;x.lineWidth=sz;x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p};
   const up=()=>last=null;addEventListener('pointerup',up);c.stops.push(()=>removeEventListener('pointerup',up));
   const pal=E('div','cpal'),bs=[],pick=b=>bs.forEach(y=>y.classList.toggle('sel',y===b));
-  ['#ff6fa8','#ff5b5b','#ff9f43','#ffd23f','#4fd1a0','#5bc0ff','#a58bff','#8a5a36','#3a2626'].forEach(v=>{const b=E('button','',null,pal,{background:v});bs.push(b);b.onclick=()=>{S.tap();col=v;sz=10;stamp=null;pick(b)}});
+  ['#ff6fa8','#ff5b5b','#ff9f43','#ffd23f','#4fd1a0','#5bc0ff','#a58bff','#8a5a36','#9aa3b5','#141414'].forEach(v=>{const b=E('button','',null,pal,{background:v});bs.push(b);b.onclick=()=>{S.tap();col=v;sz=10;stamp=null;pick(b)}});
   const er=E('button','it','🧽',pal,{width:'min(11vmin,58px)',height:'min(11vmin,58px)',fontSize:'min(7vmin,34px)'});bs.push(er);er.onclick=()=>{S.tap();col='#fff';sz=34;stamp=null;pick(er)};
   ['⭐','💗','🌸','🦋'].forEach(e=>{const b=E('button','it',e,pal,{width:'min(11vmin,58px)',height:'min(11vmin,58px)',fontSize:'min(7vmin,34px)'});bs.push(b);b.onclick=()=>{S.tap();stamp=e;pick(b)}});bs[0].classList.add('sel');
   const ub=E('button','tb cb','↩️',$('tr'));ub.onclick=()=>{const i=hist.pop();if(i){x.putImageData(i,0,0);S.tap()}};

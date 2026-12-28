@@ -1,0 +1,37 @@
+import {chromium} from "playwright-core"
+import {pathToFileURL} from "node:url"
+import assert from "node:assert/strict"
+const b=await chromium.launch({channel:process.env.PW_CHANNEL||(process.platform==="win32"?"msedge":undefined)})
+try{
+ const p=await b.newPage({viewport:{width:360,height:760},isMobile:true,hasTouch:true})
+ const errors=[]
+ p.on("pageerror",e=>errors.push(e.message))
+ await p.goto(process.argv[2]||pathToFileURL("notebook_game.html").href)
+ p.setDefaultTimeout(4000)
+ const outside=()=>p.touchscreen.tap(2,350)
+ await p.tap("#enter")
+ await p.tap("#resetBtn");await p.tap("#settings strong");assert(await p.isVisible("#settings"))
+ await outside();assert(!await p.isVisible("#settings"))
+ await p.tap("#resetBtn");await p.tap("#books");await p.tap("#openScenes")
+ await outside();assert(!await p.isVisible("#album")&&await p.isVisible("#shelf"))
+ await outside();assert(!await p.isVisible("#shelf"))
+ await p.tap("#store");await p.tap("[data-item=saber]")
+ const cash=await p.evaluate(()=>state.coins)
+ assert(await p.isVisible("#checkout"))
+ await outside();assert(!await p.isVisible("#checkout"));assert.equal(await p.evaluate(()=>state.coins),cash)
+ await p.evaluate(()=>{state.stage=7;menu("solo");start()})
+ assert(await p.isVisible("#device"));await outside()
+ assert(!await p.isVisible("#device"));assert.equal(await p.evaluate(()=>state.player.shot),0)
+ await p.evaluate(()=>{menu("rush");start();if(device.open)document.getElementById("deviceOK").click();offer(5)})
+ const cards=()=>p.locator("#orders button").allTextContents()
+ const original=await cards()
+ await outside()
+ assert(await p.isVisible("#resumeOrders"))
+ assert(await p.evaluate(()=>{const t=rush.clock;update(1);return rush.clock===t}))
+ await p.tap("#resumeOrders")
+ assert.deepEqual(await cards(),original)
+ await p.locator("#orders button").first().tap()
+ assert(!await p.evaluate(()=>choosingOrders()))
+ assert.deepEqual(errors,[])
+ console.log("Backdrop dismiss, nested dialogs, shop, device and paused draft OK")
+}finally{await b.close()}

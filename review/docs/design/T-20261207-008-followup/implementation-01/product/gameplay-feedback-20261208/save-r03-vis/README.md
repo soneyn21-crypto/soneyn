@@ -1,0 +1,2 @@
+12 R03 먼저. v13 원본 200 복사본에 platform12-save-safety-r03-v13의 3파일을 덮은 비분할 폴더가 입력(game fba506d8). python apply_after_save.py --base R03 --out NEW 실행 후 NEW.SHA256SUMS와 SaveVis.SHA256SUMS 대조. 예전 2dd326ca 도구 중복 사용 금지. 원래 장부 또는 files에 199개 sha256/bytes 정확히 재작성한 장부 허용. 출력 장부는 재현을 위해 v13 기반으로 다시 생성하므로 별도 게시 메타는 외부 보존. 기존 선행팩 후처리는 마지막.
+실제 12 CLI 200 입력 및 73 검사 통과. 저장/index 그대로 유지. game 4434d671dca9a79aa90fc4e617cc0ecfaed0c09b57b283e826244b8678e7d5e9. QA-VIS-04 6조건, Edge 제어 시계 5180 및 링, 기존 연출 회귀 12/12 통과. 실기 별도. 미게시. ACK 요청.

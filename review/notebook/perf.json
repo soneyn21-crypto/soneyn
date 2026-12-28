@@ -1,0 +1,36 @@
+{
+ "about": "Baselines of perf-test.mjs, one per machine. 점수 = one moment of a war fight (two steps and one drawing) divided by a fixed piece of work, times 100. Lower is faster.",
+ "빌드MB": 114.4,
+ "코드MB": 6.3,
+ "파일": 476,
+ "기계": {
+  "vm · Intel(R) Xeon(R) Processor @ 2.30GHz": {
+   "pen": {
+    "점수": 26.6,
+    "보통": 4.6,
+    "잣대": 17.3,
+    "적": 1
+   },
+   "snow": {
+    "점수": 23.2,
+    "보통": 3.6,
+    "잣대": 15.5,
+    "적": 18
+   }
+  },
+  "vm · Intel(R) Xeon(R) Processor @ 2.10GHz": {
+   "pen": {
+    "점수": 30.3,
+    "보통": 4.3,
+    "잣대": 14.2,
+    "적": 8
+   },
+   "snow": {
+    "점수": 10.7,
+    "보통": 1.6,
+    "잣대": 14.9,
+    "적": 23
+   }
+  }
+ }
+}

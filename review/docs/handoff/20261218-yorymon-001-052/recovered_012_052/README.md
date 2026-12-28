@@ -1,0 +1,1 @@
+Recovered exact bytes; 41 IDs, 182 files. Historical approved, mapping_review, and recovery_mapping_unverified are separate. Latest 164-slot approval mapping not verified. Never regenerate or auto-promote candidates. No game/deployment changes.

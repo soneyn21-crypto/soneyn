@@ -1,0 +1,58 @@
+# 10 사운드·음악부 — 디테일 독립 설계 R02 (T-20261207-008)
+
+2026-12-09 KST · 19시대 신규 대표 지시 대응 · 독립 제안 30개. 출처: [대표 지시](../mailbox/all/20261209-1910_director_T-20261207-008_detail-R02-all-teams.md), [DECISIONS](../DECISIONS.md), [합동 관문](../library/00_스튜디오_운영/합동검수_관문_규칙.md). 다른 부서 R02 및 Claude R06 결론을 읽어 비교하지 않았다. 원본 수신 이후 01/14가 중복·이견을 조정한다. 수치 중 기존이라고 명시한 것 외에는 모두 **시험 제안**, 연구 효과/실측/채택 아님.
+
+## 입력 및 권한
+- 비공개 main 읽기/쓰기 권한 확인. PROTOCOL 정식 ID 목록 및 GPT 부서 대화ID에 별도 10 등록 없음. 대표가 지정한 research/10-detail-R02.md에만 독립 제안을 제출한다. mailbox 신규 작성·다른 담당 사칭 없음.
+- src/live README: v36 1796782099-9b93, game.js blob 2a9ecdbeda1de412ec21371772de5ae2b4692ef1. 18:15 통합자 수신 보고 및 18:11 v63 독립 격리 보고와 구분. 최신 게시 원본·실제 청취 미확인. 코드 관찰은 v36에 한정.
+- 현재 main 트리 MP3 경로: src/c14 76(기존46/RM30), assets/sfx-r1 7, r2 7, r3 24(기존/추가/C/선물), themes 60(56 cue/4 demo); 별도 src/live/motion/audio WAV10. 경로 출현 수이며 고유/승인/실게임 적용 수가 아님. 기존 4테마와 C·선물/재생 gate·Codex audio-relief 보존. 이번에 해당 지시에는 신규 음원 슬롯 발주가 없고 기존 실물로 우선 대응 가능하므로 신규 MP3/BGM 합성 및 중복 테스트 없음.
+- 기존 [Codex 오디오 수정](../mailbox/web-claude/20261209_codex-home_T-20261207-008_audio-relief.md), [R3](../assets/sfx-r3/README.md), [C](../assets/sfx-r3/mascot-c-r1/README.md), [테마](../assets/sfx-themes-R01/README.md), [선물 R2](../assets/sfx-r3/reward-reaction-r1/GATE-R2.md), [13 재검사](../mailbox/web-claude/20261209-1711_13-QA_T-20261207-008_forge-guide-audio-r02-retest.md) 재사용. 18:15 보고는 묶음 수신이지 모든 개별 음원의 실제 청취/적용 확인 아님.
+- 신규 관찰: v36 game.js 241/244의 동일 visibilitychange handler 중복 및 sp 250~251의 직접 destination 연결. 최신판에서 수정됐는지는 미확인; 기존 owner가 정확한 최신 원본에서 확인. 전투 정본 codex-home, UX/게시 web-claude, Android/독립 QA claude-code, 13 독립 검토·16 권리. 보호 외형/스킬/모션·경제·저장·본편 변경 금지.
+
+## 근거 키 (2026-12-09 공개 원문/초록 확인)
+- G/X105: [Xbox XAG 105](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/105) — Grounded 6개 음량 제어 예시.
+- X103: [Xbox XAG 103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103) — Grounded의 명중/피격 시각 및 촉각 보조 예시.
+- D: [Dead Cells 공식 위키 접근성](https://deadcells.wiki.gg/wiki/Assist_Mode_and_Accessibility) — 종류별 음량, 동시 소리 감소 및 우선순위 선택. 해당 게임 음색·구현 복제 아님.
+- H: [Android haptics 설계](https://developer.android.com/develop/ui/views/haptics/haptics-principles) — 빈도/중요도와 촉각 강도, 시청각 일치. [X110](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/110).
+- W: [MDN Web Audio 가이드](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_Web_Audio_API), [resume](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/resume). S: [stop](https://developer.mozilla.org/en-US/docs/Web/API/AudioScheduledSourceNode/stop).
+- L: Dixon et al., 2015, [PMID 24198088](https://pubmed.ncbi.nlm.nih.gov/24198088/), 슬롯 머신 참가자 157명, 손실에 승리 피드백을 붙이는 조건 비교. Scarfe et al., 2021 [PMID 32965629](https://pubmed.ncbi.nlm.nih.gov/32965629/), 두 실험. 냠냠디펜스 자체 표본/매출/법적 판정 아님. 소비자 오인 방지에만 제한적으로 참고. 유료 설계는 조건부이며 16의 법률·실거래 검토 전 승인 없음.
+- G/D는 실제 비교 기능이 확인된 범위만 사용; 특정 거래/합성/배속 등의 직접 비교 미확인 행은 해당 기능이 존재한다고 주장하지 않음. 수치 최적값은 14 플레이테스트와 13 기기 검사에서 수정.
+
+## 30개 독립 제안
+공통 비용: 외부 샘플·유료 API/추가 결제 없음; 표의 0원은 추가 구매/API 비용만, 작업 인력·기기 보유 및 실제 런타임 비용은 미확인. 실제 신규 음원 제작은 슬롯 확인 후 기존 독자 합성 소스·권리·SHA256·PCM/압축 파일 검사로 수행. 후보 단계에서 본편 변경 없음.
+
+| ID | 태그 | 구현/수치 | 왜/근거 | 비교작·한계 | 현재 실물/상태 | 필요 코드·에셋·담당 | 비용 | 우선순위 | 재현·완료선 |
+|---|---|---|---|---|---|---|---|---|---|
+| 10-01 | [편의] | 홈 첫 탭에서만 unlock; resume 성공 후 BGM 1회, 실패하면 다음 유효 탭 재시도 | 예상치 못한 소리·무음 고착 방지; W | G 설정 / W 웹 차이 | v36 game.js:232 au() Promise 미대기; 최신 미확인 | web-claude au·상태기계, 신규 음원 0 | 0원; Promise 1개 | P0 무음/자동재생 | 13 iOS/Android 신규 접속·차단·실패→재탭, BGM 중복0 |
+| 10-02 | [편의] | 전체 음소거와 BGM·전투·UI 독립 0~100% 게인; 0에서는 완전 무음 | 청각 피로 조절; X105 | G 6개 슬라이더 | v36 game.js:237,245,251 M.mute/vb/vs/sndCat 존재; UI 최신 미확인 | 07/웹 Claude 기존 설정 연결, 게인 버스; 저장 형식 변경 없음 | 0원; 노드 소수 | P1 사용자 선택 | 13 슬라이더 0/50/100, mute ON 후 잔향까지 50ms 이내 종료(제안) |
+| 10-03 | [편의] | 백그라운드/전화/화면 잠금 시 stop·예약 무효화; 복귀 때 BGM 1개, 옛 SFX 0 | 원치 않는 재생·중첩 방지; W,S | G 독립 소리 설정; OS 중단은 별도 비교 | v36 game.js:241,244 동일 visibilitychange 두 번 확인; 최신판 미확인 | web-claude/12 수명주기 단일 담당, 기존 중복 listener 정리 후보 | 0원; listener 1개 | P0 유령 소리 | 13 숨김→복귀 20회·전화·잠금·회전; 핸들 수/소급0 |
+| 10-04 | [편의] | 로딩 fetch·decode 실패 finally 해제, 다음 유효 이벤트에 한정 1회 retry(제안); 지난 소리는 미재생 | 소리 유실 방지; W | G SFX 옵션; 네트워크 구현 직접 비교 없음 | v36 core60.js preload loading 미해제; Codex 기존 수정 후보 | codex-home 기존 audio-relief/core60.js 재사용, web-claude 통합 | 0원; 재시도 최대1 | P0 오디오 고착 | 13 HTTP404·decode reject·뒤늦은 완료 후 새 cue만 재생 |
+| 10-05 | [편의] | 테마 변경 전 이전 미리듣기 stop; 새 테마 decode 성공 후 원자적 전환; 실패 시 이전 선택 보존 | 조작 결과 예측 가능; W,S | D 사운드 사용자화; 테마 자체 비교 아님 | themes R01 4×14+데모, 전환 규칙만 존재 | web-claude 07 기존 테마 슬롯, R01 원본 재사용 | 0원; 선택 1세트 91008B 기록 | P1 음색 혼용 | 13 A→B→A 연타·실패·닫기·mute; 이전 소리 0 |
+| 10-06 | [편의] | 테마 30초 데모는 명시적 미리듣기만, 한 번에 1개·정지 가능; 전투 preload 제외 | 불필요한 통신·소음 절약; W | G 사용자가 사운드 제어; 데모 직접 비교 없음 | themes R01 demo_30s.mp3 4개 존재 | 07/웹 Claude 기존 DEMO-CUES 활용; 새 음원0 | 0원; 요청시만 다운로드 | P1 용량/편의 | 13 미선택 데모 네트워크0, 닫기/전환에서 50ms fade(제안) |
+| 10-07 | [편의] [재미] | 진동 독립 OFF/ON; 지원 확인 후 실제 성공 탭 10~20ms 수준(제안), 스크롤 연속진동 금지 | 저자극·촉각 일관성; H,X110 | G 피격/명중 촉각 보조 X103 | 현재 진동 실제 동작 미확인 | 12/07 native 상수 우선, 웹 미지원 무진동; 권리 외부샘플0 | 0원; 하드웨어 지원 조건 | P1 접근성 | 13 OFF/무지원/절전·Android 실기; 소리만으로 성공 여부 의존하지 않음 |
+| 10-08 | [편의] | 경고·위험·준비완료는 음향과 HUD 텍스트/아이콘 1:1, mute/무진동에서도 동일 시점 | 청력·조용한 장소 배려; X103 | G 피격·명중 화면 지표 | core60 danger + banner 확인, 전체 연결 미확인 | 07/09/11 이벤트를 구독만; 기존 warning | 0원; 추가 파일0 | P1 필수 정보 | 13 mute+저자극에서 위험 원인/대응 설명 가능, 누락0 |
+| 10-09 | [편의] [재미] | UI 클릭 cue 60~100ms, 입력 승인 뒤 1회(제안); disabled·중복은 무음 또는 중립 안내 | 성공 오인 감소; H,X103 | G UI 별도 볼륨 | themes ui_tap 존재; 실제 호출 미확인 | 07/웹 Claude 승인 이벤트→ui_tap 기존 파일 | 0원; 기존 파일 | P1 반복소음 | 13 disabled/drag/연타 20회, 승인 횟수와 일치 |
+| 10-10 | [편의] | 오류는 짧은 중립 cue 1회, 같은 오류 500ms cooldown(제안); 소환 실패에 승리음 금지 | 실패 의미 명확; X103,L | G 시각적으로 피격/명중 구분; 거래 비교 없음 | core60 smartSum warn, mergeAt 실패 성공음 과거 결함 | Codex audio-relief 및 SFX.warn 재사용 | 0원; cooldown map | P0 결과 혼동 | 13 만석·재화 부족·취소 성공음0, 오류 이유 보임 |
+| 10-11 | [재미] [편의] | 일반 공격 같은 종류 70ms 최소 간격(제안; 기존 shot .07), 3배속에도 wall-clock 기준 | 반복 피로·타격 가독성; D | D sound reduction/priority | v36 SFX.shot .07 gap 확인 | 11/Codex sp 기존 gap, 낮은 우선순위 | 0원; 기존 cue | P1 밀집전투 | 13 1/2/3배속 60초 trace, 간격 위반0 |
+| 10-12 | [재미] | 명중 cue는 실제 피해 이벤트에서 시작, 화면 명중과 ±50ms 목표(제안), 빗나감은 hit0 | 시청각 인과감 가설; H,X103 | G 명중 시각/촉각 보조 | 08/11 승인 타이밍 계약; 최신 실제 명중 미확인 | 08/11/09 이벤트 ID, 10 기존 hit cue; 판정 수정 금지 | 0원; 기존 음원 | P1 손맛 | 13 판정 log+영상/오디오 타임코드, 명중 없는 음0 |
+| 10-13 | [재미] | 일반/정예 처치 cue 차별, 같은 frame 일반 처치 최대1, 정예 우선(제안) | 군중 속 중요한 성취 구별; D | D 적/무기 소리 분리 및 우선순위 | R3 kill 2종 후보; 적용 미확인 | 11 existing kill event→R3 2종, 적 분류 추가 금지 | 0원; R3 재사용 | P1 과밀 | 13 동시 일반20+정예1, 정예 cue1·일반≤1 |
+| 10-14 | [재미] [편의] | 보스 실제 등장 1회; 위험 경고와 겹치면 우선권/동일 경고 중복 제거 250ms(제안) | 위험 인지·불필요 경보 방지; D,X103 | D 우선순위/ G 위험 시각 지표 | R3 boss 및 core60 danger 후보 | 11/Codex boss event→기존 cue, HUD 07 | 0원; 파일0 | P1 위험 가독 | 13 boss+danger 동시, 동일 사건 중복0, 다른 실제 위험은 HUD 유지 |
+| 10-15 | [재미] | 카드 열기와 선택은 두 종류, 실제 열림/선택 확정 각각 1회; 닫기/중복 선택 무음 | 선택과 결과를 분리; X103 | G 시각 행동 결과; 카드 기능 비교 없음 | core60 cards_reveal/card_confirm 존재 | web-claude 기존 R1, 카드 재화 변경 없음 | 0원; 파일0 | P1 첫판 | 13 열기→취소/확정/연타, 이벤트 로그 일치 |
+| 10-16 | [재미] | 일반·연쇄 합성·별 승급은 실제 결과 종류 하나만, 동일 receipt당 1회 | 성과 명확; X103,L | G 명중 결과 구별; 합성 직접 비교 없음 | themes merge/chain_merge, core60 merge 후보; Codex 기존 성공음 수정 | codex-home authoritative 결과→기존 음원, 중복 core60 차단 | 0원; 파일0 | P0 실패 성공음 | 13 실패/드래그/자동/별 상승/연쇄 각각 성공 결과와 일치 |
+| 10-17 | [재미] [지갑] | 소환 결과 g0~1/g2~3/g4+ cue 하나; 강림 우선, 결제 경로에 따른 음량 가산0 | 등급 이해와 금액 압박 분리; L(전이 가설) | G 카테고리 제어; 유료 소환 직접 비교 없음 | themes 등급 3종, R3 5종, 채택 미확인 | 웹 Claude/11 하나의 테마 정책, 16 유료 가정 검토 | 0원; 후보 재사용 | P1 등급/소비 혼동 | 13 무료·가상 유료 동일 등급 같은 cue/gain, 실패0 |
+| 10-18 | [재미] | 첫 변신은 실제 모델/등급 변화 확정에서 first_evolve 1회; VFX 프레임만으로 발화 금지 | 기대와 실제 보상 일치; H,X103 | G 명중 결과 시각화; 변신 직접 비교 없음 | core60 firstEvo에서 snd 존재 | 08/11 기존 이벤트, R1 음원; 외형 보호 | 0원; 파일0 | P1 손맛 | 13 변신 없음/실패/재진입 소급0, 실제 변화1회 |
+| 10-19 | [재미] [편의] | C 기술 준비는 실제 선행하는 경우만, 첫 유효 pulse 임팩트 1회·후속 pulse별 1회·마무리≤1; 4 게임초 종료(기존 후보) | 대표기술 위엄과 실제 피해 정합; H,D | D active skills 우선순위 | mascot-c-r1 7종+gate 21/21 기록 | 11/08 기존 판정→C gate; 소다 미확정 유지 | 0원; 기존 7종 | P1 고유기술 | 13 1/3배속·무대상·취소·배속변경 실제 로그, deadline 초과0 |
+| 10-20 | [재미] [편의] | BGM 홈↔전투 전환 200~400ms crossfade(제안), 최대 2트랙 한시 재생; 루프 이음새와 회전시 중단 점검 | 장면 일관감/피로 감소 가설; W | G 음악 독립 제어; crossfade 직접 비교 없음 | v36 bgm(mode) 존재, R2 후보·기존 BGM 권리/채택 미확인 | web-claude 현재 승인 트랙만, 16 권리 선행; 새 BGM 미발주 | 0원 도구; 이중 decode 메모리 실측 | P1 일관감 | 13 20 전환·회전·mute; 트랙 누수0, PCM loop/실청 |
+| 10-21 | [편의] [재미] | 전역 동시 발음 제안 8 voices(일반≤4, UI≤2, 위험/고유기술 예약2), 오래된 일반음 fade 15ms | 과밀·클리핑 예방; D | D sound reduction/priority | v36 sp 직접 destination 연결; 전역 cap 최신 미확인 | web-claude/codex 믹서 후보, 기존 gain 우선 | 0원; active handle≤8 | P1 밀집/CPU | 13 3배속 최대 부하, cap 위반0, 중요 cue 누락0 |
+| 10-22 | [편의] [재미] | master peak 목표 -1dBFS 이하, PCM clip≥1 count0(제안); 사용자 볼륨 최대·BGM 포함 1/3배속 | 왜곡·청취 피로 방지; D,W | D priority/reduction | R3 모의 -5.60/-5.91dBFS BGM 제외, 실제 혼합 미확인 | 통합자 mix bus/limiter 선택; 승인 음원별 gain 먼저 | 0원; limiter CPU 조건 | P1 품질 | 13 OfflineAudioContext+실기 캡처 3배속, peak/clip/노드·CPU 측정 |
+| 10-23 | [편의] [재미] | 배속은 이벤트 밀도만 변경, 음악·UI playbackRate=1; C deadline wall-clock 환산 | 고속 플레이에서 과장된 음높이/잔향 방지; D,W | D sound reduction; 배속 직접 비교 없음 | C README 계약, v36 sp rate 인자 확인 | 11 배속 이벤트, 웹 Claude 재생률 유지; 승인 음색 미변경 | 0원; 기존 코드 | P1 배속 | 13 1↔3 연속, 음 길이/피치 비교·취소 후 old0 |
+| 10-24 | [편의] | 휴대폰 작은 스피커·이어폰·mono에서 위험/버튼/성공을 구별, 방향·저역만으로 정보 전달 금지 | 기기·청력 다양성; X103,X105 | G 소리와 시각 보조 | R3 32kHz mono, 실제 스피커 미청취 | 10 기존 파일 EQ 비교 후보만, 13 실제 기기 | 0원 도구; 기기 보유 조건 | P1 접근성 | 13 실폰/이어폰/mono 동일 cue 3종 식별; 14 5명 탐색표본(제안) |
+| 10-25 | [재미] [지갑] | 승리·패배는 실제 결과 확정 1회; 패배/중도종료/부분 환급에 승리 팡파레 금지 | 손실을 승리처럼 표현하지 않기; L 연구 n157 | G 시각적 결과 피드백; 정산 직접 비교 없음 | themes victory/defeat, R3 win 후보 | 11/웹 Claude 실제 결과 값 매핑, 경제 불변; 16 검토 | 0원; 기존 파일 | P0 결과 기만 | 13 승리/패배/포기/환급 case, 잘못된 victory0 |
+| 10-26 | [지갑] [편의] | 구매 감사는 지급·영수증 확인 이후 1회; 취소/실패/복원에서 구매 축하0, 복원은 중립 상태 | 거래 사실과 소리를 일치; L | G 음량 사용자화; 결제 사례 직접 비교 없음 | themes purchase_thanks 후보; 실제 결제 경로 미검증 | 12/03 상태만 전달, 16 조건부 법 검토; 새 결제 금지 | 0원; 가상 receipt만 | P0 유료 가정 | 13 stub 승인/거절/중복/복원/지연, 성공1 실패0 |
+| 10-27 | [지갑] [재미] | 무료·유료 선물/보상 같은 유형에 동일 음색·gain·duration, 발신액에 비례한 강조 금지 | 무료 사용자도 동등한 정서 경험 가설; L | G 볼륨 제어; 선물 직접 비교 없음 | reward-reaction-r1 3종, themes gift_open/thank_you | web-claude gate R2 재사용, 16 향후 유료 검토 | 0원; 파일0 | P1 공정감 | 13 동일 유형 무료/가상유료 파라미터 동일, 실제 구매 미실행 |
+| 10-28 | [지갑] [편의] | 연성 무료 지급은 실제 배치 성공 이후 jack 1회; 만석/취소/부족에 지급음0, 상점 유도음 없음 | 무료 경로의 성공을 정확히 알림; X103,L | G 시각적 결과 보조; 연성 직접 비교 없음 | forge free R02 독립 대역8/8; 실제 적용 미확인 | 총괄 기존 R02→web-claude SFX.jack, 경제/저장 건드리지 않음 | 0원; 신규 파일0 | P0 중복/거짓 지급 | 13 만석→공간 확보→성공1→재탭0, 실제 재화/배치 확인 |
+| 10-29 | [지갑] [편의] | 뽑기/상점 모달 닫기·skip 후 예약 음악/진동 즉시 취소; 구매 재촉/near-miss 전용 cue 없음 | 강압 없는 이탈권; L,S | G 사용자 소리 제어; 상점 비교 없음 | reward gate R2 독립11/11, 호스트 미확인 | 웹 Claude/07 기존 토큰/stop 재사용, 16 조건부 심사 | 0원; 파일0 | P0 취소 후 발음 | 13 pause/skip/close/ABA/늦은 decode, old0; 실구매 없음 |
+| 10-30 | [지갑] [편의] | 음원/음악별 원본 SHA256·편집 소스·권리·사용 슬롯을 일치, 미확인 원본 출시 후보 보류; 승인 원본 삭제 금지 | 불필요한 비용·교체 방지 및 정당한 제작자 권리; 16 내부 권리 검토 | D/G 기능 비교에 음원 자체를 복제하지 않음 | c14 76 MP3(46+30), motion WAV10, core60 7 제작근거 확인 이전 회차; 실제 v63 권리 미확인 | 01/16 권리 회수, 10 자체 합성 대체는 슬롯 확정 이후, 웹 Claude 선택 | 0원 추가과금; 권리회수 인력 미정 | P0 상업권리 | 16 파일별 원작/배포 범위·해시, 13 실제 빌드 슬롯 대조; 불명확 PASS 금지 |
+
+## 인계 및 합의 상태
+홈 01~06/09, 전투 HUD 07~08/10~14/21~24, 캐릭터 18~19, 덱 15~17, 뽑기·상점 25~29, 공통 20/30 순서에 연결. P0 후보를 발견해도 기존 수정 책임과 최신 베타를 유지. 01/14의 R06 대조, 16의 [지갑] 심사, 13/07/04 및 별도 AI 전원 독립 결론과 재검수·전원 동의 전 최종 채택 없음. 실제 발음 수/피크/클리핑/취소·1/3배속은 현재판에서 다시 재현해야 하며, 이번 문서는 시험 명세이지 실행 증거가 아니다. 실제 수신, 검수, 적용, 청취 미확인.

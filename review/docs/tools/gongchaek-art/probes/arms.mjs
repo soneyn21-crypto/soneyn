@@ -1,0 +1,11 @@
+// 모든 외형을 서 있을 때·탔을 때 크게 그려 팔이 어깨에 붙었는지 본다: node arms.mjs <out> [url]
+import {createRequire} from 'node:module';import fs from 'node:fs'
+const {chromium}=createRequire('/home/claude/work/game/x.js')('playwright-core')
+const [out='/tmp/ui/arms.jpg',url='http://127.0.0.1:9047/index.html',only='']=process.argv.slice(2)
+const b=await chromium.launch({executablePath:process.env.CHROME}),p=await(await b.newContext({viewport:{width:412,height:801}})).newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)))
+await p.goto(url);await p.waitForTimeout(1500);await p.evaluate(()=>{owner.asked=true;document.querySelector('#enter').click()});await p.waitForTimeout(800)
+const r=await p.evaluate(async only=>{let ids=coatIds.slice();if(only)ids=ids.filter(i=>only.split(',').includes(i));for(const i of ids)await warmCoat(i);await new Promise(r=>setTimeout(r,2500))
+ const ALL=[[false,0,-.72,"han",0],[false,0,.9,"moon",0],[false,0,-2.2,"moon",.8],[true,0,-.72,"han",0],[true,8,.35,"moon",0],[true,8,-2.2,"han",.8]];const C=300,cols=6,cv=document.createElement('canvas');const cells=ids.length*6;cv.width=C*cols;cv.height=C*Math.ceil(cells/cols);const g=cv.getContext('2d');g.fillStyle='#faf7eb';g.fillRect(0,0,cv.width,cv.height);let n=0;const wait=ms=>new Promise(r=>setTimeout(r,ms))
+ for(const id of ids)for(const [m,h,ang,W,co] of ALL){Object.assign(state,{mount:m,horse:h,equippedSkin:id,showSkin:true,equippedWeapon:'bloodmoon' in {}?'':state.equippedWeapon,master:true});const st=getStats();const draw=()=>{g.save();g.beginPath();g.rect(n%cols*C,Math.floor(n/cols)*C,C,C);g.clip();g.clearRect(n%cols*C,Math.floor(n/cols)*C,C,C);g.fillRect(n%cols*C,Math.floor(n/cols)*C,C,C);g.translate(n%cols*C+C*.45,Math.floor(n/cols)*C+C*(m?.46:.55));const k=m?2.7:3.4;g.scale(k,k);person(g,st.skin.look,0,W,0,0,{angle:ang,length:.8,width:.9,coil:co,stride:.3,sign:1,trail:0,echo:0,critical:false},"none","bare");g.restore()};draw();await wait(m?120:20);draw();g.save();g.fillStyle='#000';g.fillText(id+(m?' 탈것'+h:''),n%cols*C+4,Math.floor(n/cols)*C+12);g.restore();n++}
+ return cv.toDataURL('image/jpeg',.88)},only).catch(e=>'FAIL '+e.message)
+if(r.startsWith('FAIL'))console.log(r);else fs.writeFileSync(out,Buffer.from(r.split(',')[1],'base64'));await b.close()

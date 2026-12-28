@@ -1,0 +1,5 @@
+import {createRequire} from 'node:module'
+const {chromium}=createRequire('/home/claude/work/game/x.js')('playwright-core')
+const b=await chromium.launch({executablePath:process.env.CHROME});const p=await(await b.newContext({viewport:{width:390,height:760},hasTouch:true})).newPage();p.on('pageerror',e=>console.log('ERR',e.stack?.slice(0,300)))
+await p.goto('http://127.0.0.1:9047/index.html');await p.waitForTimeout(1800)
+console.log(await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),o=[],s=document.querySelector('#ownerProduct');o.push(s.options.length);for(const v of ['hobaek','look:jadeCrane','cut:bolt','mount:26','16']){s.value=v;document.querySelector('#ownerBuy').click();await w(500);document.querySelector('[data-pay=approve]')?.click();await w(1200);const u=document.querySelector('#unveil');o.push(v+' '+(u?u.querySelector('h3').textContent:'없음'));if(u){u.click();await w(1600);(u.querySelector('.keep').hidden?u.querySelector('.take'):u.querySelector('.keep')).click();await w(500)}}return o.join('\n')}));await b.close()

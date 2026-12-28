@@ -1,0 +1,72 @@
+import {chromium} from "playwright-core"
+import assert from "node:assert/strict"
+import {pathToFileURL} from "node:url"
+const b=await chromium.launch({channel:process.env.PW_CHANNEL||(process.platform==="win32"?"msedge":undefined)})
+try{
+ for(const width of [320,390]){
+ const p=await b.newPage({viewport:{width,height:width===320?640:844},isMobile:true,hasTouch:true})
+ const errors=[]
+ p.on("pageerror",e=>errors.push(e.message))
+ await p.goto(process.argv[2]||pathToFileURL("notebook_game.html").href)
+ await p.tap("#enter")
+ await p.tap("#gear")
+ await p.waitForTimeout(480)
+ assert(!await p.isVisible("#smith"))
+ await p.evaluate(()=>{state.ownedWeapons.add("moon");state.upgrades.moon=10;renderShop()})
+ const info=p.locator('[data-item=moon]+.gearInfo')
+ await info.tap()
+ assert.match(await p.innerText(".paperInfo[open]"),/오관참.*4.0%/)
+ assert.equal(await p.evaluate(()=>state.equippedWeapon),"han")
+ await p.tap(".paperInfo[open] button")
+ await p.tap('[data-item=moon]')
+ assert.equal(await p.evaluate(()=>state.equippedWeapon),"moon")
+ await p.screenshot({path:"test-bag"+width+".png"})
+ await p.tap(".shop-panel > .gearInfo")
+ assert.match(await p.innerText(".paperInfo[open]"),/체력/)
+ await p.screenshot({path:"test-info"+width+".png"})
+ await p.tap(".paperInfo[open] button")
+ await p.tap("[data-fold=smith]")
+ assert(await p.isVisible("#smith"))
+ await p.tap("[data-fold=gearFold1]")
+ assert(!await p.isVisible("#smith"))
+ assert(await p.isVisible("[data-tune]"))
+ await p.tap("[data-tab=shields]")
+ assert(!await p.isVisible("[data-tune]"))
+ await p.tap("[data-tab=horses]")
+ await p.tap("#store")
+ await p.waitForTimeout(480)
+ await p.screenshot({path:"test-horses"+width+".png"})
+ for(const [tab,total] of Object.entries({weapons:32,armor:25,skins:31,parts:30,shields:13,trails:6,horses:17})){
+   await p.tap("[data-tab="+tab+"]")
+   const order=await p.locator(".item-card").evaluateAll(cards=>cards.map(c=>Number(c.dataset.grade)))
+   assert.equal(order.length,total)
+   const tiers=await p.locator(".item-card").evaluateAll(cards=>[...new Set(cards.map(c=>c.dataset.series))].map(series=>cards.filter(c=>c.dataset.series===series).map(c=>Number(c.dataset.grade))))
+   for(const group of tiers)assert.deepEqual(group,[...group].sort((a,b)=>a-b))
+   assert.equal(await p.locator(".gradeHeading").count(),tiers.reduce((sum,v)=>sum+new Set(v).size,0))
+   if(width===390&&["armor","skins","horses","weapons"].includes(tab)){
+     const target={armor:"[data-item=flamecoat]",skins:"[data-item=guise7]",horses:"[data-mount='9']",weapons:"[data-item=crescent]"}[tab]
+     await p.locator(target).evaluate(e=>e.scrollIntoView({block:"center"}))
+     await p.screenshot({path:"test-expand-"+tab+".png"})
+   }
+ }
+ await p.tap("[data-mount='1']")
+ assert.equal(await p.evaluate(()=>state.mount),false);await p.tap("#closeOrder")
+ await p.evaluate(()=>state.coins=1400)
+ await p.tap("[data-mount='1']");await p.click('#confirmBuy');await p.click('#wearNow')
+ await p.reload()
+ assert.deepEqual(await p.evaluate(()=>[state.coins,state.horse,state.mount,active("mount")]),[150,1,true,true])
+ await p.tap("#enter")
+ await p.tap("#gear")
+ await p.tap("[data-tab=horses]")
+ await p.tap("[data-mount='1']")
+ assert.equal(await p.evaluate(()=>state.mount),false)
+ await p.tap("[data-mount='1']")
+ assert.equal(await p.evaluate(()=>state.coins),150)
+ await p.evaluate(()=>localStorage.setItem("notebook.duel.v1",JSON.stringify({unlocked:261,horse:3,mount:true})))
+ await p.reload()
+ assert.deepEqual(await p.evaluate(()=>[...state.ownedHorses,active("mount")]),["0","1","2","3",true])
+ assert.deepEqual(errors,[])
+ await p.close()
+ console.log(width,"gear OK")
+ }
+}finally{await b.close()}

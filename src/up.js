@@ -1003,12 +1003,13 @@ function pz_shadow(c){const cl=(SAVE.clear||{}).pz_shadow||0,set=SHSETS[cl%SHSET
     const d=E('div','shd',`<img src="${SP[k]}" alt="">`,stage,{left:x+'px',top:y+'px',width:sz+'px',height:sz+'px'});sh[k]=d});
   const order=shuf(ks.slice());let idle=0;
   order.forEach((k,i)=>{const hx=(i+.5)*W()/n,hy=H()-TH/2;const p=E('div','shp',`<img src="${SP[k]}" alt="">`,stage,{left:hx+'px',top:hy+'px',width:psz+'px',height:psz+'px'});
-    p.onpointerdown=e=>{if(p.dataset.done)return;e.preventDefault();p.setPointerCapture(e.pointerId);idle=0;S.tap();p.style.transition='none';p.style.width=p.style.height=Math.max(psz,sz*.9)+'px';
+    sh[k].dataset.sk=k;p.dataset.hto=`.shd[data-sk="${k}"]`;p.onpointerdown=e=>{if(p.dataset.done)return;e.preventDefault();p.setPointerCapture(e.pointerId);idle=0;S.tap();p.style.transition='none';p.style.width=p.style.height=Math.max(psz,sz*.9)+'px';
       p.onpointermove=m=>{p.style.left=m.clientX+'px';p.style.top=m.clientY+'px'};
       p.onpointerup=p.onpointercancel=m=>{p.onpointermove=null;const d=sh[k].getBoundingClientRect(),cx=d.left+d.width/2,cy=d.top+d.height/2;
         if(Math.hypot(m.clientX-cx,m.clientY-cy)<sz*.55){p.dataset.done=1;p.style.transition='left .2s,top .2s';p.style.left=cx+'px';p.style.top=cy+'px';c.after(()=>{p.remove();sh[k].classList.remove('hint');sh[k].classList.add('ok')},200);ok.add(k);S.ding();fx(cx,cy-sz*.3,'✨',40);
           if(ok.size===ks.length){S.cheer&&S.cheer();say('그림자를 다 찾았어요!');ks.forEach((q,j)=>c.after(()=>{sh[q].classList.remove('ok');void sh[q].offsetWidth;sh[q].classList.add('ok')},300+j*120));c.after(()=>win('그림자 박사님이에요!'),1800)}}
         else{const near=Object.entries(sh).find(([q,el])=>{const r=el.getBoundingClientRect();return Math.hypot(m.clientX-r.left-r.width/2,m.clientY-r.top-r.height/2)<sz*.55});if(near)S.boing();p.style.transition='left .3s,top .3s,width .3s,height .3s';p.style.left=hx+'px';p.style.top=hy+'px';p.style.width=p.style.height=psz+'px'}}}});
+  const hnt=()=>{const l=[...stage.querySelectorAll('.shp')];l.forEach(e=>e.classList.remove('hnt'));const p=l.find(e=>!e.dataset.done);p&&p.classList.add('hnt')};c.every(hnt,700);
   c.every(()=>{if(++idle>=8){idle=0;const k=ks.find(q=>!ok.has(q));if(k){sh[k].classList.add('hint');say('이 그림자는 누구일까요?')}}},1000)}
 const STKBG=[['h_yard','마당'],['h_play','놀이방'],['h_living','거실'],['pbkit','주방']];
 function stickers(c){SAVE.stb=SAVE.stb||{};let cur=SAVE.stbCur&&SP[SAVE.stbCur]?SAVE.stbCur:STKBG.find(b=>SP[b[0]])[0];

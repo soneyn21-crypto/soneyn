@@ -1,5 +1,0 @@
-QA-VIS-04 수정 후보. PackB game 73f7c5cb… 바로 뒤 python apply_visual.py --base PackB --out NEW 실행. NEW.SHA256SUMS를 Vis5.SHA256SUMS와 대조. 전 파일 200개 정확 일치 필요. game 2dd326ca645358221d4fa1d5f68db9e272f0d64d6e50113a5fcc62d8c202113f. 변경 game.js 및 beta-build-manifest.json만. 구 11 R4·09 결합 도구 중복 적용 금지.
-
-11 지연 표시 두 곳에 공통 시계 하나, 09 정지 중 아틀라스 시간 정지와 링 우선순위 유지. 기존 paused 대입을 전역 접근자로 관찰해 RAF 사이 전환도 누적. visibility/page/freeze와 중첩 시 모두 해제돼야 진행. 후속 코드에서 paused 재선언 금지. 배속과 무관한 표시 시간. 저장 변경 없음.
-
-node vis.cjs NEW 실행. 구 R4에는 --old 추가. 180 예약, 50 진행, 5000 무프레임 뒤 복귀. 구판 5066 즉시 발동 재현. 수정판 5066·5179 미발동, 5180 단 한 번. 정지/숨김/중첩/page/freeze 및 판 교체 폐기 통과. Edge 실제 로드 후 제어 시계로 5180 및 저사양 링 5개·영웅 우선 확인. node edge.cjs 기존browser.cjs NEW. node reg.cjs 기존하네스폴더 R4 NEW 로 1·3배속/저·일반/정상·정지·판 교체 12조건 통과. 즉발 동결·기력·쿨타임·난수 동일. 실제 휴대폰 백그라운드 복귀는 13 독립 재검수 요청. QA 차단 해제 및 게시 판단은 담당자에게 유지. ACK 요청.

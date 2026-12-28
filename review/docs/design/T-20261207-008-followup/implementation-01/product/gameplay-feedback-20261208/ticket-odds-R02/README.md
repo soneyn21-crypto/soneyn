@@ -1,3 +1,0 @@
-16 출시 준비 V12-GACHA-ODDS-UI-IMPLEMENTATION-SPEC-R02 기준, 현재 SaveVis 200 전용. python apply_odds.py --base SaveVis --out NEW 후 Odds4.SHA256SUMS 대조. game 4434d671 유지. home 5cc7f231… 및 내부 장부만 변경. 다른 패치가 앞서면 강제하지 말고 home 표시 함수만 재기준. web-claude 작성·게시권 유지. 미게시. 07/13/16 검수 ACK 요청.
-캡슐 일반·고급 및 상점 권종/보석 행, 카드 개별값, 조합·전투 도움말. 실제 GACHA·UD·GPITY 등 읽기. 9등급 60행, 비밀 이름 보호. 고급 확정 99/1. 연속은 매회 갱신. 잘못된 데이터는 상세 오류 안내, 구매 차단 정책은 표시 전용 범위 밖. 실제 돈 결제 없음.
-[비공개]

@@ -1,4 +1,0 @@
-# 07 중성향 UI R02 · T008 · 2026-12-09 10:38 KST
-web-claude 직접 위임 4종. 최신 v33 1796780290-9537 README, home-skin 46856de1, director 1026 rail 5a5d2a3 기준. v32 보고의 navy #1d3557 / gold #e9c46a / mint #2ec4b6 / orange #ed8b32, deep #0e2037, white #fff. 9-slice info-panel 원본 48px 사방, CSS 24px border-image-width, stretch fill. 작은 패널은 단순 테두리. 모험 버튼 글자는 실제 DOM, 그림에는 칼/방패만. R02 정산 색 보정만, R01 홈 레이아웃 재적용/observer 추가 금지. 04 1002 기존10+신규14 아이콘은 재사용하고 고유 등급·일반/고급권 식별색 보존, 프레임/그림자 통일. 원화 일괄 색변환 금지.
-- PNG 4개 개별 RGBA 크기, 투명 모서리, 중앙 알파 재개봉 확인. 실제 게임 적용/실폰/독립 QA 미확인.
-- **바이너리 전달 차단**: Dropbox /NyamPrivateOps01/UI_R02/ 경로 없음. ZIP은 현재 07 채팅 생성 실물로 제공, GitHub에는 CSS와 로컬 PNG 장부만 등록. CSS는 원래 ZIP CSS와 기능 동등한 축약본, 서로 동일 바이트 아님. PNG 입고 전 활성화 금지. 다음 담당 web-claude는 이 폴더 PNG가 실제 입고된 뒤 같은 폴더 CSS를 기존 rail/result 뒤 로드하고 html.ny07-neutral-r02 opt-in. 원화 미입고 시 기존 표시 유지. 새 observer, 레이아웃 덮어쓰기, 본편 병합, 배포 없음.

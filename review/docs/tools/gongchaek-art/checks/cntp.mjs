@@ -1,0 +1,4 @@
+import {createRequire} from 'node:module'
+const {chromium}=createRequire('/home/claude/work/game/x.js')('playwright-core')
+const b=await chromium.launch({executablePath:process.env.CHROME});const p=await b.newPage();p.on('pageerror',e=>console.log(e.message.slice(0,100)));await p.goto('http://127.0.0.1:9047/index.html');await p.waitForTimeout(3000)
+console.log(await p.evaluate(()=>{owner.asked=true;document.querySelector('#enter').click();window.requestAnimationFrame=()=>0;Object.assign(state,{mode:'solo',unlocked:650,difficulty:0});let c=[],m=[],crowd=0;for(let n=25;n<=campaignEnd;n++){const l=!!page(n).officer;state.stage=n;afterKO=undefined;deployNext();if(device.open)device.close();if(!state.crowd)continue;crowd++;if(heroPage(n,l)&&storyCrew(n,front(n),l).length&&!missions.has(n)&&!planAt(n)&&!siegeMissions[n])(l?c:m).push(n)}return crowd+' crowd; ordinary '+m.length+' '+m.slice(0,60)+' chief '+c.length+' '+c}).catch(e=>e.message.slice(0,300)));await b.close()

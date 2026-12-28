@@ -1,0 +1,107 @@
+{
+ "about": "What the game is made of. Every source file belongs to exactly one part; map.mjs stops the build when one does not. ties = parts that must be looked at together although no import shows it. look = where to see it. test = what proves it.",
+ "parts": {
+  "상품 장부": {
+   "files": "goods tariff products",
+   "ties": "상점 무기 외형 베기 결제",
+   "look": "/tmp/goods.png",
+   "test": "goods-test till-server-test screens-test"
+  },
+  "상점": {
+   "files": "shop shopPlan shelves bundle setPreview effectShop effectPreview effectLoadout wardrobe patron purse gifts unveil currency cost album schools parcel postbox invite backup fetchArt revive",
+   "ties": "상품 장부 결제",
+   "look": "상점 네 칸(명검, 외형, 베기, 특별)",
+   "test": "goods-test till-test screens-test"
+  },
+  "결제와 복원": {
+   "files": "checkout receipts payment onestore benefits",
+   "ties": "상품 장부",
+   "look": "특별 칸의 구매 복원",
+   "test": "till-test till-server-test onestore-test store"
+  },
+  "무기": {
+   "files": "armament armorArt bladeDimensions bladeInk masterSteel techArms techSteel forge gearInk signature myth swordqi forms affinity equipmentInk shieldArt relics registry spoils",
+   "ties": "상품 장부 탈것 소리와 진동",
+   "look": "/tmp/goods.png",
+   "test": "goods-test regression screens-test"
+  },
+  "외형": {
+   "files": "coats moonlight aura warrior master castArt penFigure lineHelm riderCuts ensemble regalia stationery sheetImage",
+   "ties": "상품 장부 탈것",
+   "look": "/tmp/goods.png 의 걷기와 탈것 칸",
+   "test": "goods-test screens-test"
+  },
+  "베기": {
+   "files": "slashes fury edges trails wake legendTrail release arcSheets fxSheets effectInk effectPaper acts",
+   "ties": "상품 장부 무기",
+   "look": "/tmp/goods.png 아래 다섯 줄",
+   "test": "goods-test regression screens-test"
+  },
+  "탈것": {
+   "files": "folded riding steeds",
+   "ties": "외형",
+   "look": "/tmp/goods.png 의 탈것 칸",
+   "test": "goods-test screens-test"
+  },
+  "전투": {
+   "files": "engine gauge physics swift gore felled art renderer state types rush tactics posture pressure footwork focus spin spinArt blows warfx inkPressure scars score leaf brutes champions guard damage input touch pace ink",
+   "ties": "2권",
+   "look": "1권 전투와 2권 전투",
+   "test": "volume-frame-test regression style-trial-test"
+  },
+  "화풍": {
+   "files": "desk styleTrial styleTrailer illustrationStyle boldPrint marginArt brand",
+   "ties": "외형 무기 전투",
+   "look": "낙서, 세밀화, 명화 셋",
+   "test": "style-trial-test"
+  },
+  "성장과 보상": {
+   "files": "growth progression soul renown reputation honors ranking hunt trialTable missions loan opening",
+   "ties": "전투 저장",
+   "look": "사냥터, 단련, 순위",
+   "test": "regression"
+  },
+  "적과 장수": {
+   "files": "officers plans encounters fronts fieldArt frontArt battlefield naval siege wancheng direction challenge firstDuel lastwar goals",
+   "ties": "1권 이야기",
+   "look": "장수전, 공성, 수전",
+   "test": "regression"
+  },
+  "1권 이야기": {
+   "files": "story romance chronicle episodes aftermath sayings vignettes drama cinema sceneCaptions sceneLines marginScenes pageCuts pages plates portraits portraitInk chapterArt turningPoints ending verse handwriting orders sprites skip",
+   "ties": "번역",
+   "look": "차례와 장면 쪽",
+   "test": "volume-frame-test"
+  },
+  "2권": {
+   "files": "night nightBook nightTales soulText hangul volume homecoming westTales westBook westFoes westShelf westTrials westShots west thirdGate",
+   "ties": "전투 무기 외형 번역",
+   "look": "저승 열 곳의 바닥과 요괴, 상처 네 단계",
+   "test": "volume-frame-test goods-test screens-test"
+  },
+  "소리와 진동": {
+   "files": "audio music voices haptics",
+   "ties": "무기",
+   "look": "소리는 귀로 듣는다",
+   "test": "sound-test regression"
+  },
+  "번역": {
+   "files": "lang",
+   "ties": "상점 1권 이야기 2권",
+   "look": "언어를 English 로 바꾼 360px 화면",
+   "test": "lang-pack"
+  },
+  "저장": {
+   "files": "keys",
+   "ties": "결제와 복원 성장과 보상",
+   "look": "앱을 껐다 켠 뒤의 상태",
+   "test": "till-test regression"
+  },
+  "대전과 시작 화면": {
+   "files": "main online install policy owner business_info tour",
+   "ties": "",
+   "look": "로비와 설정",
+   "test": "regression store tour-test"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "about": "Findings of ui-audit.mjs that were looked at and left as they are. Anything not listed here stops the build.",
+ "width": 360,
+ "accepted": [
+  "가려진 버튼 button@storyStrip ‹",
+  "가려진 버튼 button@storyStrip ›",
+  "빈 버튼 .blank@nightNames "
+ ]
+}

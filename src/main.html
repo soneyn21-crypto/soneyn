@@ -866,7 +866,7 @@ html,body{overscroll-behavior:none}
 </head>
 <body>
 <section id="hub" class="scr on">
-  <div class="hh"><div class="av" id="av"></div><div class="stp">⭐<b id="stars">0</b></div><button class="upill" id="ubtn" aria-label="친구 바꾸기"></button><div class="sp"></div><div class="logo">승아·세아 놀이터</div><div class="sp"></div>
+  <div class="hh"><div class="av" id="av"></div><div class="stp">⭐<b id="stars">0</b></div><button class="upill" id="ubtn" aria-label="친구 바꾸기"></button><div class="sp"></div><div class="logo">솔이랑 놀자</div><div class="sp"></div>
     <div class="hbtns"><button class="k3 cb3 c-blue" id="mbtn" aria-label="배경음악">🎵</button><button class="k3 cb3 c-purple" id="mute" aria-label="효과음">🔊</button><button class="k3 cb3 c-green" id="setb" aria-label="설정">⚙️</button><button class="k3 cb3 c-pink" id="gift" aria-label="보상 보관함">🎁</button></div></div>
   <div id="hbody"></div>
 </section>
@@ -934,7 +934,7 @@ const SAVE=Object.assign({stars:0,clear:{},stk:[],story:0},LS.get('save',{}));
 const BUSY={drag:0};
 const save=()=>LS.set(USER?'save@'+USER.id:'save',SAVE),saveSet=()=>{LS.set('set',SET);vol()};
 // ---------- 간편 로그인: 이름별로 놀이 기록을 따로 저장 ----------
-const PROFILES=[{id:'seunga',n:'승아',e:'🐰',pn:['승아야','승아'],pv:1,col:'pink'},{id:'sea',n:'세아',e:'🐥',pn:['세아야','세아'],pv:2,col:'yellow'},{id:'kinder',n:'공도센트럴파크어린이집',e:'🏫',pn:['얘들아','우리 친구들'],pv:3,col:'blue'}];
+const PROFILES=[{id:'seunga',n:'승아',e:'🐰',pn:['승아야','승아'],pv:1,col:'pink'},{id:'sea',n:'세아',e:'🐥',pn:['세아야','세아'],pv:2,col:'yellow'},{id:'kinder',n:'친구들',e:'🎈',pn:['얘들아','우리 친구들'],pv:3,col:'blue'}];
 const voc=n=>{const c=n.charCodeAt(n.length-1);return n+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'아':'야')};
 const guestP=n=>({id:'g:'+n,n,e:'🙂',pn:[voc(n),n],pv:9,col:'green',guest:1});
 function login(u){USER=u;LS.set('user',u.id);let d=LS.get('save@'+u.id,null);if(!d&&(u.id==='seunga'||u.id==='sea'))d=LS.get('save',null);
@@ -1457,12 +1457,12 @@ let PLAY0=Date.now();setInterval(()=>{if(!SET.limit||$('pop').classList.contains
 // 시작 화면
 $('sbaby').innerHTML=HEAD();$('cbaby').innerHTML=HEAD();
 function enter(u){audio();S.ding();login(u);say('안녕! 나는 솔이야. 같이 놀자!');$('start').style.display='none';bgm('hub');hubDraw()}
-function whoDraw(){const w=$('who');w.innerHTML='';PROFILES.forEach(p=>{const b=E('button','k3 pill c-'+p.col+' whob'+(p.n.length>6?' long':''),`<i>${p.e}</i><span>${p.n}</span>`,w);b.onclick=()=>enter(p)});
+function whoDraw(){const w=$('who');w.innerHTML='';PROFILES.filter(p=>p.id==='kinder'||LS.get('save@'+p.id,null)||LS.get('user','')===p.id).forEach(p=>{const b=E('button','k3 pill c-'+p.col+' whob',`<i>${p.e}</i><span>${p.id==='kinder'?'바로 놀기':p.n}</span>`,w);b.onclick=()=>enter(p)});
   const gs=LS.get('guests',[]);if(gs.length){const r=E('div','whog',null,w);gs.forEach(n=>{const b=E('button','whoc',n,r);b.onclick=()=>enter(guestP(n))})}
   const o=E('button','whoo','✏️ 다른 친구 (이름 적기)',w);o.onclick=()=>{o.remove();const f=E('form','whof','<input id="whon" type="text" maxlength="12" placeholder="이름을 적어 주세요" autocomplete="off" enterkeyhint="go"><button class="k3 pill c-green" type="submit">시작</button>',w);const inp=f.firstChild;inp.focus();
     f.onsubmit=e=>{e.preventDefault();const n=inp.value.replace(/[<>&"'{}]/g,'').trim().slice(0,12);if(!n){inp.classList.remove('wig');void inp.offsetWidth;inp.classList.add('wig');return}const p=PROFILES.find(x=>x.n===n);inp.blur();enter(p||guestP(n))}}}
 function showStart(){try{end()}catch(e){}bgmStop();$('start').style.display='';whoDraw()}
-whoDraw();$('go').onclick=()=>enter(PROFILES[0]);
+whoDraw();$('go').onclick=()=>enter(PROFILES[2]);
 hubDraw();
 /*HOUSE*/
 // ===== 12/4 공용 터치 보강 =====
